@@ -10,7 +10,7 @@
  |
  `------------------------------------------------------------------------|#
 
-((mathlib "$dest/mathlib" "$image")
+((mathlib "$dest/modules/mathlib" "$image")
  (open low-scheme primops corelib *scheme*)
  (require-c-header "<stdlib.h>")
  (require-c-header "<rscheme/hashfn.h>")

@@ -11,14 +11,15 @@
  | Purpose: Core Library Module Definition File
  `------------------------------------------------------------------------|#
 
-((corelib "$dest/corelib" "$image")
+((corelib "$dest/modules/corelib" "$image")
  (open primops *scheme*)
  (c-files str2num)
  (h-files strnnum)
- (require-c-header "<ctype.h>" "<string.h>" "<stdlib.h>")
+ (require-c-header "<ctype.h>" "<string.h>" "<stdlib.h>" "<stdio.h>")
  (require-c-header "<rscheme/osglue.h>")
  (require-c-header "<rscheme/allocns.h>")
  (require-c-header "<rscheme/intrs.h>")
+ (require-c-header "<rscheme/scheme.h>")
  (require-c-header "<signal.h>")
  (open precore)
  (files apply fluid)

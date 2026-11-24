@@ -10,6 +10,11 @@
 #
 # Purpose: 
 
+top_srcdir=@top_srcdir@
+srcdir=@top_srcdir@/handc/unstub
+VPATH=@top_srcdir@/handc/unstub
+
 CFILES=unstub.c
 PRODUCT=unstb.o
-include ../postambl.mak
+
+include ../../build-postamble.mak

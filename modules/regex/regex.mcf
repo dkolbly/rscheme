@@ -13,7 +13,7 @@
  | Purpose:          The Regex Library Module Desription
  `------------------------------------------------------------------------|#
 
-((regex "$dest/regex" "$image")
+((regex "$dest/modules/regex" "$image")
  (open primops *scheme* iolib low-scheme objsys mathlib high-scheme)
  (open corelib tables)
 

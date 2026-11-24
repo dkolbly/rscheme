@@ -3,46 +3,54 @@
 #  Build the configuration script that is loaded by the
 #  compiler to get all the configuration settings, including
 #  the version of RScheme being built and the pathnames
+# FIXME: Is the version the version being built or the version doing the build?
 
-dist_path=$1
-build_id="$2"
-dist_path=`cd $dist_path ; pwd`
+echo "This is mkcfg in $(pwd)" >&2
+echo "Args: $@" >&2
 
-b="${build_id}"
-if test -z "$b"
-then b="Dev Build, `date +'%Y-%m-%d %H:%M'`"
-fi
+set -x
 
-# strip off date part and leading "v"
-v=`echo "$b" | sed 's/,.*//' | sed 's/^v//'`
-vlist=`echo "$b" | sed 's/[^0-9][^0-9]*/ /g'`
+# Set to either "t" or "f" for whether building Rscheme itself.
+building_rscheme=$1
 
-#
-#  configure some build flags depending on what version of
-#  RScheme we are running in
-#
+# The $dest special root dir. For builds this is the path to the top of the
+# build tree.
+cfg_dest_dir=$2
 
-rsv=`$RS --version`
+# The $image special root dir. For builds this is $dest/resource/modules.
+cfg_image_dir=$3
 
-case "$rsv" in
-  0.6*) sis=old ;;
-  *)    sis=new ;;
-esac
+# The makefile fragment for compiling module C code.
+# The path is either absolute or relative to the including Makefile.
+module_makefile_name=$4
 
-case "$rsv" in
-  0.7.3*)    rfp=t ;;
-  *)         rfp=f ;;
-esac
+version=$5
+build_id=$6
+
+# The combined version+build-id string as a list of numbers, eg, 0 7 3 5
+vlist=`echo "$version $build_id" | sed 's/[^0-9][^0-9]*/ /g'`
+
+# Configure some build flags depending on what version of RScheme we are
+# running. The current values are for version 0.7.3 and beyond. We do not
+# support bootstrapping with earlier versions.
+
+# TODO: Remove these eventually.
+sis=new
+rfp=t
 
 cat <<EOF
 ,(use paths)
 
+;; For consistency, keep this ordered the same as in mki.scm.
+(define *building-rscheme* #$building_rscheme)
+(define *cfg-dest-dir* (string->dir "$cfg_dest_dir"))
+(define *cfg-image-dir* (string->dir "$cfg_image_dir"))
+(define *module-makefile-name* "$module_makefile_name")
+(define *rscheme-version* "$version")
+(define *rscheme-build* "$build_id")
+(define *rscheme-build-vlist* '($vlist))
 (define *save-image-signature* '$sis)
 (define *relative-file-paths* #$rfp)
-(define *dist-path* (string->dir "$dist_path"))
-(define *rscheme-build* "$b")
-(define *rscheme-version* "$v")
-(define *rscheme-build-vlist* '($vlist))
 EOF
 
-## ie, mkcfg > src/tmp/buildcfg.scm
+## ie, mkcfg > buildcfg.scm

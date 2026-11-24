@@ -1,0 +1,428 @@
+# Top level Rscheme Makefile
+
+RSCHEME_VERSION=@RSCHEME_VERSION@
+RSCHEME_BUILD=@RSCHEME_BUILD@
+
+SHELL=/bin/sh
+
+abs_top_srcdir=@abs_top_srcdir@
+abs_top_builddir=@abs_top_builddir@
+
+srcdir=@srcdir@
+VPATH=@srcdir@
+
+# This is the value of --prefix and doesn't change.
+FINAL_INSTALL_DIR=@prefix@
+# This defaults to FINAL_INSTALL_DIR but changes to ./install when using the
+# staging install tree.
+INSTALL_DIR=$(FINAL_INSTALL_DIR)
+# This is where we stage the install. Build artifacts are placed here, and then
+# the entire tree is copied to FINAL_INSTALL_DIR.
+STAGING_INSTALL_DIR=./install
+
+# Either "modules" or "stage0".
+# This is "stage0" when building stage0 to bootstrap with.
+ENABLE_STAGE0_BUILD=@enable_stage0_build@
+MODULES_SUBDIR=@MODULES_SUBDIR@
+SYSTEM_BAS=@SYSTEM_BAS@
+
+AR=@AR@
+RANLIB=@RANLIB@
+
+INSTALL=$(srcdir)/install-sh
+
+CFLAGS=@CFLAGS@
+RS_CFLAGS=@RS_CFLAGS@
+
+# This is either the system RS or the stage0 RS if we're bootstrapping.
+BUILD_RS=@BUILD_RS@
+
+MODULES_DIR=$(STAGING_INSTALL_DIR)/resource/modules
+
+EXTRA_RSC_FLAGS=-pragma function-definitions-are-const \
+	-pragma slots-are-sealed
+
+# Can set `RSC_FLAGS=-ccode' to build nearly entire system to C
+# instead of bytecodes.
+RSC_FLAGS=@RSC_FLAGS@
+
+# All rsc flags, excluding LL_RSC_FLAGS.
+ALL_RSC_FLAGS = $(EXTRA_RSC_FLAGS) $(RSC_FLAGS)
+
+# `LL_RSC_FLAGS=-ccode' can be used to compile just certain modules to C
+# (ie: corelib lowscm objsys iolib highscm compiler codegen)
+LL_RSC_FLAGS=@LL_RSC_FLAGS@
+
+# There are two versions of rsc+rsc.img:
+# 1) The version used for compiling the tree: $(BUILD_RSC)
+# 2) The one we eventually install in FINAL_INSTALL_DIR: $(STAGING_RSC).
+
+# This is version 1: Used for compiling the tree.
+BUILD_RSC=for-build/rsc
+BUILD_RSC_IMG=for-build/rsc.img
+
+# This is version 2: Installed in FINAL_INSTALL_DIR.
+STAGING_RSC=$(STAGING_INSTALL_DIR)/bin/rsc
+STAGING_RSC_IMG=$(STAGING_INSTALL_DIR)/resource/compiler/rsc.img
+
+BUILD_RSC_F=$(BUILD_RSC) $(ALL_RSC_FLAGS)
+
+# These generally need to be made in order as later ones have dependencies
+# on earlier ones.
+MODULES=$(MODULES_DIR)/primops.mif \
+	$(MODULES_DIR)/precore.mif \
+	$(MODULES_DIR)/corelib.mif \
+	$(MODULES_DIR)/low_scheme.mif \
+	$(MODULES_DIR)/objsys.mif \
+	$(MODULES_DIR)/paths.mif \
+	$(MODULES_DIR)/mathlib.mif \
+	$(MODULES_DIR)/tables.mif \
+	$(MODULES_DIR)/earley.mif \
+	$(MODULES_DIR)/iolib.mif \
+	$(MODULES_DIR)/high_scheme.mif \
+	$(MODULES_DIR)/start.mif \
+	$(MODULES_DIR)/sort.mif \
+	$(MODULES_DIR)/imageio.mif \
+	$(MODULES_DIR)/editinp.mif \
+	$(MODULES_DIR)/mlink.mif \
+	$(MODULES_DIR)/compiler.mif \
+	$(MODULES_DIR)/codegen.mif \
+	$(MODULES_DIR)/repl.mif \
+	$(MODULES_DIR)/hacks.mif \
+	$(MODULES_DIR)/regex.mif \
+	$(MODULES_DIR)/debugger.mif \
+	$(MODULES_DIR)/threads.mif
+
+# librs.a is staged here before being installed in FINAL_INSTALL_DIR.
+LIB_RS = $(STAGING_INSTALL_DIR)/lib/librs.a
+
+###############################################################################
+
+.PHONY: all base-system subproj-headers base-lib shell install
+.PHONY: init-base-system rsc-for-build modules base-image rsc
+
+# "all" is the canonical default.
+# This builds rs and all its dependencies.
+# These steps must be done in order. To keep things simple we simply serialize
+# their build.
+all:
+	for rule in base-system subproj-headers base-lib shell ; do \
+	  $(MAKE) $$rule || exit 1; \
+	done
+
+# The base system: build compiler + compiled modules + base image.
+# This is enough to create stage0 sources.
+# These steps must be done in order. To keep things simple we simply serialize
+# their build.
+base-system:
+	for rule in init-base-system rsc-for-build modules base-image ; do \
+	  $(MAKE) $$rule || exit 1; \
+	done
+
+init-base-system:
+	mkdir -p $(STAGING_INSTALL_DIR)/include
+	rm -f $(STAGING_INSTALL_DIR)/include/rscheme.h
+	cp $(srcdir)/handc/install/include/rscheme.h $(STAGING_INSTALL_DIR)/include
+
+rsc-for-build: $(BUILD_RSC) $(BUILD_RSC_IMG)
+modules: modules.stamp
+base-image: $(SYSTEM_BAS)
+
+rsc-build-cfg.scm: Makefile compiler/mkcfg
+	$(SHELL) $(srcdir)/compiler/mkcfg "t" \
+	  $(abs_top_builddir) $(abs_top_builddir)/install/resource/modules \
+	  "../../build-postamble.mak" "$(RSCHEME_VERSION)" "$(RSCHEME_BUILD)" \
+	  > $@
+
+# The bootstrap compiler is always invoked with a path, and it lives outside
+# the install tree, so fallback_install_dir is unusable but also unused.
+$(BUILD_RSC): Makefile compiler/mkrsc
+	mkdir -p for-build
+	$(SHELL) $(srcdir)/compiler/mkrsc \
+	  "/error/install/not/found" "./rsc.img" "../install" "$(BUILD_RS)" > $@
+	chmod +x $@
+
+$(BUILD_RSC_IMG): Makefile compiler/mkrscimg rsc-build-cfg.scm
+	mkdir -p for-build
+	RS=$(BUILD_RS) $(srcdir)/compiler/mkrscimg \
+	  $(srcdir)/compiler for-build rsc-build-cfg.scm
+
+rsc: $(STAGING_RSC) $(STAGING_RSC_IMG)
+
+rsc-install-cfg.scm: Makefile compiler/mkcfg
+	$(SHELL) $(srcdir)/compiler/mkcfg "f" \
+	  "." "." "\$$(INSTALL_DIR)/resource/buildenv/postamble.mak" \
+	  "$(RSCHEME_VERSION)" "$(RSCHEME_BUILD)" > $@
+
+$(STAGING_RSC): Makefile compiler/mkrsc
+	mkdir -p $(STAGING_INSTALL_DIR)/bin
+	$(SHELL) $(srcdir)/compiler/mkrsc \
+	  "$(FINAL_INSTALL_DIR)" "../resource/compiler/rsc.img" ".." "" > $@
+	chmod +x $@
+	echo $(CFLAGS) $(RS_CFLAGS) > $(STAGING_INSTALL_DIR)/resource/compiler/cflags
+
+$(STAGING_RSC_IMG): Makefile compiler/mkrscimg rsc-install-cfg.scm
+	RS=$(STAGING_INSTALL_DIR)/bin/rs $(srcdir)/compiler/mkrscimg \
+	  $(srcdir)/compiler \
+	  $(STAGING_INSTALL_DIR)/resource/compiler \
+	  rsc-install-cfg.scm
+
+# This also creates modules/subproj.mak.
+system.bas: modules.stamp
+	$(BUILD_RSC) -o $@
+
+# Fill install/include/rscheme with all the subproject headers.
+# This needs to be done after "make modules" and "make base-image".
+# The dependency on system.bas ensures subproj.mak is already made.
+subproj-headers: $(SYSTEM_BAS)
+	for d in handc $(MODULES_SUBDIR) ; do \
+	  (cd "$$d" && $(MAKE) subproj-headers) || exit 1 ; \
+	done
+
+# subproj-headers must be made first.
+$(LIB_RS) base-lib: handc/subproj-ofiles.list $(MODULES_SUBDIR)/subproj-ofiles.list
+	rm -f $(LIB_RS)
+	$(AR) q $(LIB_RS) $(addprefix handc/, $(shell cat handc/subproj-ofiles.list))
+	$(AR) q $(LIB_RS) $(addprefix $(MODULES_SUBDIR)/, $(shell cat $(MODULES_SUBDIR)/subproj-ofiles.list))
+	$(RANLIB) $(LIB_RS)
+	@# Can we conditionalize this?
+	cp -f $(srcdir)/handc/platform/aix/rs.exp $(STAGING_INSTALL_DIR)/lib/rs.exp
+
+handc/subproj-ofiles.list:
+	cd handc && $(MAKE) subproj-ofiles.list
+
+# The system.bas dependency ensures subproj.mak is made.
+$(MODULES_SUBDIR)/subproj-ofiles.list: $(SYSTEM_BAS)
+	cd $(MODULES_SUBDIR) && $(MAKE) subproj-ofiles.list
+
+install:
+	mkdir -p $(FINAL_INSTALL_DIR)
+	cp -r $(STAGING_INSTALL_DIR)/* $(FINAL_INSTALL_DIR)
+
+###############################################################################
+
+# The base RScheme shell application
+# (a thin layer that simply provides access to the repl module's
+# Read-Eval-Print loop)
+
+shell: $(STAGING_INSTALL_DIR)/bin/rs $(STAGING_INSTALL_DIR)/resource/system.img
+
+# The result of making the shell is put in the staging INSTALL_DIR.
+# The user-facing "make install" copies the staging INSTALL_DIR to --prefix.
+$(STAGING_INSTALL_DIR)/bin/rs: $(STAGING_INSTALL_DIR)/resource/buildenv/preamble.mak $(LIB_RS)
+	cd handc/rshell && $(MAKE) 
+	$(INSTALL) handc/rshell/rs $(STAGING_INSTALL_DIR)/bin/rs
+
+# patch the base shell's boot image
+$(STAGING_INSTALL_DIR)/resource/system.img: $(SYSTEM_BAS) $(STAGING_INSTALL_DIR)/bin/rs
+	$(STAGING_INSTALL_DIR)/bin/rs -image $(SYSTEM_BAS) -c.repl $@
+
+###############################################################################
+
+# `make stage0-source' after `make base-system` will create subdirectory
+# "stage0" such that when added to the source tree will construct a tree
+# appropriate for distribution packaging that one can then build Rscheme
+# without needing an existing copy of Rscheme.
+#
+# To install "stage0" into the source tree after it is created use
+# "make install-stage0-source".
+
+.PHONY: stage0-source install-stage0-source build-stage0 stage0
+
+stage0-source: base-system
+	@if test -f configure.ac ; \
+	then \
+	  echo >&2 "Error: building stage0 sources is not supported when builddir==srcdir" ; \
+	  exit 1 ; \
+	fi
+	@echo "Cleaning up modules, removing configure+build artifacts ..."
+	cd modules && $(MAKE) distclean STAGE0_SOURCE=yes
+	rm -rf stage0
+	cp -a modules stage0
+	@# Save additional files needed for stage0 builds.
+	@# There is only a few files so we handle them here.
+	cp install/include/rscheme/rlseconf.h stage0
+	cp install/include/rscheme/stdmodul.h stage0
+	for f in bcfrags.ci bcojump.ci bcpjump.ci ; do \
+	  cp handc/bci/$$f stage0 || exit 1 ; \
+	done
+	cp system.bas stage0
+	@# The tree is unusable because we use "make distclean" to clean up
+	@# the directory for simplicity's sake.
+	@echo >&2 "WARNING: At this point the build tree is no longer usable,"
+	@echo >&2 "         except for \"make install-stage0-source\"".
+
+install-stage0-source:
+	@echo "Copying stage0 to $(srcdir)/stage0 ..."
+	rm -rf "$(srcdir)/stage0"
+	cp -a stage0 "$(srcdir)"
+
+# Stage1 builds use the stage0 C code set up by `stage0-source', allowing the
+# build to complete without needing an initial Rscheme installation.
+#
+# Note: We need to run configure for both the stage0 and stage1 builds as
+# configure generates various files based on platform and environment used
+# by the build, and we need those files for both stage0 and stage1.
+# In other words, we can't remove the configure invocation for building stage0.
+
+build-stage0: init-base-system subproj-headers base-lib shell
+
+# Convenience rule for building with stage0.
+stage0:
+	@if test ! -d $(abs_top_srcdir)/stage0 ; \
+	then \
+	  echo >&2 "Error: Directory stage0 is not present in the source tree" ; \
+	  exit 1 ; \
+	fi
+	mkdir -p build0
+	cd build0 && $(abs_top_srcdir)/configure \
+	  --prefix=$(abs_top_builddir)/install0 --enable-stage0-build
+	@# RS has not been built yet, but it will be when needed.
+	cd build0 && $(MAKE) build-stage0 RS=`pwd`/$(STAGING_INSTALL_DIR)/bin/rs
+	@echo "At this point \"make all\" will build with the bootstrap RS."
+
+###############################################################################
+
+.PHONY: clean distclean check
+
+# We don't have an "all" rule that this would coincide with.
+# Instead, this cleans out everything made by any build.
+clean:
+	rm -f rsc-build-cfg.scm rsc-install-cfg.scm
+	rm -rf for-build librstmp
+	rm -f *.stamp
+	rm -f $(LIB_RS)
+	rm -f system.bas
+	rm -f $(STAGING_INSTALL_DIR)/bin/*
+	rm -f $(STAGING_INSTALL_DIR)/lib/*
+	rm -f $(STAGING_INSTALL_DIR)/resource/system.img
+	rm -rf $(STAGING_INSTALL_DIR)/resource/modules
+	rm -rf $(STAGING_INSTALL_DIR)/resource/compiler
+	for d in handc $(MODULES_SUBDIR) test ; do \
+	  (cd "$$d" && $(MAKE) clean) || exit 1 ; \
+	done
+	cd handc/rshell && $(MAKE) clean
+
+# distclean cleans everything including files generated at configure time.
+distclean: clean
+	rm -f stage0-system.bas
+	find . -name autom4te.cache -print | xargs rm -rf
+	for d in handc $(MODULES_SUBDIR) test ; do \
+	  (cd "$$d" && $(MAKE) distclean) || exit 1 ; \
+	done
+	cd handc/rshell && $(MAKE) distclean
+	@# This must be done AFTER doing distclean in subdirs.
+	rm -f config.h config.log config.status
+	rm -f build-preamble.mak build-postamble.mak
+	rm -rf $(STAGING_INSTALL_DIR)
+	rm -f Makefile
+
+check:
+	cd test && $(MAKE) check
+
+###############################################################################
+
+# Autoconf doc-suggested regeneration rules.
+# See autoconf.info "Automatic Remaking".
+
+$(srcdir)/configure: configure.ac
+	cd '$(srcdir)' && autoconf
+	@echo "Remember the autom4te.cache directories are deletable"
+
+config.h: config.stamp
+config.stamp: config.h.in config.status
+	./config.status config.h
+	echo timestamp > $@
+
+Makefile: Makefile.in config.status
+	./config.status Makefile
+
+config.status: configure
+	./config.status --recheck
+
+###############################################################################
+
+# Modules
+# The first target is a convenience spelling for humans.
+
+# Use a stamp file so that we can ensure modules are compiled in order without
+# getting all the inter-module dependencies right for a parallel build.
+
+modules.stamp: Makefile
+	for m in $(MODULES) ; do \
+	  $(MAKE) $$m || exit 1 ; \
+	done
+	touch $@
+
+BCDEFS=$(STAGING_INSTALL_DIR)/resource/compiler/bytecode/bcgen.scm
+
+$(MODULES_DIR)/primops.mif $(BCDEFS): $(BUILD_RSC_IMG)
+	$(BUILD_RS) -q -image $(BUILD_RSC_IMG) \
+	  -e '(process-defs-file "$(srcdir)/bytcodes/bcdefs.dat")' \
+	  -e "(create-primop-module 'primops)" -exit
+
+precore $(MODULES_DIR)/precore.mif: $(BCDEFS)
+	$(BUILD_RSC) -precore $(ALL_RSC_FLAGS) $(srcdir)/modules/corelib/precore.mcf
+
+corelib $(MODULES_DIR)/corelib.mif: $(BCDEFS)
+	$(BUILD_RSC) -corelib $(ALL_RSC_FLAGS) $(LL_RSC_FLAGS) $(srcdir)/modules/corelib/corelib.mcf
+
+lowscm $(MODULES_DIR)/low_scheme.mif: $(BCDEFS)
+	$(BUILD_RSC) -lowscm $(ALL_RSC_FLAGS) $(LL_RSC_FLAGS) $(srcdir)/modules/lowscm/lowscm.mcf
+
+objsys $(MODULES_DIR)/objsys.mif: $(BCDEFS)
+	$(BUILD_RSC_F) $(LL_RSC_FLAGS) $(srcdir)/modules/objsys/objsys.mcf
+
+paths $(MODULES_DIR)/paths.mif: $(BCDEFS)
+	$(BUILD_RSC_F) $(srcdir)/modules/paths/paths.mcf
+
+tables $(MODULES_DIR)/tables.mif: $(BCDEFS)
+	$(BUILD_RSC_F) $(srcdir)/modules/tables/tables.mcf
+
+mathlib $(MODULES_DIR)/mathlib.mif: $(BCDEFS)
+	$(BUILD_RSC_F) $(srcdir)/modules/mathlib/mathlib.mcf
+
+iolib $(MODULES_DIR)/iolib.mif: $(BCDEFS)
+	$(BUILD_RSC_F) $(LL_RSC_FLAGS) $(srcdir)/modules/iolib/iolib.mcf
+
+highscm $(MODULES_DIR)/high_scheme.mif: $(BCDEFS)
+	$(BUILD_RSC_F) $(LL_RSC_FLAGS) $(srcdir)/modules/highscm/highscm.mcf
+
+start $(MODULES_DIR)/start.mif: $(BCDEFS)
+	$(BUILD_RSC_F) $(srcdir)/modules/start/start.mcf
+
+sort $(MODULES_DIR)/sort.mif: $(BCDEFS)
+	$(BUILD_RSC_F) $(srcdir)/modules/sort/sort.mcf
+
+imageio $(MODULES_DIR)/imageio.mif: $(BCDEFS)
+	$(BUILD_RSC_F) $(srcdir)/modules/imageio/imageio.mcf
+
+editinp $(MODULES_DIR)/editinp.mif: $(BCDEFS)
+	$(BUILD_RSC_F) $(srcdir)/modules/editinp/editinp.mcf
+
+compiler $(MODULES_DIR)/compiler.mif: $(BCDEFS)
+	$(BUILD_RSC_F) $(LL_RSC_FLAGS) $(srcdir)/modules/compiler/compiler.mcf
+
+codegen $(MODULES_DIR)/codegen.mif: $(BCDEFS)
+	$(BUILD_RSC_F) $(LL_RSC_FLAGS) $(srcdir)/modules/codegen/codegen.mcf
+
+mlink $(MODULES_DIR)/mlink.mif: $(BCDEFS)
+	$(BUILD_RSC_F) $(srcdir)/modules/mlink/mlink.mcf
+
+repl $(MODULES_DIR)/repl.mif: $(BCDEFS)
+	$(BUILD_RSC_F) $(srcdir)/modules/repl/repl.mcf
+
+debugger $(MODULES_DIR)/debugger.mif: $(BCDEFS)
+	$(BUILD_RSC_F) $(srcdir)/modules/debugger/debugger.mcf
+
+regex $(MODULES_DIR)/regex.mif: $(BCDEFS)
+	$(BUILD_RSC_F) $(srcdir)/modules/regex/regex.mcf
+
+earley $(MODULES_DIR)/earley.mif: $(BCDEFS)
+	$(BUILD_RSC_F) $(srcdir)/modules/earley/earley.mcf
+
+threads $(MODULES_DIR)/threads.mif: $(BCDEFS)
+	$(BUILD_RSC_F) $(srcdir)/modules/threads/threads.mcf
+
+hacks $(MODULES_DIR)/hacks.mif: $(BCDEFS)
+	$(BUILD_RSC_F) $(srcdir)/modules/hacks/hacks.mcf

@@ -46,9 +46,15 @@
 	    	           ","
 			   (comma-sep (cdr lst))))))
 
-;;
-;;  mkdirs or mkdir -p functionality
-;;
+;; Build paths to output files
+
+(define (build-output-path file)
+  (append-path (root-dir->dir $dest-root) (string->file file)))
+
+(define (build-resource-output-path file)
+  (build-output-path (string-append "install/resource/" file)))
+
+;; mkdirs or mkdir -p functionality
 
 (define (ensure-directory (dir <directory-name>))
   (if (file-exists? (pathname->string dir))
@@ -56,3 +62,14 @@
       (begin
 	(ensure-directory (append-dirs dir (string->dir "..")))
 	(mkdir (pathname->string dir)))))
+
+;; these are like the "...-file" variants, but take a <file-name>
+;; and create the directory if necessary
+
+(define (with-output-to-path path thunk)
+  (ensure-directory (file-directory path))
+  (with-output-to-file (pathname->string path) thunk))
+
+(define (call-with-output-path path proc)
+  (ensure-directory (file-directory path))
+  (call-with-output-file (pathname->string path) proc))
