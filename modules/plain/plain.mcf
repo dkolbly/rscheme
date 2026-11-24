@@ -10,7 +10,7 @@
  |
  `------------------------------------------------------------------------|#
 
-((plain "$dest/plain" "$image")
+((plain "$dest/modules/plain" "$image")
  (open primops *scheme*)
  (files classes stdio start)
  (export start 

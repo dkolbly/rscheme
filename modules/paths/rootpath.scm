@@ -46,6 +46,9 @@
 (define-method pathname->os-path ((self <root-dir>))
   (expanded-name self))
 
+(define (root-dir->dir (root-dir <root-dir>))
+  (string->dir (expanded-name root-dir)))
+
 ;;
 
 (define *special-roots* '())

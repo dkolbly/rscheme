@@ -12,20 +12,21 @@
  |
  `------------------------------------------------------------------------|#
 
-
 ;;
-;; this path is suitable for SYSTEM BUILD
+;; The module search path
 ;;
 
-(define *library-path* '())
+;; #f is invalid and will cause a crash. This is on purpose to make sure
+;; the path is properly initialized at startup.
+;; $awake calls reinit-library-path.
+(define *library-path* #f)
 
 (define (reinit-library-path)
   (set! *library-path*
-	(map (lambda (base)
-	       (append-dirs base (string->dir "modules")))
-	     *dist-resource-path*)))
-
-(reinit-library-path)
+	(append
+	 (map (lambda (base)
+		(append-dirs base (string->dir "modules")))
+	      *resource-path*))))
 
 ;;
 
@@ -70,7 +71,7 @@
 (define (find-module name)
   (or (plain-find-module name)
       (hier-find-module name)
-      (error "could not find module: ~s" name)))
+      (error "could not find module: ~s, library-path: ~a" name *library-path*)))
 
 (load "../../modules/paths/locate.scm")
 

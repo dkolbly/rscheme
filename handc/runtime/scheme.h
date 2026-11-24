@@ -15,8 +15,6 @@
 /*
  *   Application interface to standard scheme data structures
  *   and RScheme extensions
- *
- *  
 */
 
 #ifndef _H_RSCHEME_SCHEME
@@ -381,7 +379,6 @@ void init_math2( void );
  *  very useful from, say, gdb, or when the scheme runtime is wedged)
  *
  *  !!!fprinto should NOT be considered a usual way to render things!!!
- *
  */
 
 int snprinto( char *dest, obj item, unsigned len );
@@ -393,7 +390,6 @@ void fdebug_slots( FILE *dest, obj item );
 
 /*  define this to provide a SIGUSR-based leak detection tool
     #define SIGUSR_HOOKS
-
 */
 
 void rscheme_intr_call0( obj thunk );

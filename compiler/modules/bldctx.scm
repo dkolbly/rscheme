@@ -23,6 +23,14 @@
 
 (define-class <build-context> (<object>)
     name   ;; the name of the module
+
+    ;; N.B. `source-dir' can be a relative path, and if so it is relative to
+    ;; where the source was loaded from, which is not necessarily the same as
+    ;; the relative path from where the generated files go.
+    ;; Eg., The compiler can get invoked from $build but the generated files
+    ;; could go in $build/modules/foo.
+    (source-dir init-value: '#uninit type: <directory-name>)
+
     (part-names init-value: '())
     (file-names init-value: '())
     (public-interface-file init-value: #f)

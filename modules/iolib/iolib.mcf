@@ -11,7 +11,7 @@
  | Purpose: I/O Library Module Control File (MCF)
  `------------------------------------------------------------------------|#
 
-((iolib "$dest/iolib" "$image")
+((iolib "$dest/modules/iolib" "$image")
  (open primops *scheme* tables low-scheme objsys mathlib corelib paths
        earley)
 

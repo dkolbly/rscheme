@@ -123,9 +123,6 @@
 (load "modules/imported.scm")
 (load "config.scm")
 
-(load "configv.scm")
-(load "util/resource.scm")
-
 (load "modules/bldctx.scm")
 (load "cgen/parts.scm")
 (load "modules/mcfload.scm")
@@ -174,8 +171,6 @@
        ;;
        envt))))
 
-
 (for-each 
  (lambda (thunk) (thunk))
  $init-thunks)
-

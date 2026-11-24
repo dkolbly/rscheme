@@ -2109,7 +2109,7 @@ which is where
      subdirectory's makefile.  This is the file that contains the CFLAGS
      and CC definitions to be shared throughout the compile.  These definitions
      are *ALSO* written to install/resource/buildenv/preamble.mak and
-     install/resource/buildenv/module.mak, which are available for inclusion
+     install/resource/buildenv/postamble.mak, which are available for inclusion
      by makefiles of external packages.{/para}
             {para}     rationale:  RScheme is sensitive to compiling component modules the
      same way the runtime environment (librs.a) is compiled.  For example,

@@ -1,0 +1,49 @@
+#
+# Common fragment for handc and module subdirectories
+#
+# The parent Makefile must define srcdir.
+#
+# Subproject makefiles refer to this file as ../../build-postamble.mak, and
+# having done that it can then refer to configure-generated values like
+# abs_top_srcdir defined herein.
+#
+# IS_MODULE is defined in module makefiles.
+#
+
+# Use an absolute path so that this works for all subdirectories.
+# These are defined here and in build-preamble.mak as not all directories
+# use this file, and we need abs_top_builddir to find build-preamble.mak.
+abs_top_srcdir=@abs_top_srcdir@
+abs_top_builddir=@abs_top_builddir@
+
+include $(abs_top_builddir)/build-preamble.mak
+
+OFILES=$(CFILES:.c=.o) $(CCFILES:.cc=.o)
+
+$(PRODUCT): $(OFILES)
+	$(LD) $(LDR_FLAGS) $(OFILES) -o $(PRODUCT)
+
+%.o: %.c
+	$(CC) -c $< -o $@ $(CPPFLAGS) $(ALL_CFLAGS)
+
+.PHONY: install-headers clean distclean
+
+# The caller must define COPY_KIND as one of handc,modules,stage0.
+COPY_KIND=unset
+install-headers:
+	$(SHELL) $(abs_top_srcdir)/copy-subproj-headers \
+	  "$(COPY_KIND)" "$(srcdir)" "." \
+	  "$(STAGING_INSTALL_DIR)/include" $(USE_INLINES)
+
+# PRODUCT is always a .o file, so no need to explicitly delete it.
+clean::
+	rm -f *.o
+
+# If doing a stage0 source build, don't remove module makefiles.
+# They are needed when later building stage0.
+# STAGE0_SOURCE is overridden by "make stage0-source".
+STAGE0_SOURCE=no
+distclean:: clean
+	if test "$(IS_MODULE)" != yes -o "$(STAGE0_SOURCE)" != yes ; \
+	then rm -f Makefile ; \
+	fi

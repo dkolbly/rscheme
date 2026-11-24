@@ -10,7 +10,7 @@
  |
  `------------------------------------------------------------------------|#
 
-((paths "$dest/paths" "$image")
+((paths "$dest/modules/paths" "$image")
  (open primops *scheme* objsys low-scheme corelib)
  (files classes rootpath filepath dirpath)
  (files locate parse filesys)

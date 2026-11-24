@@ -12,7 +12,6 @@
  |
  `------------------------------------------------------------------------|#
 
-
 ;; the link-name of a part is the name by which it's part
 ;; descriptor is known.  If a part is in module "foo"
 ;; and has link name "bar" (as may happen, e.g., if it comes from
@@ -62,21 +61,28 @@
 	(set-function-labels! part (cons n (function-labels part)))
 	n))
 
+;; Collect property `prop' from code descriptor `cd'.
+;; The raw set of properties is removed. Duplicates are not removed.
+;; Properties are returned in order.
+
+(define (collect-property cds prop)
+  (apply append (map
+		  (lambda (cd) (or (code-property cd prop) '()))
+		  cds)))
+
 ;;; collect a list of (string valued) requirements
 
 (define (collect-rqmts cds prop)
-  (let ((tbl (make-string-table))
+  (let ((rqmts (collect-property cds prop))
+	(tbl (make-string-table))
 	(lst '()))
     (for-each
-     (lambda (cd)
-       (for-each
-	(lambda (rqmt)
-	  (if (not (table-lookup tbl rqmt))
-	      (begin
-		(table-insert! tbl rqmt #t)
-		(set! lst (cons rqmt lst)))))
-	(or (code-property cd prop) '())))
-     cds)
+      (lambda (rqmt)
+	(if (not (table-lookup tbl rqmt))
+	    (begin
+	      (table-insert! tbl rqmt #t)
+	      (set! lst (cons rqmt lst)))))
+      rqmts)
     (reverse lst)))
 
 ;; in this compiler, we generate part tags whose low 10 bits
@@ -87,6 +93,7 @@
   ;; include any additional libraries we want in the build context
   (include-other-libs (collect-rqmts cd-list 'other-libs))
   (include-other-c-files (collect-rqmts cd-list 'other-c-files))
+  (include-other-inc-paths (collect-property cd-list 'other-inc-paths))
   ;
   (let* ((basename (remove-specials (filename src-file)))
 	 (p (make <part> 
@@ -444,49 +451,6 @@ results in two <code-descriptors>
     (display "OR SOURCE CHANGES.  DO NOT MODIFY THIS FILE BY HAND!\n" p)
     (format p "RScheme Build (~a)\n" *rscheme-build*)
     (display "**********************************************/\n\n" p))
-
-(define (display-copy-disclaimer p file)
-    (display "/**********************************************\n" p)
-    (display "THIS FILE WAS AUTOMATICALLY COPIED FROM THE\n" p)
-    (display "RSCHEME SOURCE TREE, AND THE ORIGINAL MAY CHANGE.\n" p)
-    (display "HENCE, DO NOT MODIFY THIS FILE BY HAND!\n" p)
-    (format p "RScheme Build (~a)\n" *rscheme-build*)
-    (display "**********************************************/\n\n" p)
-    (format p "#line 1 ~s\n" file))
-
-(define (copy-source-file (path <file-name>) . opt)
-  (let ((dest (make <file-name>
-		    filename: (filename path)
-		    extension: (extension path)
-		    file-directory: (dest-dir *build-context*))))
-    (ensure-dest-dir *build-context*)
-    ;; if we have defined a *target-dest-dir* and 
-    ;; the file is already there, then don't copy it
-    (if (and *target-dest-dir* (file-exists? dest))
-        (format #t "copy-source-file: ~a already present\n" dest)
-        (if (path=? path dest)
-            (format #t "copy-source-file: refuse to copy ~a onto itself\n" 
-                    path)
-            ;;
-            ;; be careful to READ the file before writing the new
-            ;; one, just in case (e.g., if the target is a soft
-            ;; link to the source, not doing this would erase the
-            ;; contents!  It's happened to me more than once)
-            ;;
-            (let ((src (file->string (pathname->string path))))
-              (set-copied-files! *build-context*
-                                 (cons (list (pathname->string 
-                                              (append-path *process-dir*
-                                                           path))
-                                             (file-within-dir path))
-                                       (copied-files *build-context*)))
-              (call-with-output-file 
-                  (pathname->string dest)
-                (lambda (port)
-                  (if (null? opt)
-                      (display-copy-disclaimer port (pathname->string path))
-                      (display (car opt) port))
-                  (display src port))))))))
 
 (define (bind-to-code module-name part-number function-number)
   (values function-number

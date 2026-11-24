@@ -10,7 +10,7 @@
  |
  `------------------------------------------------------------------------|#
 
-((tables "$dest/tables" "$image")
+((tables "$dest/modules/tables" "$image")
  (require-c-header "<rscheme/hashmain.h>")
  (open primops *scheme* low-scheme objsys corelib mathlib)
  (files classes misc

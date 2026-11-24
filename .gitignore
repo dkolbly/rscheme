@@ -5,3 +5,6 @@ autom4te.cache/
 
 # The test directory creates test.build.
 *.build/
+
+# On the main branch stage0 is not committed.
+stage0/
