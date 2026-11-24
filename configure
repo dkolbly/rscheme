@@ -5315,6 +5315,10 @@ dl_default=no
 include_rstore=rstore
 
 case "${host}" in
+  aarch64-*-*)  ARCH=aarch64 ; printf '%s\n' "#define PLATFORM_ARCH_AARCH64 1" >>confdefs.h
+
+                # rstore does not work (yet) on 64-bit
+                include_rstore="" ;;
   m68k-*-*)     ARCH=m68k ; printf '%s\n' "#define PLATFORM_ARCH_M68K 1" >>confdefs.h
  ;;
   powerpc-*-*)  ARCH=powerpc ; printf '%s\n' "#define PLATFORM_ARCH_PPC 1" >>confdefs.h

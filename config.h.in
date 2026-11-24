@@ -12,6 +12,7 @@
 
 /* possible architectures (CPU types) we know about... */
 
+#define PLATFORM_ARCH_AARCH64 0
 #define PLATFORM_ARCH_PPC     0
 #define PLATFORM_ARCH_I386    0
 #define PLATFORM_ARCH_MIPS    0
