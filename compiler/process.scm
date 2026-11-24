@@ -12,6 +12,58 @@
  |
  `------------------------------------------------------------------------|#
 
+;; --help output
+;; N.B. Some of these options are handled by the rsc wrapper shell script.
+;; Keep this list in alphabetical order.
+;;
+;; TODO: More consistency: --foo=bar --> --foo bar
+;; TODO: More consistency -foo vs --foo,
+;;       except --help -> have both -help and --help
+;;       More consistency within Rscheme -> -foo
+;;       More consistency with general usage -> -f and --foo
+
+(define $help-text
+  "Usage:
+  rsc [-abt] [-precore|-corelib|-lowscm] [options] file1.mcf [file2.mcf ...]
+
+Options:
+  --help           - Display this help text
+  -ccode           - Compile to C code instead of bytecode
+  -e expr          - Evaluate `expr'
+  -exit            - Halt option processing and exit
+  -I <source-dir>  - Add `source-dir' to the source search path
+  --makefile=<makefile>
+                   - Set the name of the generated makefile
+  --module-makefile=<makefile>
+                   - Set the makefile fragment included by the
+                     generated makefile
+  -o <target> [<extra-module1> ...]
+                   - Add the extra modules to the current set and write
+                     the bootable image to <target>
+  -o.noconf <target> [<extra-module1> ...]
+                   - Same as `-o' except do not write configuration files
+  -p               - Ignored, for backward compatibility
+  -P <dir>         - Set the \"dest\" directory, $dest to <dir>, and
+                     set the \"image\" directory $image to <dir>/modules
+  -pragma <pragma> - Add `pragma' to the list of compiler pragmas
+  --repl           - Start a repl, then exit,
+                     useful for debugging the compiler
+  -rsrc <search-dir>
+                   - Add `search-dir' to the resource search path
+  --target-dest-dir=<dir>
+                   - Set the target dest directory $dest to `dir' 
+  --target-image-dir=<dir>
+                   - Set the target image directory $image to `dir' 
+  -v               - Turn on verbose mode
+
+These special options are handled by the rsc shell script and must appear
+in the order presented under \"Usage\":
+  -abt             - Turn on apply backtracing
+  -precore         - For compiling the precore module
+  -corelib         - For compiling the corelib module
+  -lowscm          - For compiling the lowscm module
+")
+
 ;; this is set when we are re-awakened from a saved image
 
 (define random-delta 0)
@@ -123,11 +175,9 @@
 (define (process-cmd-line* (sw <string>) cdr-args)
   ;; Keep this list in alphabetical order.
   (cond
-   ((string=? sw "-?")
-    (display "usage:\n")
-    (display "  rsc file... -- process .mcf's\n")
-    (display "  rsc -x -- reload changed files in compiler\n")
-    (display "  rsc -o output extra-module... -- link bootable image\n")
+   ;; -? is kept for backward compatibility
+   ((or (string=? sw "--help") (string=? sw "-help") (string=? sw "-?"))
+    (display $help-text)
     #f)
    ((string=? sw "-ccode")
     (fluid-let ((*strategy* 'ccode))
