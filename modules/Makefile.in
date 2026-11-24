@@ -1,0 +1,59 @@
+##
+## Makefile for rscheme/modules and rscheme/stage0.
+##
+
+top_srcdir=@top_srcdir@
+srcdir=@srcdir@
+VPATH=@srcdir@
+
+SHELL=/bin/sh
+
+ENABLE_STAGE0_BUILD=@enable_stage0_build@
+
+include ../build-preamble.mak
+
+.PHONY: default all subproj-includes clean distclean
+
+default:
+	@echo "There is no default target."
+	@echo "See how the parent Makefile invokes us."
+
+# This appears after the default rule as it defines its own rules.
+# Including this may fail, eg, if doing two "make clean" in a row.
+-include subproj.mak
+
+# SUBPROJ_DEPS is defined in subproj.mak.
+# subproj-includes must be made first.
+all: subproj-ofiles.list
+
+subproj-ofiles.list: $(SUBPROJ_DEPS)
+	echo $(SUBPROJ_DEPS) > $@
+
+ifeq ($(ENABLE_STAGE0_BUILD), yes)
+COPY_KIND=stage0
+else
+COPY_KIND=modules
+endif
+
+subproj-headers:
+	for subdir in $(SUBPROJ_DIRS) ; \
+	do \
+	  if test -d $$subdir ; then \
+	    echo "Copying headers for $$subdir" ; \
+	    (cd $$subdir && $(MAKE) install-headers COPY_KIND=$(COPY_KIND)) \
+	      || exit 1 ; \
+	  fi ; \
+	done
+
+# When building stage0 there is no Makefile.in, so comment this out.
+@C@ifneq ($(ENABLE_STAGE0_BUILD), yes)
+@C@Makefile: Makefile.in ../config.status
+@C@	cd .. && ./config.status modules/Makefile
+@C@endif
+
+clean:
+	for i in $(SUBPROJ_DIRS) ; do (cd $$i && $(MAKE) clean) ; done
+
+distclean: clean
+	for i in $(SUBPROJ_DIRS) ; do (cd $$i && $(MAKE) distclean) ; done
+	rm -f Makefile

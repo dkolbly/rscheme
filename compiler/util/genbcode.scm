@@ -37,27 +37,27 @@
 		 (process-declaration datum)
 		 (loop)))))))))
 
-(define (process-defs-file src)
+(define (process-defs-file bcdefs-dat-file)
     (set! *num-opcodes* 0)
     (set! *num-primops* 0)
     (set! *primop-table* '())
     (set! *opcode-table* '())
-    (call-with-output-path
-	(append-path *dist-path* (string->file "bci/bcfrags.ci"))
-      (lambda (f1)
-	(set! *frags* f1)
-	(call-with-output-path
-	    (install-resource-path "compiler/bytecode/bcgen.scm")
-	  (lambda (f2)
-	    (set! *code-generator* f2)
-	    (include-defs-file src)
+    (call-with-dest-output-file
+      "handc/bci/bcfrags.ci"
+      (lambda (p1)
+	(set! *frags* p1)
+	(call-with-resource-output-file
+	  "compiler/bytecode/bcgen.scm"
+	  (lambda (p2)
+	    (set! *code-generator* p2)
+	    (include-defs-file bcdefs-dat-file)
 	    (generate-primop-frag)))))
-    (call-with-output-path
-	(install-resource-path "compiler/bytecode/potable.dat")
+    (call-with-resource-output-file
+      "compiler/bytecode/potable.dat"
       (lambda (p)
 	(write *primop-table* p)))
-    (call-with-output-path
-	(install-resource-path "compiler/bytecode/bctable.dat")
+    (call-with-resource-output-file
+      "compiler/bytecode/bctable.dat"
       (lambda (p)
 	(write *opcode-table* p)))
 
@@ -66,8 +66,8 @@
 
     (let ((write-byte-code-jump-table
 	   (lambda (file-name prefix num-codes max-codes last-string)
-	       (call-with-output-path 
-	           (append-path *dist-path* (string->file file-name))
+	       (call-with-dest-output-file
+	         file-name
 		 (lambda (p)
 		   (letrec
 		       ((last-code (- max-codes 1))
@@ -87,11 +87,11 @@
 				    (loop (+ bc 1))))))))
 		     (loop 0)
 		     (format p last-string)))))))
-      (write-byte-code-jump-table 
-       "bci/bcojump.ci" "bco" *num-opcodes* 254 ", &&bco__254, &&bco__255\n")
-      (write-byte-code-jump-table 
-       "bci/bcpjump.ci" "bcp" *num-primops* 256 "")))
-    
+      (write-byte-code-jump-table
+       "handc/bci/bcojump.ci" "bco" *num-opcodes* 254 ", &&bco__254, &&bco__255\n")
+      (write-byte-code-jump-table
+       "handc/bci/bcpjump.ci" "bcp" *num-primops* 256 "")))
+
 (define *num-opcodes* 0)
 (define *opcode-table* '())
 (define *primop-table* '())
@@ -158,6 +158,7 @@
    (reverse *primop-table*))
   (format *frags* "\n}\n"))
 
+
 ;; returns the stem name for the eval stack union member that
 ;; contains these kinds of primtypes
 
@@ -174,6 +175,22 @@
     (set! *opcode-table* (cons descrip *opcode-table*))
     (set! *num-opcodes* (+ i 1))
     i))
+
+(define (item->str h)
+  (if (symbol? h)
+      (symbol->string h)
+      (if (string? h)
+	  h
+	  (object->string h))))
+
+(define (comma-sep lst)
+    (if (null? lst)
+	""
+	(if (null? (cdr lst))
+	    (item->str (car lst))
+	    (string-append (item->str (car lst))
+	    	           ","
+			   (comma-sep (cdr lst))))))
 
 (define *code-generator* (current-output-port))
 (define *frags* (current-output-port))
@@ -387,14 +404,14 @@
    ((or (not (list? expr))
 	(< (length expr) 3))
     (abort 'assign-byte-codes "Bad assign-code form: ~s\n" expr))
-   ;
+   ;;
    ((or (null? (cadr expr))
 	(not (eq? (caadr expr) 'quote)))
     (let ((use-name (cons (fluid-ref *primop-name*) (cadr expr))))
       (translate/assign-code (cons* 'assign-code
 				    (list 'quote use-name)
 				    (cdr expr)))))
-   ;
+   ;;
    (else
     (let* ((vinsn (cadr (cadr expr)))
 	   (args (caddr expr))
@@ -443,11 +460,11 @@
 					     #t)
 		translations: (vector-ref prim 3)))))
        pos)
-    (let ((p (install-resource-path "modules/primops.mif")))
+    (let ((p (build-resource-output-path "modules/primops.mif")))
       (ensure-directory (file-directory p))
       (compiler-save-module (pathname->string p) m))
-    ;
-    (write-mx-file (install-resource-path "modules/primops.mx")
+    ;;
+    (write-mx-file (build-resource-output-path "modules/primops.mx")
 		   name
 		   "primops"
 		   '() ; unit names

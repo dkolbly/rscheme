@@ -12,7 +12,7 @@
  |
  `------------------------------------------------------------------------|#
 
-((earley "$dest/earley" "$image")
+((earley "$dest/modules/earley" "$image")
  ;;
  (open primops *scheme* tables low-scheme objsys mathlib corelib)
  ;;

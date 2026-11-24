@@ -19,7 +19,7 @@
 ;;   [3] = module name for linkage, or #f if none
 
 (define (make-component-descriptors component-modules)
-  (let ((cds (reverse *base-runtime-components*)))
+  (let ((cds '()))
     (for-each
      (lambda (m)
        (if (pair? (proj-names m))
@@ -36,44 +36,44 @@
      component-modules)
     (reverse cds)))
 
+;; "module" refers to the RScheme compilation units, 
+;; which may or may not have any C link-units associated
+;; with them (module_descr's) (it may have several, in fact)
+;;
+;; "subproject" refers a portion of the main compile that results
+;; in librs.a.  The subprojects are the C subprojects of the
+;; standard modules plus the base runtime subprojects
 
 (define (create-config-files component-modules)
-  (let ((comps (make-component-descriptors component-modules)))
+  (let ((comps (make-component-descriptors component-modules))
+	(base-comps *base-runtime-components*))
     ;;
-    ;; create the Makefile.in
+    ;; create the subproject makefile addendum
     ;;
     (call-with-dest-output-file
-     "Makefile.in"
+     "modules/subproj.mak"
      (lambda (port)
        (display "##\n" port)
-       (display "## Makefile for RScheme @RSCHEME_BUILD@\n" port)
+       (display "## Subproject makefile fragment\n" port)
        (display "##\n" port)
-
-       (display "SHELL=/bin/sh\n" port)
-       (display "AR=ar ru\n" port)
-       (display "RANLIB=@RANLIB@\n" port)
-       (display "INSTALL_DIR=@prefix@\n" port)
-       (display "FINAL_INSTALL_DIR=@prefix@\n" port)
-
-       (display "@PREAMBLE@\n" port)
-       (display "IFLAGS=-I. -Iinstall/include\n" port)
-
-       (format port "SUBPROJ=~a\n" 
+       (newline port)
+       ;; TODO: SUBPROJECTS is currently unused. Delete?
+       (format port "SUBPROJECTS=~a\n" (join " " (map (lambda (comp)
+							(vector-ref comp 0))
+						      comps)))
+       (newline port)
+       (format port "SUBPROJ_DIRS=~a\n" (join " " (map (lambda (comp)
+						         (vector-ref comp 1))
+						       comps)))
+       (newline port)
+       (format port "SUBPROJ_DEPS=~a\n" 
 	       (join " \\\n\t" 
 		     (map (lambda (comp)
 			    (format #f "~a/~a.o"
 				    (vector-ref comp 1)
 				    (vector-ref comp 2)))
 			  comps)))
-       (format port "SUBPROJECTS=~a\n" (join " " (map (lambda (comp)
-							(vector-ref comp 0))
-						      comps)))
-       (format port "SUBDIRS=~a\n" (join " " (map (lambda (comp)
-						    (vector-ref comp 1))
-						  comps)))
-       (let ((post (locate-src-resource "buildenv/postambl.mak")))
-         (format (current-error-port) "postamble => ~s\n" post)
-         (display (file->string (pathname->string post)) port))
+       (newline port)
        (for-each (lambda (comp)
 		   (format port "~a ~a/~a.o::\n"
 			   (vector-ref comp 0)
@@ -82,18 +82,10 @@
 		   (format port "\tcd ~a && $(MAKE)\n\n" (vector-ref comp 1)))
 		 comps)))
     ;;
-    ;; create release.cfg
-    ;;
-    (call-with-dest-output-file
-     "release.cfg"
-     (lambda (port)
-       (format port "RSCHEME_VERSION=~s\n" *rscheme-version*)
-       (format port "RSCHEME_BUILD=~s\n" *rscheme-build*)))
-    ;;
-    ;; create rlseconf.h's template
+    ;; create rlseconf.h
     ;;
     (call-with-dest-output-header-file
-     "install/include/rscheme/rlseconf.cfg"
+     "install/include/rscheme/rlseconf.h"
      (lambda (port)
        (format port "#define RSCHEME_VERSION ~s\n" *rscheme-version*)
        (format port "#define RSCHEME_BUILD ~s\n" *rscheme-build*)))
@@ -113,6 +105,11 @@
 							 (vector-ref comp 3))))
 					ms))))
 		   comps)
+	 (for-each (lambda (base-comp)
+		     (set! ms (cons (string-append "module_"
+						   (symbol->string base-comp))
+				    ms)))
+		   base-comps)
 	 (for-each (lambda (m)
 		     (format port "extern struct module_descr ~a;\n" m))
 		   ms)
@@ -121,22 +118,11 @@
 		 (join ", \\\n\t" (map (lambda (m)
 					 (string-append "&" m))
 				       ms))))))
-    ;; 
-    ;; create subproj.lst
-    ;;
-    (call-with-dest-output-file
-     "subproj.lst"
-     (lambda (port)
-       (display (join " " (map (lambda (comp)
-				 (vector-ref comp 0))
-			       comps))
-		port)
-       (newline port)))
     (values)))
 
 (define (call-with-dest-output-header-file dest proc)
   (call-with-dest-output-file
-   dest
+     dest
    (lambda (port)
      (let ((guard (apply string (map char-upcase 
 				     (string->list 
@@ -146,7 +132,25 @@
        (proc port)
        (format port "#endif /* _H_RSCHEME_~a */\n\n" guard)))))
 
+;; FIXME: Naming consistency: with-output-path or with-output-file?
 (define (call-with-dest-output-file dest proc)
   (call-with-output-path 
-      (append-path *dist-path* (string->file dest))
+    (build-output-path dest)
     proc))
+
+(define (call-with-resource-output-file dest proc)
+  (call-with-output-path 
+    (build-resource-output-path dest)
+    proc))
+
+;; FIXME: This should be in a general utility function location.
+(define (join seperator list)
+  (if (null? list)
+      ""
+      (let ((l (make-seq)))
+	(seq-add! l (car list))
+	(for-each (lambda (item)
+		    (seq-add! l seperator)
+		    (seq-add! l item))
+		  (cdr list))
+	(apply string-append (seq->list l)))))

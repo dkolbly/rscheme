@@ -1,0 +1,6 @@
+Various notes about the testsuite
+=================================
+
+The testsuite follows the Dejagnu convention for report test results:
+PASS, FAIL, XPASS, XFAIL, UNSUPPORTED, UNRESOLVED, UNTESTED.
+ref: https://ftp.gnu.org/old-gnu/Manuals/dejagnu-1.3/html_node/dejagnu_6.html

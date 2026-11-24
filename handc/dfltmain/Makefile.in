@@ -8,8 +8,12 @@
 # Date:    %G% %U%
 # Build:   %b%
 #
-#
+
+top_srcdir=@top_srcdir@
+srcdir=@top_srcdir@/handc/dfltmain
+VPATH=@top_srcdir@/handc/dfltmain
 
 CFILES=main.c findimag.c
 PRODUCT=dfltmain.o
-include ../postambl.mak
+
+include ../../build-postamble.mak

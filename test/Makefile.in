@@ -1,0 +1,48 @@
+# Rscheme testsuite
+#
+# There are various ways a test can fail. Rather than trying to catch them all
+# we let build-test.sh report PASS, and catch failures in this Makefile.
+#
+# TODO: Add wrappers for the scm tests.
+
+SHELL=/bin/sh
+
+abs_top_srcdir = @abs_top_srcdir@
+srcdir = @srcdir@
+VPATH = @srcdir@
+
+TESTS = \
+	test-build-with-installed-rs \
+	test-build-full-stage0-bootstrap
+
+# "make check" is the GNU convention for running testsuites.
+.PHONY: check
+check: $(TESTS)
+
+# Test building with installed rs.
+.PHONY: test-build-with-installed-rs
+test-build-with-installed-rs:
+	$(MAKE) do-test-build BUILD_TEST_KIND=with-installed-rs
+
+# Test building stage0 and then using stage0 to bootstrap.
+.PHONY: test-build-full-stage0-bootstrap
+test-build-full-stage0-bootstrap:
+	$(MAKE) do-test-build BUILD_TEST_KIND=full-stage0-bootstrap
+
+# Run the $(BUILD_TEST_KIND) build test
+.PHONY: do-test-build
+do-test-build:
+	if ! $(SHELL) $(srcdir)/build-test.sh $(abs_top_srcdir) $(BUILD_TEST_KIND) ; \
+	then echo "$(BUILD_TEST_KIND): FAIL" ; \
+	fi
+
+.PHONY: clean
+clean::
+	rm -rf *.build
+
+.PHONY: distclean
+distclean:: clean
+	rm -f Makefile
+
+Makefile: Makefile.in ../config.status
+	cd .. && ./config.status test/Makefile

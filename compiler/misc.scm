@@ -12,6 +12,7 @@
  |
  `------------------------------------------------------------------------|#
 
+;; TODO: Some of this can go to utils.scm, and move the rest elsewhere.
 
 (define (object->string o)
   (call-with-output-string
@@ -21,8 +22,6 @@
 (define-fluid *source-dir*)
 (define-fluid *strategy*)
 (define-fluid *code-descriptors*)
-
-(define *package-mode* #f)
 
 (define (mkdir p)
   (close-output-port (open-output-process (string-append "mkdir " p))))
