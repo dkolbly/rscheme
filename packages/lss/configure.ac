@@ -3,12 +3,6 @@ dnl Process this file with autoconf to produce a configure script.
 AC_INIT
 AC_CONFIG_SRCDIR([lsspriv.h])
 
-AC_SUBST(rs_prefix)
-AC_SUBST(prefix)
-AC_SUBST(rs)
-AC_SUBST(zipper_files)
-AC_SUBST(other_libs)
-
 AC_PROG_CC
 AC_PROG_CPP
 
@@ -25,7 +19,7 @@ if test "$prefix" = "NONE"
 then prefix="$rs_prefix"
 fi
 
-echo "prefix=$prefix"
+echo "RScheme `$rs --version` in $rs_prefix, --prefix=$prefix"
 
 dnl -------------------------------------------------------------------------
 dnl  Detect which compression methods we can link in.
@@ -39,10 +33,7 @@ AC_CHECK_LIB(z,compress,[LIBS="-lz $LIBS"
 zipper_files="$zipper_files zipzlib.c"
 other_libs="$other_libs \"z\""])
 
-if test -z "$zipper_files"
-then echo "compression methods are from... (no files)"
-else echo "compression methods are from... $zipper_files"
-fi
+echo "compression methods are from... $zipper_files"
 
 dnl -------------------------------------------------------------------------
 dnl  Generate the "ziplist.ci" file, which contains the master table
@@ -61,7 +52,7 @@ EOF
 tmp=ziplist.tmp
 
 for f in $zipper_files
-do awk '$1 == "/*|" && $2 == "define-zip-algorithm" { print $3, $4 }' $f \
+do awk '$1 == "/*|" && $2 == "define-zip-algorithm" { print $3, $4 }' $srcdir/$f \
    | while read name struct 
    do echo $f $name $struct 
    done
@@ -94,10 +85,16 @@ rm -f $tmp
 cat >> ziplist.ci << EOF
   NULL
 };
-
 EOF
+
+AC_SUBST(rs_prefix)
+AC_SUBST(prefix)
+AC_SUBST(rs)
+AC_SUBST(zipper_files)
+AC_SUBST(other_libs)
 
 AC_CONFIG_HEADERS([config.h])
 AC_CONFIG_SUBDIRS(timebase)
 AC_CONFIG_FILES([Makefile glue.scm])
+
 AC_OUTPUT

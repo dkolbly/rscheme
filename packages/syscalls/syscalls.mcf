@@ -14,8 +14,8 @@
  `------------------------------------------------------------------------|#
 
 ((syscalls
-	"$dist/syscalls"    ;; what directory to put resulting files in
-	"$dist/modules")   ;; what directory to put image file in
+	"$dest/syscalls"    ;; what directory to put resulting files in
+	"$dest/modules")   ;; what directory to put image file in
  ;;
  ;; header files that our glue code needs
  ;;
@@ -25,7 +25,7 @@
  (open paths mlink start)
  (open corelib)
 
- (other-files "sysio.ci")
+ ;;(other-files "sysio.ci") - generated in the build directory
  (c-files "sysiox")
  (c-files "scmtime")
  (h-files "scmtime")
@@ -34,7 +34,7 @@
 
 
  (files safeglue)
- (files "sysio.bcx")   ;; get the bytecode extension primops
+ ;;(files "sysio.bcx")   ;; get the bytecode extension primops - generated
  (files time)
  (files sockaddr hostname)
  (files stat sockets files fdport dirent)

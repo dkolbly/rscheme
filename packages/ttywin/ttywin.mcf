@@ -8,8 +8,8 @@
  |
  `------------------------------------------------------------------------|#
 
-((ttywin "$dist/ttywin" 
-	 "$dist/modules")
+((ttywin "$dest/ttywin" 
+	 "$dest/modules")
  ;;
  (require-c-header "<curses.h>")
  ;;

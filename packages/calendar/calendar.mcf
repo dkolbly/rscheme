@@ -10,8 +10,8 @@
  `------------------------------------------------------------------------|#
 
 ((calendar 
-	"$dist/calendar" 
-	"$dist/modules")
+	"$dest/calendar" 
+	"$dest/modules")
 
  (open mathlib low-scheme iolib primops corelib *scheme* objsys)
  (open high-scheme regex tables syscalls)

@@ -1,5 +1,10 @@
+
+srcdir=@srcdir@
+VPATH=@srcdir@
+
 CC=@CC@
-CFLAGS=-g -O2
+CFLAGS=-g -O2 -I$(srcdir) -I. -I$(RSCHEME_DIR)/include
+
 CFILES=timebase_ops.c @READ_C@
 SFILES=@READ_S@
 
@@ -8,8 +13,21 @@ LD=ld
 
 PRODUCT=timebase.o
 
+.PHONY: all clean
+
+all: $(PRODUCT)
+
 $(PRODUCT): $(OFILES)
 	$(LD) -r $(OFILES) -o $(PRODUCT)
 
-clean::
+clean:
 	rm -f $(OFILES) $(PRODUCT)
+
+configure: configure.ac
+	cd $(srcdir) && autoconf
+
+Makefile: Makefile.in config.status
+	./config.status Makefile
+
+config.status: configure
+	./config.status --recheck

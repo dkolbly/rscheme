@@ -1,5 +1,6 @@
 
-default:: all
+srcdir=@srcdir@
+VPATH=@srcdir@
 
 RSCHEME_DIR=@rs_prefix@
 # this is really RScheme's install dir
@@ -13,6 +14,8 @@ CFILES=load.c store.c
 OFILES=$(CFILES:.c=.o)
 
 LD=ld -r
+
+.PHONY: all clean
 
 all: $(OFILES)
 

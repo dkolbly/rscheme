@@ -1,16 +1,14 @@
 
-#
-default:: lssctl
+srcdir=@srcdir@
+VPATH=@srcdir@
 
-RSCHEME_DIR=@rs_prefix@
+# Note: INSTALL_DIR is also needed by preamble.mak.
+INSTALL_DIR=@rs_prefix@
+INSTALL_BIN=$(INSTALL_DIR)/bin
+INSTALL_LIB=$(INSTALL_DIR)/lib
+INSTALL_INCLUDE=$(INSTALL_DIR)/include/rscheme/pkgs/lss
 
-INSTALL=@rs_prefix@
-INSTALL_BIN=$(INSTALL)/bin
-INSTALL_LIB=$(INSTALL)/lib
-INSTALL_INCLUDE=$(INSTALL)/include/rscheme/pkgs/lss
-
-CC=@CC@
-CFLAGS=-g -I. -I$(RSCHEME_DIR)/include
+include $(INSTALL_DIR)/resource/buildenv/preamble.mak
 
 #
 #  `liblss.a' library
@@ -19,12 +17,15 @@ CFLAGS=-g -I. -I$(RSCHEME_DIR)/include
 .SUFFIXES: .scm
 CFILES=lssv3.c lssv2.c freemap.c lssapi.c hash.c @zipper_files@
 OFILES=$(CFILES:.c=.o)
-SCMFILES=classes.scm gc.scm inspect.scm
-SCFILES=$(SCMFILES:.scm=.c)
+
 PRODUCT=liblss.a
 
 AR=ar rcu
 RANLIB=ranlib
+
+.PHONY: all install scheme make-scheme install-scheme
+
+all: lssctl scheme make-scheme
 
 $(PRODUCT): $(OFILES)
 	$(AR) $(PRODUCT) $(OFILES)
@@ -41,20 +42,21 @@ lssctl: $(CTL_OFILES) $(PRODUCT)
 	$(CC) $(CTL_OFILES) -o lssctl -L. -llss @LIBS@
 
 timebase/timebase.o:
-	cd timebase ; $(MAKE) timebase.o
+	@# Override srcdir,VPATH passed in from pkg-bld.
+	cd timebase ; $(MAKE) timebase.o \
+	  srcdir=$(srcdir)/timebase VPATH=$(VPATH)/timebase
 
-INSTALL_PROG=cp -pf
+depend::
+	$(CC) -MM $(CFLAGS) $(CFILES) $(CTL_CFILES)
 
-INSTALLED_FILES=$(INSTALL_BIN) \
-		$(INSTALL_LIB) \
-		$(INSTALL_INCLUDE) \
-		$(INSTALL_BIN)/lssctl \
-		$(INSTALL_LIB)/$(PRODUCT) \
-		$(INSTALL_INCLUDE)/lss.h \
-		$(INSTALL_INCLUDE)/lsserrno.h \
-		$(INSTALL_INCLUDE)/lsszips.h
+# Installation
 
-# make sure the directories exist
+install: $(INSTALL_INCLUDE) $(INSTALL_LIB) $(INSTALL_BIN) install-scheme
+	$(INSTALL) rscheme/pkgs/lss/lss.h $(INSTALL_INCLUDE)
+	$(INSTALL) rscheme/pkgs/lss/lsserrno.h $(INSTALL_INCLUDE)
+	$(INSTALL) rscheme/pkgs/lss/lsszips.h $(INSTALL_INCLUDE)
+	$(INSTALL) $(PRODUCT) $(INSTALL_LIB)
+	$(INSTALL) lssctl $(INSTALL_BIN)
 
 $(INSTALL_BIN):
 	mkdir -p $(INSTALL_BIN)
@@ -65,34 +67,12 @@ $(INSTALL_LIB):
 $(INSTALL_INCLUDE):
 	mkdir -p $(INSTALL_INCLUDE)
 
-install: $(INSTALLED_FILES)
-
-$(INSTALL_INCLUDE)/lss.h: rscheme/pkgs/lss/lss.h
-	$(INSTALL_PROG) rscheme/pkgs/lss/lss.h $(INSTALL_INCLUDE)
-
-$(INSTALL_INCLUDE)/lsserrno.h: rscheme/pkgs/lss/lsserrno.h
-	$(INSTALL_PROG) rscheme/pkgs/lss/lsserrno.h $(INSTALL_INCLUDE)
-
-$(INSTALL_INCLUDE)/lsszips.h: rscheme/pkgs/lss/lsszips.h
-	$(INSTALL_PROG) rscheme/pkgs/lss/lsszips.h $(INSTALL_INCLUDE)
-
-$(INSTALL_LIB)/$(PRODUCT): $(PRODUCT)
-	$(INSTALL_PROG) $(PRODUCT) $(INSTALL_LIB)
-
-$(INSTALL_BIN)/lssctl: lssctl
-	$(INSTALL_PROG) lssctl $(INSTALL_BIN)
-
-uninstall::
-	rm -f $(INSTALL_BIN)/lssctl
-	rm -f $(INSTALL_LIB)/liblss.a
-	rm -rf $(INSTALL_INCLUDE)
-
-depend::
-	$(CC) -MM $(CFLAGS) $(CFILES) $(CTL_CFILES)
-
 #
 #  --- the RScheme side of things ---
 #
+
+SCMFILES=classes.scm gc.scm inspect.scm
+SCFILES=$(SCMFILES:.scm=.c)
 
 M_PROD=rs_db_lss.o
 B=rs_db_lss
@@ -101,26 +81,37 @@ M_OUT=$(M_MAKE) inspect.c gc.c classes.c $B_l.c $B_r.h $B_p.h $B.h $B.mif $B.mx 
 M_TEMP=$(M_OUT:.c=.o)
 
 $(M_OUT): glue.scm classes.scm module.scm
-	$(RSCHEME_DIR)/bin/rsc -p --makefile=$(M_MAKE) module.scm
+	$(RSC) -v -p -I . -rsrc .. --makefile=$(M_MAKE) $(srcdir)/module.scm
 
 $(M_PROD): $(M_OUT)
 # need to be able to do this w/o having installed base code
-	$(MAKE) -f $(M_MAKE) INSTALL_DIR=$(INSTALL)
+	$(MAKE) -f $(M_MAKE) INSTALL_DIR=$(INSTALL_DIR)
 
-scheme:: $(M_MAKE)
-make-scheme:: $(M_PROD)
+scheme: $(M_MAKE)
+make-scheme: $(M_PROD)
 
 install-scheme::
-	$(MAKE) -f $(M_MAKE) INSTALL_DIR=$(INSTALL) install
+	$(MAKE) -f $(M_MAKE) INSTALL_DIR=$(INSTALL_DIR) install
 
-all:: $(PRODUCT) install scheme make-scheme install-scheme
+# Configury administrivia
+
+configure: configure.ac
+	cd $(srcdir) && autoconf
+
+Makefile: Makefile.in config.status
+	./config.status Makefile
+
+config.status: configure
+	./config.status --recheck
 
 #
 #  cleanup
 #
 
+.PHONY: clean
+
 clean::
 	rm -f $(OFILES) $(SCFILES) $(PRODUCT)
 	rm -f lssctl $(CTL_OFILES)
-	cd timebase ; $(MAKE) clean
 	rm -f $(M_OUT) $(M_PROD) $(M_TEMP)
+	cd timebase ; $(MAKE) clean

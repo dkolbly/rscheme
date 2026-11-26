@@ -1,14 +1,18 @@
-include /u/donovan/lib/rs/0.6.0/resource/buildenv/preamble.mak
+include $(INSTALL_DIR)/resource/buildenv/preamble.mak
+
+RSC=$(INSTALL_DIR)/bin/rsc
 
 CFILES=main.c cursesx.c
-PRODUCT=rsmail
-RSC=/u/TKG/bin/rs -image /u/rscheme/rs-0.6.0/compiler/compiler.img
 OFILES=$(CFILES:.c=.o)
+
+PRODUCT=rsmail
+
+.PHONY: all install clean
 
 all:: $(PRODUCT) curses.img
 
 $(PRODUCT): $(OFILES)
-	$(CC) -pg $(OFILES) $(LDX_FLAGS) -o $(PRODUCT) -lrs -lm -lcurses
+	$(CC) $(OFILES) $(LDX_FLAGS) -o $(PRODUCT) -lrs -lm -lcurses
 
 clean::
 	rm -f $(OFILES) $(PRODUCT)
@@ -19,13 +23,13 @@ depend::
 #.. include depends
 
 curses.mif: wfuncs.scm curses.mcf smail.scm viewquery.scm query.scm
-	$(RSC) curses.mcf
+	$(RSC) -v -p curses.mcf
 
 curses.img: curses.mif
 	echo '(load "bld")' | $(RSC)
 
 PKG=curses
 
-install.mif::
+install::
 	cp $(PKG)/$(PKG).mif $(INSTALL_DIR)/resource/modules
 	cp $(PKG)/$(PKG).mx $(INSTALL_DIR)/resource/modules

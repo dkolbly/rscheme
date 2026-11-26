@@ -592,6 +592,8 @@ PACKAGE_URL=''
 ac_unique_file="swizzler.h"
 ac_subst_vars='LTLIBOBJS
 LIBOBJS
+rs
+rs_prefix
 host_os
 host_vendor
 host_cpu
@@ -608,8 +610,6 @@ CPPFLAGS
 LDFLAGS
 CFLAGS
 CC
-rs
-rs_prefix
 ECHO_T
 ECHO_N
 ECHO_C
@@ -2384,10 +2384,6 @@ ac_compiler_gnu=$ac_cv_c_compiler_gnu
 
 
 
-
-
-
-
 ac_ext=c
 ac_cpp='$CPP $CPPFLAGS'
 ac_compile='$CC -c $CFLAGS $CPPFLAGS conftest.$ac_ext >&5'
@@ -3682,11 +3678,18 @@ if test "$prefix" = "NONE"
 then prefix="$rs_prefix"
 fi
 
-echo "RScheme `$rs --version` in $rs_prefix"
+echo "RScheme `$rs --version` in $rs_prefix, --prefix=$prefix"
+
+
+
+
 
 ac_config_headers="$ac_config_headers config.h"
 
-ac_config_files="$ac_config_files Makefile lru_model/Makefile old_model/Makefile"
+ac_config_files="$ac_config_files Makefile glue.scm"
+
+ac_config_files="$ac_config_files lru_model/Makefile old_model/Makefile"
+
 
 cat >confcache <<\_ACEOF
 # This file is a shell script that caches the results of configure
@@ -4329,6 +4332,7 @@ do
   case $ac_config_target in
     "config.h") CONFIG_HEADERS="$CONFIG_HEADERS config.h" ;;
     "Makefile") CONFIG_FILES="$CONFIG_FILES Makefile" ;;
+    "glue.scm") CONFIG_FILES="$CONFIG_FILES glue.scm" ;;
     "lru_model/Makefile") CONFIG_FILES="$CONFIG_FILES lru_model/Makefile" ;;
     "old_model/Makefile") CONFIG_FILES="$CONFIG_FILES old_model/Makefile" ;;
 

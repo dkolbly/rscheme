@@ -1,3 +1,5 @@
+// Internal (private) declarations.
+
 #define LSS_MAGIC  (0x5c4c5353)  /* '\\LSS' */
 
 #include <rscheme/pkgs/lss/lss.h>
