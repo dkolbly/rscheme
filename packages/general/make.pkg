@@ -1,21 +1,33 @@
+# The caller must define srcdir, VPATH, INSTALL_DIR.
 
-.SUFFIXES: .scm .mif
+RSC = $(INSTALL_DIR)/bin/rsc
 
 MI_FILES=rs_lang.mif rs_glue.mif rs_lang_internal.mif \
 	 rs_sys_linker.mif rs_sys_paths.mif rs_sys_tables.mif \
 	 rs_lang_eval.mif rs_sys_reflect.mif
+MI_STAMPS=$(MI_FILES:.mif=.stamp)
 M_BASES=$(MI_FILES:.mif=)
 
-all:: $(MI_FILES)
+.PHONY: all install clean
 
-.scm.mif:
-	$(RSC) -p $*.scm
+all: $(MI_STAMPS)
 
-install:: $(MI_FILES)
+# Use stamp files to provide a portable way to deal with compiler output
+# going in ../modules and not ".".
+%.stamp: %.scm
+
+%.stamp: %.scm
+	$(RSC) -v -p --target-image-dir=../modules $^
+	touch $@
+
+install:
 	for i in $(M_BASES) ; \
-	do cp -pf $$i.mif $$i.mx $(INSTALL_DIR)/resource/modules ; \
+	do cp -pf ../modules/$$i.mif ../modules/$$i.mx ../modules/$$i.doc \
+	  $(INSTALL_DIR)/resource/modules ; \
 	done
 
-clean::
-	rm -f $(MI_FILES)
-	rm -f $(MI_FILES:.mif=.mx)
+clean:
+	rm -f *.stamp
+	cd ../modules && rm -f $(MI_FILES)
+	cd ../modules && rm -f $(MI_FILES:.mif=.mx)
+	cd ../modules && rm -f $(MI_FILES:.mif=.doc)

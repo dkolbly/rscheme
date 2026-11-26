@@ -1,3 +1,9 @@
+
+srcdir=@srcdir@
+VPATH=@srcdir@
+
+.PHONY: basic bigtest otest v2 testz clean
+
 clean::
 	rm -f lss.o lssctl.o lssctl 
 	rm -f foo foo.log fox fox.log foy foy.log
@@ -74,4 +80,3 @@ testz:: $(ZDATA)
 # compute best substrings from a substring log:
 # zcat zstore-substr.out | grep -v '^;' | sort | uniq --count \
 # | awk '{ print (NF-1) * $1, NF, $0 }' | sort -n > zstore-substr.res 
-

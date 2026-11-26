@@ -1,3 +1,18 @@
-install::
-	cd ../.. ; packages/pkg-bld $(INSTALL_DIR) threads/manager
-	cd ../.. ; packages/pkg-bld $(INSTALL_DIR) threads/shell
+# The caller must define srcdir, VPATH, INSTALL_DIR.
+
+abs_srcdir=$(abspath $(srcdir))
+
+.PHONY: all install clean doit
+
+all:
+	make -f $(srcdir)/make.pkg doit CMD=all
+
+install:
+	make -f $(srcdir)/make.pkg doit CMD=install
+
+clean:
+	make -f $(srcdir)/make.pkg doit CMD=clean
+
+doit:
+	cd ../.. ; $(abs_srcdir)/../pkg-bld $(CMD) threads/manager $(abs_srcdir)/../.. $(INSTALL_DIR)
+	cd ../.. ; $(abs_srcdir)/../pkg-bld $(CMD) threads/shell $(abs_srcdir)/../.. $(INSTALL_DIR)

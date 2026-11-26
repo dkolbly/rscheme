@@ -592,6 +592,8 @@ PACKAGE_URL=''
 ac_unique_file="timebase.h"
 ac_subst_vars='LTLIBOBJS
 LIBOBJS
+READ_S
+READ_C
 host_os
 host_vendor
 host_cpu
@@ -608,8 +610,6 @@ CPPFLAGS
 LDFLAGS
 CFLAGS
 CC
-READ_S
-READ_C
 ECHO_T
 ECHO_N
 ECHO_C
@@ -2384,9 +2384,6 @@ ac_compiler_gnu=$ac_cv_c_compiler_gnu
 
 
 
-
-
-
 ac_ext=c
 ac_cpp='$CPP $CPPFLAGS'
 ac_compile='$CC -c $CFLAGS $CPPFLAGS conftest.$ac_ext >&5'
@@ -3695,6 +3692,9 @@ else if test -f "$ARCH"/readtime.c
           echo " (no $ARCH/readtime.s; Using timeval)"
      fi
 fi
+
+
+
 
 ac_config_headers="$ac_config_headers config.h"
 

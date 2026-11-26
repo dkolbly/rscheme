@@ -1,18 +1,16 @@
-default:: configure timebase/configure
+# The caller must define srcdir, VPATH, INSTALL_DIR.
+# Don't use $(MAKE) here as we don't want to pass VPATH to timebase.
 
-configure: configure.ac
-	autoconf
-
-timebase/configure: timebase/configure.ac
-	cd timebase && autoconf
-
-install::	configure
-	./configure --with-rs=$(INSTALL_DIR)/bin/rs
+# TODO: Running configure during "make all" is non-standard, kept for now.
+# There's no need to pass --prefix here as the configure script computes it
+# from "rs --install".
+all:: configure
+	$(srcdir)/configure --with-rs=$(INSTALL_DIR)/bin/rs
 	make all
+
+install::
+	make install
 
 clean::
 	if test -f Makefile ; then make clean ; fi
 	if test -f timebase/Makefile ; then cd timebase ; make clean ; fi
-
-distclean:: clean
-	rm -f Makefile configure timebase/configure config.cache

@@ -1,12 +1,14 @@
-configure:	configure.ac
-	autoconf
+# The caller must define srcdir, VPATH, INSTALL_DIR.
 
-install:: configure
-	./configure --with-rs=$(INSTALL_DIR)/bin/rs
-	make all
+# TODO: Running configure during "make all" is non-standard, kept for now.
+# There's no need to pass --prefix here as the configure script computes it
+# from "rs --install".
+all:: configure
+	$(srcdir)/configure --with-rs=$(INSTALL_DIR)/bin/rs
+	$(MAKE) all
+
+install::
+	$(MAKE) install
 
 clean::
-	if test -f Makefile ; then make clean ; fi
-
-distclean:: clean
-	rm -f Makefile configure config.cache
+	if test -f Makefile ; then $(MAKE) clean ; fi

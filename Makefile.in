@@ -426,3 +426,45 @@ threads $(MODULES_DIR)/threads.mif: $(BCDEFS)
 
 hacks $(MODULES_DIR)/hacks.mif: $(BCDEFS)
 	$(BUILD_RSC_F) $(srcdir)/modules/hacks/hacks.mcf
+
+###############################################################################
+
+# Packages
+
+PACKAGES=@default_pkgs@
+
+# Packages are installed in --prefix.
+# However, it is possible to install them elsewhere, eg, STAGING_INSTALL_DIR,
+# by overriding this.
+PACKAGE_INSTALL_DIR=$(FINAL_INSTALL_DIR)
+
+.PHONY: packages install-packages clean-packages distclean-packages
+.PHONY: do-packages do-package
+
+# For backwards compatibility, "make packages" -> "make all-packages".
+packages: $(STAGING_RSC)
+	$(MAKE) do-packages CMD=all
+
+install-packages:
+	$(MAKE) do-packages CMD=install
+
+clean-packages:
+	$(MAKE) do-packages CMD=clean
+
+# Keep it simple and just remove the entire pkg tree.
+distclean-packages:
+	rm -rf pkg
+
+do-packages:
+	for p in $(PACKAGES) ; \
+	do if $(MAKE) do-package CMD=$(CMD) PACKAGE=$$p ; \
+	   then : ; \
+	   else exit 1 ; \
+	   fi ; \
+	done
+
+# Utility rule to build one package.
+# Pass CMD=all|install|clean, and PACKAGE=package-subdir.
+do-package:
+	$(srcdir)/packages/pkg-bld $(CMD) $(PACKAGE) \
+	  $(srcdir) $(PACKAGE_INSTALL_DIR)

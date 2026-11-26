@@ -1,14 +1,19 @@
+# Caller must define srcdir, VPATH, INSTALL_DIR.
 
 P=rs_sys_threads_shell
-RSC=rsc
+RSC=$(INSTALL_DIR)/bin/rsc
 SCM_FILES=bg.scm module.scm pool.scm run.scm thread-list.scm
 PRODUCTS=$P.mif $P.mx $P.doc
 
+.PHONY: all install clean
+
+all: $(PRODUCTS)
+
 $(PRODUCTS): $(SCM_FILES)
-	$(RSC) module.scm
+	$(RSC) -v -p -rsrc ../.. $(srcdir)/module.scm
+
+install: $(PRODUCTS)
+	cp -pf $P.mx $P.mif $P.doc $(INSTALL_DIR)/resource/modules
 
 clean:
 	rm -f $(PRODUCTS)
-
-install:: $(PRODUCTS)
-	cp $P.mx $P.mif $(INSTALL_DIR)/resource/modules

@@ -12,8 +12,8 @@
  `------------------------------------------------------------------------|#
 
 ((db 
-	"$dist/db"         ;; what directory to put resulting files in
-	"$dist/modules")   ;; what directory to put image file in
+	"$dest/db"         ;; what directory to put resulting files in
+	"$dest/modules")   ;; what directory to put image file in
   ;;
   (h-files incl)
   ;; 

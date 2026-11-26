@@ -1,23 +1,16 @@
 
-#
-default:: librstore.a
+srcdir=@srcdir@
+VPATH=@srcdir@
 
-RSCHEME_DIR=@rs_prefix@
+# Note: INSTALL_DIR is also needed by preamble.mak.
+INSTALL_DIR=@rs_prefix@
+INSTALL_BIN=$(INSTALL_DIR)/bin
+INSTALL_LIB=$(INSTALL_DIR)/lib
+INSTALL_INCLUDE=$(INSTALL_DIR)/include/rscheme/pkgs/rstore
 
+XCFLAGS=-I$(srcdir)/../lss
 
-INSTALL=@rs_prefix@
-INSTALL_BIN=$(INSTALL)/bin
-INSTALL_LIB=$(INSTALL)/lib
-INSTALL_INCLUDE=$(INSTALL)/include/rscheme/pkgs/rstore
-
-CC=@CC@
-
-#  [used by preamble.mak]
-INSTALL_DIR=$(RSCHEME_DIR)
-
-XCFLAGS= -I.
-
-include $(RSCHEME_DIR)/resource/buildenv/preamble.mak
+include $(INSTALL_DIR)/resource/buildenv/preamble.mak
 
 #
 #  `rstore.o' object
@@ -29,10 +22,15 @@ CFILES=areas.c htable.c in_symbols.c indirect.c mmglue.c \
 OFILES=$(CFILES:.c=.o) \
 	lru_model/store.o lru_model/load.o \
 	old_model/ostore.o old_model/oload.o
+
 PRODUCT=librstore.a
 
 AR=ar rcu
 RANLIB=ranlib
+
+.PHONY: all install clean scheme make-scheme install-scheme
+
+all: $(PRODUCT) scheme make-scheme
 
 $(PRODUCT): $(OFILES)
 	$(AR) $(PRODUCT) $(OFILES)
@@ -53,31 +51,17 @@ old_model/oload.o: page_loader.ci old_model/oload.c
 depend::
 	$(CC) -MM $(CFLAGS) $(CFILES)
 
-# installation
+# Installation
 
-INSTALL_PROG=cp -pf
-
-INSTALLED_FILES=$(INSTALL_LIB) \
-		$(INSTALL_INCLUDE) \
-		$(INSTALL_LIB)/$(PRODUCT) \
-		$(INSTALL_INCLUDE)/rstore.h
-
-install: $(INSTALLED_FILES)
-
-$(INSTALL_INCLUDE)/rstore.h: rscheme/pkgs/rstore/rstore.h
-	$(INSTALL_PROG) rscheme/pkgs/rstore/rstore.h \
-	                $(INSTALL_INCLUDE)/rstore.h
-
-$(INSTALL_LIB)/$(PRODUCT): $(PRODUCT)
-	$(INSTALL_PROG) $(PRODUCT) $(INSTALL_LIB)/$(PRODUCT)
+install: $(INSTALL_INCLUDE) $(INSTALL_LIB) install-scheme
+	$(INSTALL) rscheme/pkgs/rstore/rstore.h $(INSTALL_INCLUDE)/rstore.h
+	$(INSTALL) $(PRODUCT) $(INSTALL_LIB)/$(PRODUCT)
 
 $(INSTALL_LIB):
 	mkdir -p $(INSTALL_LIB)
 
 $(INSTALL_INCLUDE):
 	mkdir -p $(INSTALL_INCLUDE)
-
-#
 
 #
 #  --- the RScheme side of things ---
@@ -94,19 +78,28 @@ M_OUT=$(M_MAKE) $(SCM_C_FILES) $B_l.c $B_r.h $B_p.h $B.h $B.mif $B.mx $B.doc
 M_TEMP=$(M_OUT:.c=.o)
 
 $(M_OUT): $(SCM_FILES)
-	$(RSCHEME_DIR)/bin/rsc -p --makefile=$(M_MAKE) module.scm
+	$(RSC) -v -p --makefile=$(M_MAKE) module.scm
 
 $(M_PROD): $(M_OUT)
 # need to be able to do this w/o having installed base code
-	$(MAKE) -f $(M_MAKE) INSTALL_DIR=$(INSTALL)
+	$(MAKE) -f $(M_MAKE) INSTALL_DIR=$(INSTALL_DIR)
 
-scheme:: $(M_MAKE)
-make-scheme:: $(M_PROD)
+scheme: $(M_MAKE)
+make-scheme: $(M_PROD)
 
-install-scheme::
-	$(MAKE) -f $(M_MAKE) INSTALL_DIR=$(INSTALL) install
+install-scheme:
+	$(MAKE) -f $(M_MAKE) INSTALL_DIR=$(INSTALL_DIR) install
 
-all:: $(PRODUCT) install scheme make-scheme install-scheme
+# Configury administrivia
+
+configure: configure.ac
+	cd $(srcdir) && autoconf
+
+Makefile: Makefile.in config.status
+	./config.status Makefile
+
+config.status: configure
+	./config.status --recheck
 
 #
 #  cleanup
@@ -117,15 +110,3 @@ clean::
 	cd lru_model ; $(MAKE) clean
 	cd old_model ; $(MAKE) clean
 	rm -f $(M_OUT) $(M_PROD) $(M_TEMP)
-
-# These are files which are created by autoconf and configure
-
-EXTRA_FILES= Makefile autom4te.cache config.h config.log config.status \
-  configure  includes.lst pstore1.c
-
-distclean:: clean
-	rm -f $(EXTRA_FILES)
-	cd lru_model ; $(MAKE) distclean
-	cd old_model ; $(MAKE) distclean
-
-

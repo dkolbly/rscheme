@@ -1,47 +1,151 @@
 #! /bin/sh
 #
-#  NOTE:  This *MUST* be run from the top of the distribution
-#  (it assumes that packages/ has the package sources, and that
-#   src/pkg is a good place to put the resulting C code)
+# Top level driver for building packages.
+# Packages building is supported in a few ways:
+# 1) make.pkg makefile fragment
+# 2) make.bld makefile fragment
+# 3) no makefile fragment, and just compile Scheme via $pkg.mcf
+#
+# Usage: pkg-bld command package-subdir top-srcdir install-dir
+#
+# RS and RSC must exist in $INSTALL_DIR/bin.
 
-INSTALL_DIR="$1"
+# Strict error checking
+set -eu
+
+CMD="$1"
 PKG="$2"
+TOP_SRC_DIR="$3"
+INSTALL_DIR="$4"
+
+echo "Running pkg-bld $*"
+
+if test ! -f config.h
+then
+  echo "Not in top build directory."
+  echo "Run this script from the top build directory."
+  exit 1
+fi
+
+# TODO: Disable fasl support for now, doesn't build yet
+if test "$PKG" = fasl
+then
+  echo "fasl doesn't build yet, ignored"
+  exit 0
+fi
+
+# We don't support distclean here. For distclean we just delete the entire
+# pkg build tree, and that is done in the top level Makefile.
+case "$CMD" in
+  all | install | clean) ;;
+  *) echo "Invalid command" ; exit 1 ;;
+esac
+
+if test ! -d $TOP_SRC_DIR/packages/$PKG
+then
+  echo "Package $PKG not found"
+  exit 1
+fi
+
+if test ! -d $TOP_SRC_DIR
+then
+  echo "$TOP_SRC_DIR: TOP_SRC_DIR not found"
+  exit 1
+fi
+case "$TOP_SRC_DIR" in
+  /*) ;;
+  *) TOP_SRC_DIR="`pwd`/$TOP_SRC_DIR" ;;
+esac
 
 if test ! -d $INSTALL_DIR
-then echo "$INSTALL_DIR: INSTALL_DIR not found"
-     exit 1
+then
+  echo "$INSTALL_DIR: INSTALL_DIR not found"
+  exit 1
+fi
+case "$INSTALL_DIR" in
+  /*) ;;
+  *) INSTALL_DIR="`pwd`/$INSTALL_DIR" ;;
+esac
+
+if test $CMD = all -a ! -x $INSTALL_DIR/bin/rs
+then
+  echo "rs: not found"
+  exit 1
 fi
 
-if test ! -x $INSTALL_DIR/bin/rsc
-then echo "rsc: off-line module compiler not found"
-     echo "(run 'make rsc' from the src directory)"
-     exit 1
+if test $CMD = all -a ! -x $INSTALL_DIR/bin/rsc
+then
+  echo "rsc: off-line module compiler not found"
+  echo "(run 'make rsc' from the top build directory)"
+  exit 1
 fi
 
-PATH=$INSTALL_DIR/bin:$PATH
-export PATH
+set -x
 
-if test -r packages/$PKG/make.pkg
-then cd packages/$PKG
-     make -f make.pkg INSTALL_DIR=$INSTALL_DIR clean
-     make -f make.pkg RSC=$INSTALL_DIR/bin/rsc INSTALL_DIR=$INSTALL_DIR install
-     exit $?
+PKG_SRC_DIR=$TOP_SRC_DIR/packages/$PKG
+
+TOP_BUILD_DIR=`pwd`
+
+# All package build output goes here.
+mkdir -p pkg/$PKG pkg/modules
+cd pkg/$PKG
+
+if test -r $PKG_SRC_DIR/make.pkg
+then
+  make -f $PKG_SRC_DIR/make.pkg $CMD \
+    srcdir=$PKG_SRC_DIR VPATH=$PKG_SRC_DIR INSTALL_DIR=$INSTALL_DIR
+  exit $?
 fi
 
-if test -r packages/$PKG/make.bld
-then (cd packages/$PKG ; make -f make.bld)
+if test -r $PKG_SRC_DIR/make.bld
+then
+  make -f $PKG_SRC_DIR/make.bld $CMD \
+    srcdir=$PKG_SRC_DIR VPATH=$PKG_SRC_DIR INSTALL_DIR=$INSTALL_DIR
 fi
 
 case "$PKG" in
   */*) P=`echo $PKG | sed 's/^.*\///'` ;;
   *)   P=$PKG ;;
 esac
-M="`echo $PKG | sed 's/\./_/g'`"
-rsc -P src/pkg packages/$PKG/$P.mcf
 
-if test -d src/pkg/$PKG
-then cd src/pkg/$PKG
-     make INSTALL_DIR=$INSTALL_DIR install
-else cp -p src/pkg/modules/$P.mif $INSTALL_DIR/resource/modules
-     cp -p src/pkg/modules/$P.mx $INSTALL_DIR/resource/modules
-fi
+# FIXME: Unused
+M="`echo $PKG | sed 's/\./_/g'`"
+
+# N.B. We may be recursively invoked by make.pkg, in which case MAKEFLAGS
+# already contains definitions of srcdir, VPATH, INSTALL_DIR. The values for
+# srcdir,VPATH are likely wrong so we must set them here even if the generated
+# Makefile defines them.
+
+case $CMD in
+  all)
+    $INSTALL_DIR/bin/rsc -v -P $TOP_BUILD_DIR/pkg $TOP_SRC_DIR/packages/$PKG/$P.mcf
+    if test -f $TOP_BUILD_DIR/pkg/$PKG/Makefile
+    then
+      cd $TOP_BUILD_DIR/pkg/$PKG
+      make all srcdir=$PKG_SRC_DIR VPATH=$PKG_SRC_DIR INSTALL_DIR=$INSTALL_DIR
+    fi
+    ;;
+  install)
+    if test -f $TOP_BUILD_DIR/pkg/$PKG/Makefile
+    then
+      cd $TOP_BUILD_DIR/pkg/$PKG
+      make install \
+	srcdir=$PKG_SRC_DIR VPATH=$PKG_SRC_DIR INSTALL_DIR=$INSTALL_DIR
+    else
+      cp -pf $TOP_BUILD_DIR/pkg/modules/$P.mif $INSTALL_DIR/resource/modules
+      cp -pf $TOP_BUILD_DIR/pkg/modules/$P.mx $INSTALL_DIR/resource/modules
+      cp -pf $TOP_BUILD_DIR/pkg/modules/$P.doc $INSTALL_DIR/resource/modules
+    fi
+    ;;
+  clean)
+    # We could just rm -rf pkg/$PKG. After all, that's how the tree starts
+    # after configure. But it helps development to keep the build directory
+    # and its Makefile. So we leave it to the package to implement its own
+    # "make clean".
+    if test -f $TOP_BUILD_DIR/pkg/$PKG/Makefile
+    then
+      cd $TOP_BUILD_DIR/pkg/$PKG
+      make $CMD INSTALL_DIR=$INSTALL_DIR
+    fi
+    ;;
+esac
