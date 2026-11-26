@@ -792,6 +792,8 @@ AC_CONFIG_FILES([
   install/resource/buildenv/postamble.mak:resource/buildenv/postamble.mak.in
 ])
 
+AC_CONFIG_FILES([pkg-bld pkg-config.mak])
+
 # This line is suggested by autoconf.info "Automatic Remaking"
 # so ‘config.status’ ensures that ‘config.h’ is considered up to date.
 AC_CONFIG_FILES([config.stamp], [echo timestamp > config.stamp])

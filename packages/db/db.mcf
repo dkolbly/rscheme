@@ -11,9 +11,7 @@
  | Purpose: `db' (unix database) glue package
  `------------------------------------------------------------------------|#
 
-((db 
-	"$dist/db"         ;; what directory to put resulting files in
-	"$dist/modules")   ;; what directory to put image file in
+((db "$dest" "$image")
   ;;
   (h-files incl)
   ;; 

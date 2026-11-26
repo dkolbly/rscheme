@@ -95,6 +95,19 @@ EOF
   ) || exit 1  
   ;;
 
+packages)
+  prep_test_dir "$BUILD_DIR"
+  cd "$BUILD_DIR"
+  # Disable bootstrapping so that this tests with the installed rs even if
+  # stage0 is in the source tree.
+  "$TOP_SRC_DIR/configure" --disable-bootstrap --prefix="$PREFIX_DIR"
+  make -w all
+  make -w rsc
+  make -w install
+  PATH="$PREFIX_DIR/bin:$PATH" make -w packages
+  PATH="$PREFIX_DIR/bin:$PATH" make -w install-packages
+  ;;
+
 *)
   echo >&2 "Error: invalid build test kind: $KIND"
   exit 1

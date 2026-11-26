@@ -7,9 +7,8 @@
  | Notes:
  `------------------------------------------------------------------------|#
 
-((guitk
-	"$dist/guitk"    ;; what directory to put resulting files in
-	"$dist/modules")   ;; what directory to put image file in
+((guitk "$dest" "$image")
+
  (require-c-header "<tcl.h>")
  (require-c-header "<tk.h>")
  (c-files "callback")

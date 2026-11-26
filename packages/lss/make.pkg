@@ -1,18 +1,15 @@
-default:: configure timebase/configure
 
-configure: configure.ac
-	autoconf
+include ../../pkg-config.mak
 
-timebase/configure: timebase/configure.ac
-	cd timebase && autoconf
+srcdir = $(abs_top_srcdir)/packages/lss
 
-install::	configure
-	./configure --with-rs=$(INSTALL_DIR)/bin/rs
-	make all
+all::
+	$(srcdir)/configure --prefix=$(INSTALL_DIR) --with-rs=$(RSCHEME_DIR)/bin/rs
+	$(MAKE) all
+
+install::
+	$(MAKE) install
 
 clean::
 	if test -f Makefile ; then make clean ; fi
 	if test -f timebase/Makefile ; then cd timebase ; make clean ; fi
-
-distclean:: clean
-	rm -f Makefile configure timebase/configure config.cache

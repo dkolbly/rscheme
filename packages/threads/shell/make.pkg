@@ -1,14 +1,30 @@
 
+include ../../../pkg-config.mak
+
+srcdir = $(abs_top_srcdir)/packages/threads/shell
+VPATH = $(srcdir)
+
 P=rs_sys_threads_shell
-RSC=rsc
 SCM_FILES=bg.scm module.scm pool.scm run.scm thread-list.scm
 PRODUCTS=$P.mif $P.mx $P.doc
 
+.PHONY: all install clean
+
+all: $(PRODUCTS)
+
 $(PRODUCTS): $(SCM_FILES)
-	$(RSC) module.scm
+	$(RSC) -v -p -rsrc "$(PKG_STAGING_RESOURCE_DIR)" \
+	  --target-dest-dir="." \
+	  --target-image-dir="$(PKG_STAGING_MODULES_DIR)" \
+	  $(srcdir)/module.scm
+
+install: $(PRODUCTS)
+	cp -pf \
+	  $(PKG_STAGING_MODULES_DIR)/$P.mx \
+	  $(PKG_STAGING_MODULES_DIR)/$P.mif \
+	  $(PKG_STAGING_MODULES_DIR)/$P.doc \
+	  $(INSTALL_DIR)/resource/modules
 
 clean:
 	rm -f $(PRODUCTS)
-
-install:: $(PRODUCTS)
-	cp $P.mx $P.mif $(INSTALL_DIR)/resource/modules
+	rm -f $(PKG_STAGING_MODULES_DIR)/$(P).*

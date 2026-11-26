@@ -10,9 +10,7 @@
  |
  `------------------------------------------------------------------------|#
 
-((rdyl
-	"$dist/rdyl"       ;; what directory to put resulting files in
-	"$dist/modules")   ;; what directory to put image file in
+((rdyl "$dest" "$image")
  ;;
  ;; header files that our glue code needs
  ;;

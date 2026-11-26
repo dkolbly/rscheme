@@ -1,12 +1,14 @@
-configure:	configure.ac
-	autoconf
 
-install:: configure
-	./configure --with-rs=$(INSTALL_DIR)/bin/rs
-	make all
+include ../../pkg-config.mak
+
+srcdir = $(abs_top_srcdir)/packages/rstore
+
+all::
+	$(srcdir)/configure --prefix=$(INSTALL_DIR) --with-rs=$(RSCHEME_DIR)/bin/rs
+	$(MAKE) all
+
+install::
+	$(MAKE) install
 
 clean::
-	if test -f Makefile ; then make clean ; fi
-
-distclean:: clean
-	rm -f Makefile configure config.cache
+	if test -f Makefile ; then $(MAKE) clean ; fi

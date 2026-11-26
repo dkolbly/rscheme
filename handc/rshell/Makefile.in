@@ -14,19 +14,21 @@ srcdir=@top_srcdir@/handc/rshell
 VPATH=$(srcdir)
 
 # First install rs in the staging install dir.
-INSTALL_DIR=../../install
+# Since we're part of Rscheme but are using the external preamble.mak,
+# use RSCHEME_DIR here and not INSTALL_DIR.
+RSCHEME_DIR=../../install
 
 FINAL_INSTALL_DIR=@prefix@
 XCFLAGS='-DINSTALL_DIR="$(FINAL_INSTALL_DIR)"'
 
-include $(INSTALL_DIR)/resource/buildenv/preamble.mak
+include $(RSCHEME_DIR)/resource/buildenv/preamble.mak
 
 CFILES=shell.c
 PRODUCT=rs
 
 OFILES=$(CFILES:.c=.o)
 
-LIB_RS=$(INSTALL_DIR)/lib/librs.a
+LIB_RS=$(RSCHEME_DIR)/lib/librs.a
 
 $(PRODUCT): $(OFILES) $(LIB_RS)
 	$(CC) $(ALL_CFLAGS) $(OFILES) -o $(PRODUCT) $(LDX_FLAGS)

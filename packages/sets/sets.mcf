@@ -13,9 +13,8 @@
  | Purpose:          Set Utilities module descriptor file
  `------------------------------------------------------------------------|#
 
-((sets 
-	"$dist/sets" 
-	"$dist/modules")
+((sets "$dest" "$image")
+
  (open mathlib low-scheme iolib primops corelib *scheme*)
  (open high-scheme tables)
 

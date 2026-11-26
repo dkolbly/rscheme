@@ -11,9 +11,7 @@
  | Purpose: Threads Package control module
  `------------------------------------------------------------------------|#
 
-((rs.sys.threads.manager
-	"$dist/threads/manager"    ;; what directory to put resulting files in
-	"$dist/modules")           ;; what directory to put image file in
+((rs.sys.threads.manager "$dest" "$image")
  ;;
  ;;  standard imports
  ;;

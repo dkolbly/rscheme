@@ -8,9 +8,8 @@
  |	This describes the so-called unix module (unixm)
  `------------------------------------------------------------------------|#
 
-((unixm 
-	"$dist/unixm"      ;; what directory to put resulting files in
-	"$dist/modules")   ;; what directory to put image file in
+((unixm "$dest" "$image")
+
   (require-c-header "<string.h>")
   (require-c-header "<stdlib.h>")
   (require-c-header "<math.h>")

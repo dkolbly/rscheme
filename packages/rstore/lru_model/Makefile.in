@@ -1,26 +1,26 @@
 
-default:: all
+srcdir=@srcdir@
+# TODO: VPATH support?
 
 RSCHEME_DIR=@rs_prefix@
-# this is really RScheme's install dir
-INSTALL_DIR=$(RSCHEME_DIR)
+INSTALL_DIR=@prefix@
 
 include $(RSCHEME_DIR)/resource/buildenv/preamble.mak
 
-XCFLAGS= -I..
+XCFLAGS = -I.. -I$(srcdir)/.. -I$(srcdir)/../../lss
 
 CFILES=load.c store.c
 OFILES=$(CFILES:.c=.o)
 
-LD=ld -r
+.PHONY: all clean
 
 all: $(OFILES)
 
+store.o: $(srcdir)/store.c $(srcdir)/../page_storer.ci
+	$(CC) -c $< -o $@ $(CPPFLAGS) $(ALL_CFLAGS)
+
+load.o: $(srcdir)/load.c $(srcdir)/../page_loader.ci
+	$(CC) -c $< -o $@ $(CPPFLAGS) $(ALL_CFLAGS)
+
 clean::
 	rm -f $(OFILES)
-
-depend::
-	$(CC) -MM $(CFLAGS) $(CFILES)
-
-store.o: ../page_storer.ci
-load.o: ../page_loader.ci

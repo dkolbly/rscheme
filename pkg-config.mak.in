@@ -1,0 +1,31 @@
+# Configuration parameters for package builds.
+
+SHELL=/bin/sh
+
+RSCHEME_VERSION=@RSCHEME_VERSION@
+RSCHEME_BUILD=@RSCHEME_BUILD@
+
+# Use an absolute path so that this works for all subdirectories.
+abs_top_srcdir=@abs_top_srcdir@
+abs_top_builddir=@abs_top_builddir@
+
+# In the package tree we use both INSTALL_DIR and RSCHEME_DIR.
+# This is to be consistent with external package builds, see preamble.mak.in.
+# There they are the same value, but their meaning is different.
+# INSTALL_DIR is where packages are installed.
+# RSCHEME_DIR is where Rscheme is installed.
+INSTALL_DIR=@prefix@
+RSCHEME_DIR=@prefix@
+
+RS=$(RSCHEME_DIR)/bin/rs
+RSC=$(RSCHEME_DIR)/bin/rsc
+
+# All package build products go here.
+PKG_TOP_BUILD_DIR=$(abs_top_builddir)/pkg
+
+# As packages are built they are staged here.
+# This is necessary as some packages depend on other packages.
+# The layout of this tree mirrors the final installation.
+PKG_STAGING_INSTALL_DIR=$(PKG_TOP_BUILD_DIR)/install
+PKG_STAGING_RESOURCE_DIR=$(PKG_STAGING_INSTALL_DIR)/resource
+PKG_STAGING_MODULES_DIR=$(PKG_STAGING_RESOURCE_DIR)/modules

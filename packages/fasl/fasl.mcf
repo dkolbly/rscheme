@@ -10,7 +10,7 @@
  |
  `------------------------------------------------------------------------|#
 
-((fasl "$dist/fasl" "$dist/modules")
+((fasl "$dest" "$image")
  (open primops corelib *scheme*)
  (h-files "fasldef.h")
  (c-files codeptrs faslsave faslload ldcode)
