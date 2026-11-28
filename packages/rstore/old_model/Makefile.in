@@ -12,13 +12,19 @@ XCFLAGS= -I..
 
 CFILES=oload.c ostore.c
 OFILES=$(CFILES:.c=.o)
+DEPFILES=$(CFILES:%.c=$(DEPDIR)/%.d)
 
 .PHONY: all clean
 
 all: $(OFILES)
 
+%.o: %.c | $(DEPDIR)
+	$(CC) -c $< -o $@ $(CPPFLAGS) $(ALL_CFLAGS)
+
+$(DEPDIR):
+	mkdir -p $@
+
 clean::
 	rm -f $(OFILES)
 
-depend::
-	$(CC) -MM $(CFLAGS) $(CFILES)
+-include $(DEPFILES)

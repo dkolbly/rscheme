@@ -25,19 +25,26 @@ CFILES=shell.c
 PRODUCT=rs
 
 OFILES=$(CFILES:.c=.o)
+DEPFILES=$(CFILES:%.c=$(DEPDIR)/%.d)
 
 LIB_RS=$(INSTALL_DIR)/lib/librs.a
 
 $(PRODUCT): $(OFILES) $(LIB_RS)
 	$(CC) $(ALL_CFLAGS) $(OFILES) -o $(PRODUCT) $(LDX_FLAGS)
 
-%.o: %.c
+%.o: %.c | $(DEPDIR)
 	$(CC) -c $< -o $@ $(CPPFLAGS) $(ALL_CFLAGS)
+
+$(DEPDIR):
+	mkdir -p $@
 
 .PHONY: clean distclean
 
 clean::
 	rm -f *.o $(PRODUCT)
+	rm -rf $(DEPDIR)
 
 distclean:: clean
 	rm -f Makefile
+
+-include $(DEPFILES)

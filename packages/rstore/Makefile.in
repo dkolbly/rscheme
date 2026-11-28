@@ -22,6 +22,7 @@ CFILES=areas.c htable.c in_symbols.c indirect.c mmglue.c \
 OFILES=$(CFILES:.c=.o) \
 	lru_model/store.o lru_model/load.o \
 	old_model/ostore.o old_model/oload.o
+DEPFILES=$(CFILES:%.c=$(DEPDIR)/%.d)
 
 PRODUCT=librstore.a
 
@@ -36,6 +37,12 @@ $(PRODUCT): $(OFILES)
 	$(AR) $(PRODUCT) $(OFILES)
 	$(RANLIB) $(PRODUCT)
 
+%.o: %.c | $(DEPDIR)
+	$(CC) -c $< -o $@ $(CPPFLAGS) $(ALL_CFLAGS)
+
+$(DEPDIR):
+	mkdir -p $@
+
 lru_model/store.o: page_storer.ci lru_model/store.c
 	cd lru_model ; $(MAKE) store.o
 
@@ -47,9 +54,6 @@ old_model/ostore.o: page_storer.ci old_model/ostore.c
 
 old_model/oload.o: page_loader.ci old_model/oload.c
 	cd old_model ; $(MAKE) oload.o
-
-depend::
-	$(CC) -MM $(CFLAGS) $(CFILES)
 
 # Installation
 
@@ -107,6 +111,9 @@ config.status: configure
 
 clean::
 	rm -f $(OFILES) $(PRODUCT) pstore.c
+	rm -f $(M_OUT) $(M_PROD) $(M_TEMP)
+	rm -rf $(DEPDIR)
 	cd lru_model ; $(MAKE) clean
 	cd old_model ; $(MAKE) clean
-	rm -f $(M_OUT) $(M_PROD) $(M_TEMP)
+
+-include $(DEPFILES)

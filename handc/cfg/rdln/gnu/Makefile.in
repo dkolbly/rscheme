@@ -20,6 +20,3 @@ CFILES=rdln_gnu.c
 PRODUCT=rdln.o
 
 include ../../build-postamble.mak
-
-depend::
-	$(CC) $(ALL_CFLAGS) -MM -I. $(CFILES) > depends
