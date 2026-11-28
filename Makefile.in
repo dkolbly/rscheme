@@ -468,3 +468,23 @@ do-packages:
 do-package:
 	$(srcdir)/packages/pkg-bld $(CMD) $(PACKAGE) \
 	  $(srcdir) $(PACKAGE_INSTALL_DIR)
+
+# The FASL shell
+# N.B. Can only run these after installation is complete.
+#
+# my usual personal selection...
+#  SHELL_MODULES=syscalls unixm rstore calendar sets threads fasl debugger
+
+.PHONY: fasl-shell install-fasl-shell
+
+SHELL_MODULES=all
+
+# TODO: Support STAGING_INSTALL_DIR?
+fasl-shell:
+	@if test -z "$(SHELL_MODULES)" ; then echo SHELL_MODULES: not set ; \
+	 exit 1 ; fi
+	INSTALL_DIR=$(INSTALL_DIR) sh $(srcdir)/packages/fasl/mkfasl fshell $(SHELL_MODULES)
+	cd fshell && $(MAKE) INSTALL_DIR=$(INSTALL_DIR)
+
+install-fasl-shell:
+	cd fshell && $(MAKE) INSTALL_DIR=$(INSTALL_DIR) install

@@ -8,3 +8,6 @@ autom4te.cache/
 
 # On the main branch stage0 is not committed.
 stage0/
+
+# The FASL shell is built in $top_builddir/fshell.
+fshell/

@@ -6,9 +6,8 @@
 #include <sys/mman.h>
 #include <sys/stat.h>
 #include <sys/time.h>
-
 #include <fcntl.h>
-#include "fasldef.h"
+
 #include <rscheme/smemory.h>
 #include <rscheme/scheme.h>
 #include <rscheme/api.h>
@@ -18,11 +17,12 @@
 #include <rscheme/heapi.h>
 #include <rscheme/timeprof.h>
 
+#include "fasldef.h"
+
 #if defined(PLATFORM_RHAPSODY) || defined(PLATFORM_NEXT)
 #include <mach/mach.h>
 #include <mach/mach_error.h>
 #endif
-
 
 UINT_8 *bc_stdio_extension( UINT_8 *pc, RS_bc_datum **args );
 static jump_addr the_stub_entry( void );
@@ -168,6 +168,7 @@ static void *map_it( const char *path, int fd, void *map_at, size_t len )
 }
 
 #else
+
 static void *map_it( const char *path, int fd, void *map_at, size_t len )
 {
   caddr_t rgn;
@@ -185,6 +186,7 @@ static void *map_it( const char *path, int fd, void *map_at, size_t len )
     }
   return (void *)rgn;
 }
+
 #endif
 
 struct FASL_Header *fasl_load( const char *path, rs_bool verboseq )

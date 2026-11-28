@@ -18,9 +18,11 @@ dst=$1
 name=`basename $dst`
 shift
 
-if test ! -d $dst
-then mkdir -p $dst
-fi
+mkdir -p $dst
 
 export INSTALL_DIR
+
+# Turn on shell verbosity, helps debugging.
+set -x
+
 $INSTALL_DIR/bin/rs -script $script $dst "$@"
