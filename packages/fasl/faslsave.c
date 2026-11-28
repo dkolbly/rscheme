@@ -7,13 +7,15 @@
 #include <unistd.h>
 #include <sys/mman.h>
 #include <fcntl.h>
-#include "fasldef.h"
+
 #include <rscheme/smemory.h>
 #include <rscheme/scheme.h>
 #include <rscheme/api.h>
 #include <rscheme/bcextend.h>
 #include <rscheme/rlseconf.h>
 #include <rscheme/heapi.h>
+
+#include "fasldef.h"
 
 #if defined(HAVE_MACH_H) && (defined(PLATFORM_NEXT)||defined(PLATFORM_DARWIN))
 #include <mach/mach.h>
@@ -31,20 +33,16 @@
 /* presume its MkLinux... */
 #define FASL_FIXED_ADDR     (0x30000000)
 #define FASL_FIXED_ADDR_ALT (0x38000000)
-#else
-#if PLATFORM_ARCH_ALPHA
+#elif PLATFORM_ARCH_ALPHA
 #define FASL_FIXED_ADDR     (0x6100000000UL)
 #define FASL_FIXED_ADDR_ALT (0x6200000000UL)
-#else
-#if PLATFORM_ARCH_S390
+#elif PLATFORM_ARCH_S390
 #define FASL_FIXED_ADDR     (0x60000000)
 #define FASL_FIXED_ADDR_ALT (0x68000000)
 #else
 /* presume its i386 */
 #define FASL_FIXED_ADDR     (0xA0000000)
 #define FASL_FIXED_ADDR_ALT (0xA8000000)
-#endif
-#endif
 #endif
 #endif
 

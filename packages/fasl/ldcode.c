@@ -1,3 +1,5 @@
+#include <stdlib.h>
+
 #include "fasldef.h"
 
 #if PLATFORM_ARCH_PPC
@@ -260,4 +262,13 @@ void init_stub_procs( struct FASL_Header *hdr, jump_addr stub )
   *cp++ = 0x4361041b;
   *cp++ = 0x6bfb0000;
 }
+#endif
+
+#if PLATFORM_ARCH_AARCH64
+
+void init_stub_procs( struct FASL_Header *hdr, jump_addr stub )
+{
+  abort(); // FIXME: work in progress
+}
+
 #endif

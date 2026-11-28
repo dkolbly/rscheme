@@ -1,6 +1,8 @@
 #include <rscheme/irc.h>
 #include <rscheme/smemory.h>
 
+#include "config.h"
+
 struct FASL_Header {
   UINT_8      skip[128];
   XUINT_32    image_magic;       /* 'RSfz' */
