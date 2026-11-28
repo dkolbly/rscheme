@@ -14,9 +14,13 @@
 # parent Makefile must define:
 # SO_PRODUCT - the .so file containing the compiled form of the package
 # XLFLAGS - optional, defined in parent Makefile if needed
+#
+# Directories that choose to not include this file are responsible for
+# duplicating the auto-dependency generation support provided here.
 
 OFILES=$(CFILES:.c=.o)
 SOFILES=$(CFILES:.c=.so)
+DEPFILES=$(CFILES:%.c=$(DEPDIR)/%.d)
 
 include $(RSCHEME_DIR)/resource/buildenv/preamble.mak
 
@@ -27,8 +31,11 @@ all: $(PRODUCT)
 $(PRODUCT): $(OFILES)
 	$(LD) $(LDR_FLAGS) $(OFILES) -o $(PRODUCT)
 
-%.o: %.c
+%.o: %.c | $(DEPDIR)
 	$(CC) -c $< -o $@ $(CPPFLAGS) $(ALL_CFLAGS)
+
+$(DEPDIR):
+	mkdir -p $@
 
 install:: $(PRODUCT)
 	mkdir -p $(INSTALL_DIR)/lib
@@ -42,6 +49,7 @@ install:: $(PRODUCT)
 clean::
 	rm -f $(PRODUCT)
 	rm -f *.o *.so
+	rm -rf $(DEPDIR)
 
 distclean:: clean
 	rm -f Makefile
@@ -60,3 +68,5 @@ distclean:: clean
 @DL_C@	$(INSTALL) $(INCFILES) $(INSTALL_DIR)/include/rscheme/pkgs
 @DL_C@	$(INSTALL) $(MIFBASEFILE).mif $(INSTALL_DIR)/resource/modules
 @DL_C@	$(INSTALL) $(MIFBASEFILE).mx $(INSTALL_DIR)/resource/modules
+
+-include $(DEPFILES)

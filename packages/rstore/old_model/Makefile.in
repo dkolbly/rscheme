@@ -11,16 +11,22 @@ XCFLAGS = -I.. -I$(srcdir)/.. -I$(srcdir)/../../lss
 
 CFILES=oload.c ostore.c
 OFILES=$(CFILES:.c=.o)
+DEPFILES=$(CFILES:%.c=$(DEPDIR)/%.d)
 
 .PHONY: all clean
 
 all: $(OFILES)
 
-ostore.o: $(srcdir)/ostore.c $(srcdir)/../page_storer.ci
+ostore.o: $(srcdir)/ostore.c $(srcdir)/../page_storer.ci $(DEPDIR)
 	$(CC) -c $< -o $@ $(CPPFLAGS) $(ALL_CFLAGS)
 
-oload.o: $(srcdir)/oload.c $(srcdir)/../page_loader.ci
+oload.o: $(srcdir)/oload.c $(srcdir)/../page_loader.ci $(DEPDIR)
 	$(CC) -c $< -o $@ $(CPPFLAGS) $(ALL_CFLAGS)
+
+$(DEPDIR):
+	mkdir -p $@
 
 clean::
 	rm -f $(OFILES)
+
+-include $(DEPFILES)

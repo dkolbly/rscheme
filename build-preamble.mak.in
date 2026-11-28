@@ -37,7 +37,12 @@ IFLAGS=-I. -I$(srcdir) $(STAGE0_IFLAGS) -I$(STAGING_INSTALL_DIR)/include
 CFLAGS=@CFLAGS@
 RS_CFLAGS=@RS_CFLAGS@
 
-ALL_CFLAGS=$(CFLAGS) $(RS_CFLAGS) $(IFLAGS)
+# Automatic dependency flags
+# The rest of the auto-dependency generation support is in postamble.mak.
+DEPDIR=.deps
+DEPFLAGS=-MT $@ -MMD -MP -MF $(DEPDIR)/$*.d
+
+ALL_CFLAGS=$(CFLAGS) $(RS_CFLAGS) $(IFLAGS) $(DEPFLAGS)
 
 LD=@LD@
 LDR_FLAGS=-r
