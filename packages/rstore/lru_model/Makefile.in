@@ -12,6 +12,7 @@ XCFLAGS= -I..
 
 CFILES=load.c store.c
 OFILES=$(CFILES:.c=.o)
+DEPFILES=$(CFILES:%.c=$(DEPDIR)/%.d)
 
 LD=ld -r
 
@@ -27,3 +28,11 @@ depend::
 
 store.o: ../page_storer.ci
 load.o: ../page_loader.ci
+
+%.o: %.c | $(DEPDIR)
+	$(CC) -c $< -o $@ $(CPPFLAGS) $(ALL_CFLAGS)
+
+$(DEPDIR):
+	mkdir -p $@
+
+-include $(DEPFILES)
