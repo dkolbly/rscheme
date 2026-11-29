@@ -5,7 +5,7 @@
 (define (get-makefile-preamble)
   (file->string
    (pathname->os-path
-    (string->file "[resource]/buildenv/preamble.mak")))) 
+    (string->file "$resource/buildenv/preamble.mak")))) 
 
 (define (get-from-preamble var)
   (with-module regex
@@ -34,16 +34,16 @@
    (if (stat "/opt/freeware/include")
        '("/opt/freeware/include")
        '())
-   (list (pathname->os-path (string->file "[install]/include")))))
+   (list (pathname->os-path (string->file "$install/include")))))
 
 (define *lib-dirs*
   (append
    (if (stat "/opt/freeware/lib")
        '("/opt/freeware/lib")
        '())
-   ;; note: the -Wl,-bI:[install]/lib/rs.exp
+   ;; note: the -Wl,-bI:$install/lib/rs.exp
    ;;       below depends on this being the last entry
-   (list (pathname->os-path (string->file "[install]/lib")))))
+   (list (pathname->os-path (string->file "$install/lib")))))
 
 ,(use rs.util.subprocess)
 
