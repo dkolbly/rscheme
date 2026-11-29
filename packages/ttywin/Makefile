@@ -10,7 +10,7 @@ PRODUCT=rsmail
 
 .PHONY: all install clean
 
-all:: $(PRODUCT) curses.img
+all: $(PRODUCT) curses.img
 
 $(PRODUCT): $(OFILES)
 	$(CC) $(OFILES) $(LDX_FLAGS) -o $(PRODUCT) -lrs -lm -lcurses
@@ -21,7 +21,7 @@ $(PRODUCT): $(OFILES)
 $(DEPDIR):
 	mkdir -p $@
 
-clean::
+clean:
 	rm -f $(OFILES) $(PRODUCT)
 	rm -rf $(DEPDIR)
 
@@ -33,7 +33,7 @@ curses.img: curses.mif
 
 PKG=curses
 
-install::
+install:
 	cp $(PKG)/$(PKG).mif $(INSTALL_DIR)/resource/modules
 	cp $(PKG)/$(PKG).mx $(INSTALL_DIR)/resource/modules
 
