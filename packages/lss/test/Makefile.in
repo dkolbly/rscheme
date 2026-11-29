@@ -4,12 +4,12 @@ VPATH=@srcdir@
 
 .PHONY: basic bigtest otest v2 testz clean
 
-clean::
+clean:
 	rm -f lss.o lssctl.o lssctl 
 	rm -f foo foo.log fox fox.log foy foy.log
 	rm -f t.out t2.out dict.out
 
-basic:: lssctl
+basic: lssctl
 	@rm -f t.out
 	lssctl -c t.out -w 1 one -w 2 babar -w 3 quux -.
 	lssctl -o t.out -w 0 zero -.
@@ -28,14 +28,14 @@ basic:: lssctl
 	lssctl -o t2.out -w 58 - -w 59 fifty-nine -. < lssctl.c
 	date | lssctl -o t2.out -w 0 - -.
 
-bigtest::
+bigtest:
 	mkdir -p /tmp/w ; cd /tmp/w ; grep -n . /usr/dict/words | split -l 6500
 	lssctl -c dict.out -w 0 "This is /usr/dict/words" -.
 	for i in /tmp/w/x* ; \
 	do lssctl -o dict.out -la - -. < $$i ; \
 	done
 
-otest::
+otest:
 	@rm -f foo foo.log fox fox.log foy foy.log
 	lssctl -f foo -c
 	date | lssctl -f foo -w 23
@@ -49,7 +49,7 @@ otest::
 	lssctl -f foy -p
 	for i in * ; do ls -l $$i | lssctl -f foy -w 27 ; sleep 1 ; done
 
-v2::
+v2:
 	rs +rstore \
 	  -e '(define p (create-persistent-store "v2.sto"))' \
 	  -e "(commit p '(1 2 3 \"This is one test\"))" \
@@ -74,7 +74,7 @@ $(ZDATA): $(INDEX1) lssctl
 	xargs lssctl -ro $(TESTBASE) -q -z > $(ZDATA).tmp < $(INDEX1)
 	mv $(ZDATA).tmp $(ZDATA)
 
-testz:: $(ZDATA)
+testz: $(ZDATA)
 	awk '{ NB += $$2; NZ += $$4 } END { print NB, NZ }' $(ZDATA)
 
 # compute best substrings from a substring log:

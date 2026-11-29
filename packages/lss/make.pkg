@@ -4,13 +4,13 @@
 # TODO: Running configure during "make all" is non-standard, kept for now.
 # There's no need to pass --prefix here as the configure script computes it
 # from "rs --install".
-all:: configure
+all: configure
 	$(srcdir)/configure --with-rs=$(INSTALL_DIR)/bin/rs
 	make all
 
-install::
+install:
 	make install
 
-clean::
+clean:
 	if test -f Makefile ; then make clean ; fi
 	if test -f timebase/Makefile ; then cd timebase ; make clean ; fi
