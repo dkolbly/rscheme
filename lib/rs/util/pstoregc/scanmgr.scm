@@ -15,8 +15,7 @@
                       work-order: 1000))
 
 |#
-(define *gcscan* (string->file "[install]/bin/gcmain"))
-
+(define *gcscan* (string->file "$install/bin/gcmain"))
 
 (define (resume-gc! (p <gc-process>))
   (kick-gc-process p (lambda () '())))
@@ -94,7 +93,6 @@
                     #t)
                   #f))
             #f)))))
-
 
 (define (do-gc-work (gcp <gc-process>) amt)
   (set-work-order! gcp (+ (work-order gcp) amt))

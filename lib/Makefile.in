@@ -1,19 +1,31 @@
 
-RS=@rs@
-INSTALL_DIR=@install_dir@
+srcdir=@srcdir@
+VPATH=@srcdir@
+
+INSTALL_DIR=@prefix@
+
+CC=@CC@
+CFLAGS=-g -O2
+
+RS=@with_rs@
+RSC=$(dir $(RS))/rsc
+
 PRODUCT=mrs.fas
+
+# See load.scm, it loads every lib module that goes into mrs.fas.
+MRS_MODULE_FILES=load.scm
 
 PRE_FILES=
 POST_FILES=
 
-MODULE_FILES=load.scm
-
-$(PRODUCT): $(PRE_FILES) $(MODULE_FILES) $(POST_FILES) makex
-	$(RS) -qimage $(INSTALL_DIR)/resource/fshell.orig.fas $(PRE_FILES) $(MODULE_FILES) $(POST_FILES) -c.repl $(PRODUCT)
+$(PRODUCT): $(PRE_FILES) $(MRS_MODULE_FILES) $(POST_FILES) makex
+	$(RS) -qimage $(INSTALL_DIR)/resource/fshell.orig.fas $(PRE_FILES) $(MRS_MODULE_FILES) $(POST_FILES) -c.repl $(PRODUCT)
 	./makex -v $(PRODUCT) `which $(RS)`
 
 makex: makex.c
-	$(CC) makex.c -o makex
+	$(CC) $^ -o $@
+
+.PHONY: install uninstall clean distclean realclean depend dist ship
 
 install::
 	cp -p mrs.fas $(INSTALL_DIR)/resource/fshell.fas
@@ -23,24 +35,17 @@ install::
 uninstall::
 	rm -f $(INSTALL_DIR)/resource/fshell.fas
 
-# the `clean' targets do NOT remove installed products
-#
-# remove all the products of building
 clean::
 	rm -f $(PRODUCT)
 
-# remove everything that is not part of the distribution
+# remove build artifacts, including configure-generated files
 distclean:: clean
 	rm -f config.cache config.status config.log modules.dep
 	rm -f Makefile makex
 
-# remove everything that is not part of the source
-srcclean:: distclean
-	rm -f configure Makefile
-
 depend::
 	RS_MODULE_PATH=. $(RS) MM.scm -e '(MM "modules.dep")' \
-			$(PRE_FILES) $(MODULE_FILES) \
+			$(PRE_FILES) $(MRS_MODULE_FILES) \
 			$(POST_FILES) -exit
 
 #-include modules.dep
@@ -48,15 +53,14 @@ depend::
 dist:: distclean
 	tar czf /tmp/rs_lib.tar.gz .
 
-
-VERSION=0.3.0
+VERSION := $(shell cat $(srcdir)/../BASE-VER)
 ship::
 	dir=/tmp/t.$$$$ && \
 	mkdir $$dir && \
 	cd $$dir && \
 	cvs -Q -l checkout dev && \
 	(cd dev ; autoconf) && \
-        (cd dev/gui/app/dv ; make about.tiff) && \
+        (cd dev/gui/app/dv ; $(MAKE) about.tiff) && \
 	rm -rf `find . -type d -name CVS -print` && \
 	mv dev mr-$(VERSION) && \
 	tar -czf /u/ftp/priv/mr-$(VERSION).tar.gz mr-$(VERSION) && \
@@ -67,3 +71,23 @@ ship::
 # and we reinstall, because that's the idea
 
 again:: uninstall clean $(PRODUCT) install
+
+###############################################################################
+
+# Autoconf doc-suggested regeneration rules.
+# See autoconf.info "Automatic Remaking".
+
+$(srcdir)/configure: configure.ac
+	cd '$(srcdir)' && autoconf
+	@echo "Remember the autom4te.cache directories are deletable"
+
+config.h: config.stamp
+config.stamp: config.h.in config.status
+	./config.status config.h
+	echo timestamp > $@
+
+Makefile: Makefile.in config.status
+	./config.status Makefile
+
+config.status: configure
+	./config.status --recheck
