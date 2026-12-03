@@ -40,10 +40,10 @@
 				     (string-append (base-filename bcx) "_r")
 				     "c"))
 	(m (building bcx)))
-    ;
+
     (set-c-files! bcx (cons link-file (c-files bcx)))
     (set-proj-names! m (list (base-filename bcx)))
-    ;
+
     (call-with-output-file
 	(pathname->string (support-file-path bcx "includes" "lst"))
       (lambda (port)
@@ -65,12 +65,19 @@
 	(private-interface-file bcx)
       (lambda (port)
 	(write-private-interface bcx port roots-file)))
-    
+
+    ;; First make sure the public header's directory exists.
+    ;; This header goes in a subdir to avoid #include collisions with other
+    ;; public headers like those in /usr/include. This is not a problem when
+    ;; included from the install tree because there it lives in
+    ;; $install/include/rscheme.
+    (ensure-directory (file-directory (public-interface-file bcx)))
+
     (call-with-header-output-file
 	(public-interface-file bcx)
       (lambda (port)
 	(write-public-interface bcx port)))
-    
+
     (call-with-output-file
 	(pathname->string (make <file-name>
 				filename: (makefile-name bcx)
@@ -107,7 +114,7 @@
 	      (format port " ~a.c" f))
 	    (c-files bcx))
   (newline port)
-  (format port "INCFILES=~a\n" (file-within-dir (public-interface-file bcx)))
+  (format port "INCFILES=~a\n" (public-interface-file-relative-path bcx))
   (format port "PRODUCT=~a.o\n" (link-name m))
   (if (pair? sys-iflags)
       (format port "SYS_IFLAGS=~a\n" (string-join
@@ -167,9 +174,7 @@
 (define (write-private-interface (bcx <build-context>) port roots-file)
  (let ((m (building bcx)))
   (center-* port "Private Interface for Module `~a'" (link-name m))
-  (format port 
-	  "#include \"~a\"\n"
-	  (file-within-dir (public-interface-file bcx)))
+  (format port "#include \"~a\"\n" (public-interface-file-relative-path bcx))
   (format port "#include <rscheme/scheme.h>\n")
   (for-each (lambda (h)
 	      (if (eq? (string-ref h 0) #\<)
