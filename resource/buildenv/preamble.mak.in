@@ -12,7 +12,12 @@ IFLAGS=$(USR_IFLAGS) $(SYS_IFLAGS) -I. -I$(srcdir) -I$(INSTALL_DIR)/include
 CFLAGS=@CFLAGS@
 RS_CFLAGS=@RS_CFLAGS@
 
-ALL_CFLAGS=$(CFLAGS) $(RS_CFLAGS) $(XCFLAGS) $(IFLAGS)
+# Automatic dependency flags
+# The rest of the auto-dependency generation support is in postamble.mak.
+DEPDIR=.deps
+DEPFLAGS=-MT $@ -MMD -MP -MF $(DEPDIR)/$*.d
+
+ALL_CFLAGS=$(CFLAGS) $(RS_CFLAGS) $(XCFLAGS) $(IFLAGS) $(DEPFLAGS)
 
 LD=@LD@
 LDR_FLAGS=-r
@@ -21,3 +26,5 @@ LDX_FLAGS=-L$(INSTALL_DIR)/lib -lrs @LDX_FLAGS@
 RSC=$(INSTALL_DIR)/bin/rsc
 
 INSTALL=cp -pf
+
+RSC=$(INSTALL_DIR)/bin/rsc

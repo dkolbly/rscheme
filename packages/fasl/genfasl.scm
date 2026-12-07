@@ -302,6 +302,7 @@ CFILES=shell.c
 INSTALL=cp -p
 
 OFILES=$(CFILES:.c=.o)
+DEPFILES=$(CFILES:%.c=$(DEPDIR)/%.d)
 
 GENERATED_FILES=boot.scm shell.c
 "))
@@ -355,8 +356,11 @@ $(PRODIMG): $(PRODUCT)
 	./$(PRODUCT) -image $(INSTALL_DIR)/resource/system.img \\
 	  $(LINKM) -c.repl $(PRODIMG)
 
-%.o: %.c
-	$(CC) -c $< -o $@ $(CPPFLAGS) $(ALL_CFLAGS)
+%.o: %.c | $(DEPDIR)
+	$(CC) -c $< -o $@ $(DEPFLAGS) $(CPPFLAGS) $(CFLAGS)
+
+$(DEPDIR):
+	mkdir -p $@
 
 install: $(INSTALL_DIR)/bin
 	$(INSTALL) $(PRODUCT) $(INSTALL_DIR)/bin
@@ -367,8 +371,11 @@ $(INSTALL_DIR)/bin:
 
 clean::
 	rm -f $(OFILES) $(PRODUCT) $(PRODIMG)
+	rm -rf $(DEPDIR)
 
 distclean::
 	rm -f Makefile
 	rm -f $(GENERATED_FILES)
+
+-include $(DEPFILES)
 "))
