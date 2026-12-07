@@ -11,8 +11,8 @@
  `------------------------------------------------------------------------|#
 
 ((rdyl
-	"$dist/rdyl"       ;; what directory to put resulting files in
-	"$dist/modules")   ;; what directory to put image file in
+	"$dest/rdyl"       ;; what directory to put resulting files in
+	"$dest/modules")   ;; what directory to put image file in
  ;;
  ;; header files that our glue code needs
  ;;

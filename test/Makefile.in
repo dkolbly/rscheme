@@ -13,7 +13,8 @@ VPATH = @srcdir@
 
 TESTS = \
 	test-build-with-installed-rs \
-	test-build-full-stage0-bootstrap
+	test-build-full-stage0-bootstrap \
+	test-build-packages
 
 # "make check" is the GNU convention for running testsuites.
 .PHONY: check
@@ -28,6 +29,11 @@ test-build-with-installed-rs:
 .PHONY: test-build-full-stage0-bootstrap
 test-build-full-stage0-bootstrap:
 	$(MAKE) do-test-build BUILD_TEST_KIND=full-stage0-bootstrap
+
+# Test building packages, bootstrapping with installed rs.
+.PHONY: test-build-packages
+test-build-packages:
+	$(MAKE) do-test-build BUILD_TEST_KIND=packages
 
 # Run the $(BUILD_TEST_KIND) build test
 .PHONY: do-test-build

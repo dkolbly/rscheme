@@ -1,3 +1,22 @@
+# The caller must define srcdir, VPATH, INSTALL_DIR.
+
+M_BASE=syscalls
+
+RS = $(INSTALL_DIR)/bin/rs
+
+DERIVED_FILES = sysio.bcx sysio.ci
+
+.PHONY: all install clean
+
+all: $(DERIVED_FILES)
 
 sysio.bcx sysio.ci: sysio.scm
-	rs mksyscalls.scm -e '(do-file)' -exit
+	$(RS) $(srcdir)/mksyscalls.scm -e '(main (list "--source=$(srcdir)/sysio.scm"))' -exit
+
+install:
+	@# Nothing to do. See pkg-bld.
+
+clean:
+	rm -f $(DERIVED_FILES)
+	rm -f *.o
+	rm -f ../modules/$(M_BASE).*

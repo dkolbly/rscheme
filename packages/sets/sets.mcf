@@ -14,8 +14,8 @@
  `------------------------------------------------------------------------|#
 
 ((sets 
-	"$dist/sets" 
-	"$dist/modules")
+	"$dest/sets" 
+	"$dest/modules")
  (open mathlib low-scheme iolib primops corelib *scheme*)
  (open high-scheme tables)
 

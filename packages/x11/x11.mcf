@@ -1,5 +1,5 @@
 
-((x11 "$dist/x11" "$dist/modules")
+((x11 "$dest/x11" "$dest/modules")
 
  (require-c-header "adapt.h")
  (require-c-header "<X11/Xlib.h>")

@@ -3,9 +3,6 @@ dnl Process this file with autoconf to produce a configure script.
 AC_INIT
 AC_CONFIG_SRCDIR([timebase.h])
 
-AC_SUBST(READ_C)
-AC_SUBST(READ_S)
-
 AC_PROG_CC
 AC_PROG_CPP
 AC_CANONICAL_HOST
@@ -33,6 +30,9 @@ else if test -f "$ARCH"/readtime.c
           echo " (no $ARCH/readtime.s; Using timeval)"
      fi
 fi
+
+AC_SUBST(READ_C)
+AC_SUBST(READ_S)
 
 AC_CONFIG_HEADERS([config.h])
 AC_CONFIG_FILES([Makefile])

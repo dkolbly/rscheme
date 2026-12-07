@@ -1,5 +1,8 @@
+# The caller must define srcdir, VPATH, INSTALL_DIR.
 
 DERIVED_FILES=lex.c rdyltab.c rdyltab.h
+
+.PHONY: all install clean
 
 all: $(DERIVED_FILES)
 
@@ -12,5 +15,8 @@ rdyltab.c rdyltab.h: rdyl.y
 	mv rdyl.tab.c rdyltab.c
 	mv rdyl.tab.h rdyltab.h
 
-clean::
+install:
+	@# Nothing to do. See pkg-bld.
+
+clean:
 	rm -f $(DERIVED_FILES)
