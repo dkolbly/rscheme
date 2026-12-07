@@ -91,7 +91,7 @@
       (pathname->string path)
     (lambda (port)
       (let ((guard (string-upcase (filename path))))
-	(display-disclaimer port)
+	(display-disclaimer port "bldfiles.scm")
 	(format port "\n#ifndef _H_~a\n" guard)
 	(format port "#define _H_~a\n\n" guard)
 	(proc port)
@@ -196,7 +196,7 @@
 
 (define (write-module-linkage-file (bcx <build-context>) port)
  (let ((m (building bcx)))
-  (display-disclaimer port)
+  (display-disclaimer port "bldfiles.scm")
   (format port 
 	  "#include \"~a\"\n\n"
 	  (file-within-dir (private-interface-file bcx)))
