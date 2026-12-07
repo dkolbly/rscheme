@@ -1,3 +1,5 @@
+;; Load all the modules that will go into the new shell.
+
 (define (load* f)
   (format #t "*** Loading: ~a\n" f)
   (load f))
