@@ -22,6 +22,30 @@
 
 extern int bci_trace_flag;
 
+// TODO: The Scheme 'main' can have its own options.
+// Print help text for those too.
+static const char help_text[] = "\
+Usage:\n\
+  rs [options] [scm-file1 ...]\n\
+  rs [options] -script [scm-file] [scm-file args ...]\n\
+\n\
+Without the -script option rs loads each scm file and then starts a repl.\n\
+With -script rs loads the scm file and makes the command line available\n\
+via (get-boot-args), no repl is started.\n\
+\n\
+Options:\n\
+-abt               - turn on Apply BackTracing\n\
+-bcitrace          - turn on ByteCode Interpreter tracing\n\
+-image image-file  - use image-file instead of the default\n\
+-q                 - turn on quiet mode\n\
+-qimage image-file - same as -image but turn on quiet mode too\n\
+-script            - turn on quiet mode and run script-file\n\
+-stepdump          - turn on step dumping (if supported)\n\
+--help             - print usage info\n\
+--install          - print Rscheme's installation directory\n\
+--version          - print Rscheme's version\n\
+";
+
 /*
  *  returns a pointer to possibly static data, or returns NULL
  *  if the image can't be found
@@ -34,7 +58,7 @@ int rscheme_std_main( int argc, const char **argv,
 		      const char *default_image )
 {
   obj start, args, rc;
-  const char *system_file = NULL;
+  const char *system_image = NULL;
   int i = 1;
   rs_bool verbose = YES;
   rs_bool is_script = NO;
@@ -43,11 +67,16 @@ int rscheme_std_main( int argc, const char **argv,
 
   for (i=1; i<argc && argv[i][0] == (char)'-'; i++)
     {
-      if (strcmp(argv[i],"-image") == 0)
+      if (strcmp(argv[i],"--help") == 0)
+        {
+	  printf("%s", help_text);
+	  return 0;
+        }
+      else if (strcmp(argv[i],"-image") == 0)
 	{
 	  if (i+1 >= argc)
 	    goto miss_arg;
-	  system_file = argv[++i];
+	  system_image = argv[++i];
 	}
       else if (strcmp(argv[i],"--version") == 0)
 	{
@@ -63,7 +92,7 @@ int rscheme_std_main( int argc, const char **argv,
 	{
 	  if (i+1 >= argc)
 	    goto miss_arg;
-	  system_file = argv[++i];
+	  system_image = argv[++i];
 	  verbose = NO;
 	}
       else if (strcmp(argv[i],"-bcitrace") == 0)
@@ -101,22 +130,24 @@ int rscheme_std_main( int argc, const char **argv,
       else
 	break;
     }
-  if (!system_file)
-    system_file = find_system_image( argv[0], default_image );
 
-  if (!system_file)
+  if (!system_image)
+    system_image = find_system_image( argv[0], default_image );
+  if (!system_image)
     {
       fprintf( stderr, "%s: could not find system image\n", argv[0] );
       return 1;			/* boot failed */
     }
+  if (verbose)
+    printf("Using system image: %s\n", system_image);
 
-  start = init_scheme( argc, argv, system_file, 
+  start = init_scheme( argc, argv, system_image, 
 		      verbose,
 		      modules );
   if (EQ(start,FALSE_OBJ))
     {
       fprintf( stderr, "%s: initialization from %s failed\n", 
-	      argv[0], system_file );
+	      argv[0], system_image );
       return 1;
     }
 

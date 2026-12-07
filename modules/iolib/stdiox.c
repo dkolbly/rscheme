@@ -13,19 +13,23 @@
  * Purpose:          bytecode extensions to provide stdio interface
  *------------------------------------------------------------------------*/
 
+#include <rscheme/platform.h>
+
 #include <stdio.h>
 #include <string.h>
-#include <rscheme/scheme.h>
-#include <rscheme/smemory.h>
-#include <rscheme/bcextend.h>
-#include <rscheme/osglue.h>
-#include "iolib.h"
-#include <rscheme/stdiox.h>
 #if FCANGET_DO_SELECT
 #include <sys/time.h>
 #include <sys/types.h>
 #include <unistd.h>
 #endif
+
+#include <rscheme/scheme.h>
+#include <rscheme/smemory.h>
+#include <rscheme/bcextend.h>
+#include <rscheme/osglue.h>
+#include <rscheme/stdiox.h>
+
+#include "modules/iolib.h"
 
 /* 
  *  hack so I don't have to modify the unixy platform.h's

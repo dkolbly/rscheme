@@ -12,10 +12,14 @@
  |
  `------------------------------------------------------------------------|#
 
+;; The public header file can collide with other public header files.
+;; Put it in a modules subdirectory to avoid collisions at #include time.
+;; When installed the file lives in $include/rscheme/pkgs.
+;; TODO: Rename "pkgs" to "modules".
+(define $public-interface-header-dir (string->dir "modules"))
 
 ;; a <build-context> is a compilation context, which includes
 ;; an underlying module being built
-
 
 (define-class <build-context> (<object>)
     name   ;; the name of the module
@@ -61,12 +65,14 @@
   ;; compute a reasonable base file name from the module name
   (set-base-filename! self (link-name (building self)))
   (reserve-file-name self (base-filename self) "h")
-  ;; check to make sure the directory exists
   (set-public-interface-file! self
 			      (make <file-name>
 				    filename: (base-filename self)
 				    extension: "h"
-				    file-directory: (dest-dir self)))
+				    file-directory: (append-dirs
+						     (dest-dir self)
+						     $public-interface-header-dir)))
+  ;; TODO: Document why we have to call alloc-file-name here.
   (set-private-interface-file! self
 			       (make <file-name>
 				     filename: (alloc-file-name 
@@ -122,3 +128,18 @@
 	  (begin
 	    (set-file-names! m (cons fn (file-names m)))
 	    fn)))))
+
+;; Return the path to use for the module public interface file, relative to
+;; its build directory.
+;; The public header file can collide with other public header files
+;; because its name is <module>.h, eg, "db.h".
+;; It lives in a modules subdirectory to avoid collisions at #include time.
+
+(define (public-interface-file-relative-path (bcx <build-context>))
+  (let* ((pif (public-interface-file bcx))
+	 ;; TODO: Make this a common utility
+	 (base-file (make <file-name>
+		      filename: (filename pif)
+		      extension: (extension pif)
+		      file-directory: #f)))
+    (pathname->string (append-path $public-interface-header-dir base-file))))
