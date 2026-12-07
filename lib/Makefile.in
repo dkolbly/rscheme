@@ -77,8 +77,9 @@ again:: uninstall clean $(PRODUCT) install
 # Autoconf doc-suggested regeneration rules.
 # See autoconf.info "Automatic Remaking".
 
-$(srcdir)/configure: configure.ac
-	cd '$(srcdir)' && autoconf
+AUTOCONF=autoconf
+$(srcdir)/configure: @MAINT@ configure.ac
+	cd '$(srcdir)' && $(AUTOCONF)
 	@echo "Remember the autom4te.cache directories are deletable"
 
 config.h: config.stamp
