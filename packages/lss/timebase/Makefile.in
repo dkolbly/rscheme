@@ -23,8 +23,9 @@ $(PRODUCT): $(OFILES)
 clean:
 	rm -f $(OFILES) $(PRODUCT)
 
-configure: configure.ac
-	cd $(srcdir) && autoconf
+AUTOCONF=autoconf
+configure: @MAINT@ configure.ac
+	cd '$(srcdir)' && $(AUTOCONF)
 
 Makefile: Makefile.in config.status
 	./config.status Makefile

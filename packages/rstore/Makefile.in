@@ -96,8 +96,9 @@ install-scheme:
 
 # Configury administrivia
 
-configure: configure.ac
-	cd $(srcdir) && autoconf
+AUTOCONF=autoconf
+configure: @MAINT@ configure.ac
+	cd '$(srcdir)' && $(AUTOCONF)
 
 Makefile: Makefile.in config.status
 	./config.status Makefile

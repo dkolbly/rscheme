@@ -657,6 +657,7 @@ CPPFLAGS
 LDFLAGS
 CFLAGS
 CC
+MAINT
 BUILD_RS
 enable_bootstrap
 SYSTEM_BAS
@@ -710,6 +711,7 @@ enable_stage0_build
 enable_bootstrap
 enable_debug
 enable_debug_info
+enable_maintainer_mode
 '
       ac_precious_vars='build_alias
 host_alias
@@ -1351,6 +1353,8 @@ Optional Features:
   --enable-debug=no|yes   enable debug support
   --enable-debug-info=no|yes
                           generate compiler debug info
+  --enable-maintainer-mode=no|yes
+                          enable make rules and dependencies for maintainers
 
 Some influential environment variables:
   CC          C compiler command
@@ -3222,6 +3226,24 @@ then :
   enableval=$enable_debug_info;
 fi
 
+
+{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking whether to enable maintainer-specific portions of Makefiles" >&5
+printf %s "checking whether to enable maintainer-specific portions of Makefiles... " >&6; }
+# Check whether --enable-maintainer-mode was given.
+if test ${enable_maintainer_mode+y}
+then :
+  enableval=$enable_maintainer_mode; USE_MAINTAINER_MODE=$enableval
+else case e in #(
+  e) USE_MAINTAINER_MODE=no ;;
+esac
+fi
+
+{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: $USE_MAINTAINER_MODE" >&5
+printf '%s\n' "$USE_MAINTAINER_MODE" >&6; }
+if test "$USE_MAINTAINER_MODE" = yes
+then MAINT=
+else MAINT='#'
+fi
 
 ###############################################################################
 
