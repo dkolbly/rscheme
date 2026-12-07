@@ -8,10 +8,14 @@
 # Date:    %G% %U%
 # Build:   %b%
 #
-#
 
+# Autoconf doesn't provide a way to set srcdir to the source of the original
+# Makefile.in file, so we have to compensate.
+top_srcdir=@top_srcdir@
+srcdir=@top_srcdir@/handc/cfg/gc/irc
+VPATH=@top_srcdir@/handc/cfg/gc/irc
 
 CFILES=makeheap.c gcalloc.c writebar.c ptrlist.c traverse.c
 PRODUCT=xgc.o
 
-include ../postambl.mak
+include ../../build-postamble.mak

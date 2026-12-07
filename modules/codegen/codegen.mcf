@@ -10,11 +10,15 @@
  |
  `------------------------------------------------------------------------|#
 
-((codegen "$dest/codegen" "$image")
+((codegen "$dest/modules/codegen" "$image")
  (open primops *scheme* iolib low-scheme objsys mathlib tables paths)
  (open compiler corelib mlink)
  (files genaml rearrnge parassmt loops)
  (files lexaddr aml2tmpl)
+ ;; We want the just built bcgen.scm in the resource directory in our build
+ ;; tree, not the one in the compiler's resource directory (which won't exist
+ ;; if building with stage0). That's why this uses "$dest" instead of
+ ;; "$resource".
  (files "$dest/install/resource/compiler/bytecode/bcgen.scm")
  (files aml2bc support)
  (export :local))

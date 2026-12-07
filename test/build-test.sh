@@ -1,58 +1,105 @@
 #!/bin/sh
-# Test building the system
-# This script only tests the checked in version of the current branch.
-# It's existence is temporary pending support for separate build directories.
-# Usage: sh build-test.sh base|packages
+# Perform the various build tests.
+# Usage: sh build-test.sh top-src-dir kind
+#
+# These tests are written here to keep all the shell complexity out of the
+# Makefile.
+
+# Strict error checking
+set -eu
+
+if test $# -ne 2
+then
+  echo >&2 "Usage: build-test.sh top-src-dir kind"
+  exit 1
+fi
 
 set -x
 
-# Strict error checking
-set -eu -o pipefail
+TOP_SRC_DIR=$1
+KIND=$2
 
-if test ! -f build-test.sh
-then
-  echo >&2 "Must run this script from <top-src-dir>/test"
-  exit 1
-fi
+# Note that .gitignore will ignore this directory if the user happens to be
+# building in the source tree. However, doing so is not recommended.
+BUILD_DIR=`pwd`/${KIND}.build
+PREFIX_DIR="$BUILD_DIR/release"
 
-if test $# -ne 1
-then
-  echo >&2 "Usage: build-test.sh base|packages"
-  exit 1
-fi
+prep_test_dir() {
+  testdir=$1
+  rm -rf "$testdir"
+  mkdir "$testdir"
+}
 
-CMD=$1
-case "$CMD" in
-base | packages) ;;
+case $KIND in
+with-installed-rs)
+  prep_test_dir "$BUILD_DIR"
+  cd "$BUILD_DIR"
+  # Disable bootstrapping so that this tests with the installed rs even if
+  # stage0 is in the source tree.
+  "$TOP_SRC_DIR/configure" --disable-bootstrap --prefix="$PREFIX_DIR"
+  make -w all
+  make -w rsc
+  make -w install
+  $PREFIX_DIR/bin/rs -e '(display "hello\n")' -exit
+  ;;
+
+full-stage0-bootstrap)
+  # Test a full bootstrap of building stage0 sources and then using those
+  # sources to do a bootstrap. We need to install our own copy of stage0 into
+  # the source tree. Therefore we make a copy and use that.
+
+  current_branch=`cd $TOP_SRC_DIR && git branch --show-current`
+  prep_test_dir "$BUILD_DIR"
+  cd "$BUILD_DIR"
+  git clone `cd "$TOP_SRC_DIR" && pwd`
+  cd rscheme
+  git switch "$current_branch"
+
+  # First build stage0 sources and install them into our newly cloned tree.
+  (
+    mkdir stage0.build
+    cd stage0.build
+    ../configure --disable-bootstrap --prefix=`pwd`/discard
+    make -w stage0-source
+    # We could test for more files, but this is good enough for now.
+    if test ! -f stage0/system.bas
+    then
+      echo >&2 "make stage0-source failed, system.bas not present"
+      exit 1
+    fi
+
+    make -w install-stage0-source
+  ) || exit 1
+
+  # Build rs using stage0 sources.
+  (
+    prep_test_dir bootstrap.build
+    cd bootstrap.build
+    # Make sure there is no valid RS in $PATH.
+    mkdir bin
+    cat >bin/rs <<EOF
+#!/bin/sh
+echo >&2 "BAD RS INVOKED, ARGS: $@"
+exit 1
+EOF
+    chmod +x bin/rs
+    PATH=`pwd`/bin:$PATH
+    # Print which rs is found for assurance purposes.
+    echo "\$PATH RS for bootstrap test is: `which rs`"
+    ../configure --enable-bootstrap --prefix="$PREFIX_DIR"
+    make -w stage0
+    make -w all
+    make -w rsc
+    make -w install
+    $PREFIX_DIR/bin/rs -e '(display "hello\n")' -exit
+  ) || exit 1  
+  ;;
+
 *)
-  echo >&2 "Invalid command: $CMD"
+  echo >&2 "Error: invalid build test kind: $KIND"
   exit 1
   ;;
 esac
 
-TOP_SRC_DIR=`cd .. && pwd`
-BUILD_DIR=`pwd`/test.build
-PREFIX_DIR="$BUILD_DIR/release"
-CURRENT_BRANCH=`git branch --show-current`
-
-# We don't support building outside of the source tree.
-# Rather than polluting the source tree make a copy.
-mkdir -p "$BUILD_DIR"
-cd "$BUILD_DIR"
-git clone "$TOP_SRC_DIR"
-cd rscheme
-git switch "$CURRENT_BRANCH"
-
-make base_system BUILD_ID='"v0.7.3.5-b1, asis"'
-cd src
-./configure --prefix="$PREFIX_DIR"
-make all
-make rsc
-
-$PREFIX_DIR/bin/rs -e '(display "hello\n")' -exit
-
-if test "$CMD" = packages
-then
-  PATH="$PREFIX_DIR/bin:$PATH" make packages \
-    PACKAGES="general fasl syscalls unixm lss calendar sets threads"
-fi
+# If we get there then the build has completed successfully.
+echo "test-$KIND: PASS"

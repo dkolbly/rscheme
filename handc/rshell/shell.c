@@ -40,7 +40,7 @@ static const char* find_rs_install_dir(const char* argv0)
 
   // Default to INSTALL_DIR, but see if we can self-relocate based on
   // where we're installed. We assume binaries are installed as
-  // [install]/bin/<program>.
+  // $install/bin/<program>.
 
   // First make sure argv0 is an absolute path.
   // Space for canonical_argv0 is malloc'd by os_binary_path.

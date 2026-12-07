@@ -13,7 +13,7 @@
  | Purpose:          module control file
  `------------------------------------------------------------------------|#
 
-((mlink "$dest/mlink" "$image")
+((mlink "$dest/modules/mlink" "$image")
  (open primops *scheme* iolib low-scheme objsys mathlib tables)
  (open high-scheme corelib paths)
  (files seq

@@ -10,7 +10,7 @@
  |
  `------------------------------------------------------------------------|#
 
-((layer "$dest/layer" "$image")
+((layer "$dest/modules/layer" "$image")
  (open corelib (primops prefix: "primop-"))
  (files layer)
  (export :local))

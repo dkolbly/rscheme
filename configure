@@ -590,7 +590,7 @@ PACKAGE_STRING=''
 PACKAGE_BUGREPORT=''
 PACKAGE_URL=''
 
-ac_unique_file="subproj.lst"
+ac_unique_file="BASE-VER"
 # Factoring default headers for most tests.
 ac_includes_default="\
 #include <stddef.h>
@@ -625,7 +625,15 @@ ac_includes_default="\
 ac_header_cxx_list=
 ac_subst_vars='LTLIBOBJS
 LIBOBJS
+LDX_FLAGS
+LD
+RS_CFLAGS
+USE_INLINES
+C
+DL_C
+default_pkgs
 RANLIB
+AR
 host_os
 host_vendor
 host_cpu
@@ -634,6 +642,9 @@ build_os
 build_vendor
 build_cpu
 build
+LL_RSC_FLAGS
+RSC_FLAGS
+COMPILE
 CXXCPP
 ac_ct_CXX
 CXXFLAGS
@@ -646,8 +657,13 @@ CPPFLAGS
 LDFLAGS
 CFLAGS
 CC
-default_pkgs
+BUILD_RS
+enable_bootstrap
+SYSTEM_BAS
+MODULES_SUBDIR
+enable_stage0_build
 RSCHEME_BUILD
+RSCHEME_VERSION
 ECHO_T
 ECHO_N
 ECHO_C
@@ -687,10 +703,13 @@ PACKAGE_TARNAME
 PACKAGE_NAME
 PATH_SEPARATOR
 SHELL'
-ac_subst_files='PREAMBLE
-POSTAMBLE'
+ac_subst_files=''
 ac_user_opts='
 enable_option_checking
+enable_stage0_build
+enable_bootstrap
+enable_debug
+enable_debug_info
 '
       ac_precious_vars='build_alias
 host_alias
@@ -1320,6 +1339,18 @@ fi
 if test -n "$ac_init_help"; then
 
   cat <<\_ACEOF
+
+Optional Features:
+  --disable-option-checking  ignore unrecognized --enable/--with options
+  --disable-FEATURE       do not include FEATURE (same as --enable-FEATURE=no)
+  --enable-FEATURE[=ARG]  include FEATURE [ARG=yes]
+  --enable-stage0-build=no|yes
+                          enable building stage0 sources
+  --enable-bootstrap=no|yes
+                          enable bootstrapping
+  --enable-debug=no|yes   enable debug support
+  --enable-debug-info=no|yes
+                          generate compiler debug info
 
 Some influential environment variables:
   CC          C compiler command
@@ -3013,28 +3044,188 @@ ac_compiler_gnu=$ac_cv_c_compiler_gnu
 
 
 
-
-#
-#  pick up release variables
-#  RSCHEME_RELEASE, RSCHEME_VERSION, and RSCHEME_BUILD
-#
-. ./release.cfg
-
-echo "configuring: RScheme ($RSCHEME_BUILD)"
+ac_config_headers="$ac_config_headers config.h"
 
 
+RSCHEME_VERSION=`cat $srcdir/BASE-VER`
 
 
+if test x"${with_build_id}" != x
+then RSCHEME_BUILD="$with_build_id"
+else RSCHEME_BUILD="Dev Build, `date +'%Y-%m-%d %H:%M'`"
+fi
 
-PREAMBLE=preamble.mak
-POSTAMBLE=postambl.mak
 
+# FIXME: Does this propagate to subdir configury?
 test "$prefix" = NONE && prefix=/usr/local/lib/rs/$RSCHEME_VERSION
+# FIXME: It's non-standard to put user binaries in lib. Plus, the default is
+# $prefix, suggesting it's not our responsibility to add the "/bin".
 test "$exec_prefix" = NONE && exec_prefix=$prefix/bin
 
-#
-#  use C++ if using the RTGC
-#
+echo "Configuring: RScheme ($RSCHEME_VERSION $RSCHEME_BUILD)"
+
+INSTALL_DIR=${prefix}
+
+###############################################################################
+
+# Configure arguments
+
+# Enable the tree for building with the stage0 source directory.
+# This is an internal parameter, not intended for general use.
+{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking for building stage0" >&5
+printf %s "checking for building stage0... " >&6; }
+# Check whether --enable-stage0-build was given.
+if test ${enable_stage0_build+y}
+then :
+  enableval=$enable_stage0_build; enable_stage0_build=$enableval
+else case e in #(
+  e) enable_stage0_build=no ;;
+esac
+fi
+
+case "$enable_stage0_build" in
+no) ;;
+yes)
+  if test ! -d $srcdir/stage0
+  then
+    as_fn_error $? "cannot enable stage0 build, stage0 sources not present" "$LINENO" 5
+  fi
+  ;;
+*)
+  as_fn_error $? "--enable-stage0-build argument must be yes or no" "$LINENO" 5
+  ;;
+esac
+{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: $enable_stage0_build" >&5
+printf '%s\n' "$enable_stage0_build" >&6; }
+
+
+# FIXME: Why not stage0/modules ?
+if test "$enable_stage0_build" = yes
+then MODULES_SUBDIR=stage0
+     SYSTEM_BAS=stage0-system.bas
+else MODULES_SUBDIR=modules
+     SYSTEM_BAS=system.bas
+fi
+
+
+
+# Default to yes if stage0 is in the tree, and we're not building stage0,
+# otherwise no.
+if test -d "$srcdir/stage0" -a "$enable_stage0_build" = no
+then
+  default_bootstrap=yes
+else
+  default_bootstrap=no
+fi
+{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking for bootstrapping via stage0" >&5
+printf %s "checking for bootstrapping via stage0... " >&6; }
+# Check whether --enable-bootstrap was given.
+if test ${enable_bootstrap+y}
+then :
+  enableval=$enable_bootstrap; enable_bootstrap=$enableval
+else case e in #(
+  e) enable_bootstrap=$default_bootstrap ;;
+esac
+fi
+
+case "$enable_bootstrap" in
+no) ;;
+yes)
+  if test ! -d $srcdir/stage0
+  then
+    as_fn_error $? "Bootstrap directory stage0 not present in source tree" "$LINENO" 5
+  fi
+  ;;
+*)
+  as_fn_error $? "--enable-bookstrap argument must be yes or no" "$LINENO" 5
+  ;;
+esac
+{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: $enable_bootstrap" >&5
+printf '%s\n' "$enable_bootstrap" >&6; }
+
+
+if test "$enable_stage0_build" = yes -a "$enable_bootstrap" = yes
+then
+  as_fn_error $? "cannot specify both --enable-stage0-build --enable-bootstrap" "$LINENO" 5
+fi
+
+# Set BUILD_RS to either the value from $PATH or stage0 if bootstrapping.
+if test "$enable_bootstrap" = yes
+then :
+  BUILD_RS="\$(abs_top_builddir)/build0/\$(STAGING_INSTALL_DIR)/bin/rs"
+
+elif test "$enable_stage0_build" = yes
+then :
+  BUILD_RS="\$(abs_top_builddir)/\$(STAGING_INSTALL_DIR)/bin/rs"
+
+else case e in #(
+  e) # Extract the first word of "rs", so it can be a program name with args.
+set dummy rs; ac_word=$2
+{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking for $ac_word" >&5
+printf %s "checking for $ac_word... " >&6; }
+if test ${ac_cv_path_BUILD_RS+y}
+then :
+  printf %s "(cached) " >&6
+else case e in #(
+  e) case $BUILD_RS in
+  [\\/]* | ?:[\\/]*)
+  ac_cv_path_BUILD_RS="$BUILD_RS" # Let the user override the test with a path.
+  ;;
+  *)
+  as_save_IFS=$IFS; IFS=$PATH_SEPARATOR
+for as_dir in $PATH
+do
+  IFS=$as_save_IFS
+  case $as_dir in #(((
+    '') as_dir=./ ;;
+    */) ;;
+    *) as_dir=$as_dir/ ;;
+  esac
+    for ac_exec_ext in '' $ac_executable_extensions; do
+  if as_fn_executable_p "$as_dir$ac_word$ac_exec_ext"; then
+    ac_cv_path_BUILD_RS="$as_dir$ac_word$ac_exec_ext"
+    printf '%s\n' "$as_me:${as_lineno-$LINENO}: found $as_dir$ac_word$ac_exec_ext" >&5
+    break 2
+  fi
+done
+  done
+IFS=$as_save_IFS
+
+  test -z "$ac_cv_path_BUILD_RS" && ac_cv_path_BUILD_RS="rs"
+  ;;
+esac ;;
+esac
+fi
+BUILD_RS=$ac_cv_path_BUILD_RS
+if test -n "$BUILD_RS"; then
+  { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: $BUILD_RS" >&5
+printf '%s\n' "$BUILD_RS" >&6; }
+else
+  { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: no" >&5
+printf '%s\n' "no" >&6; }
+fi
+
+ ;;
+esac
+fi
+
+# Check whether --enable-debug was given.
+if test ${enable_debug+y}
+then :
+  enableval=$enable_debug;
+fi
+
+
+# Check whether --enable-debug_info was given.
+if test ${enable_debug_info+y}
+then :
+  enableval=$enable_debug_info;
+fi
+
+
+###############################################################################
+
+# Compilation configury
 
 
 
@@ -4252,6 +4443,10 @@ ac_link='$CC -o conftest$ac_exeext $CFLAGS $CPPFLAGS $LDFLAGS conftest.$ac_ext $
 ac_compiler_gnu=$ac_cv_c_compiler_gnu
 
 
+#
+#  use C++ if using the RTGC
+#
+
 if test "$with_gc" = "rtgc"
 then ac_ext=cpp
 ac_cpp='$CXXCPP $CPPFLAGS'
@@ -4681,14 +4876,50 @@ else gnu_c="$GCC"
      COMPILE="$CC"
 fi
 
-uselinks=false
-#
-# configuration parameters...
-#
 
+
+# Set RSC_FLAGS to "-ccode" to compile all Scheme modules to C.
+# The default is to not to.
+if test -z "${RSC_FLAGS+is-set}"
+then
+  RSC_CFLAGS=""
+fi
+
+
+# Default LL_RSC_FLAGS to "-ccode" to compile certain low level Scheme modules
+# to C. This affects modules:
+# corelib lowscm objsys iolib highscm compiler codegen
+if test -z "${LL_RSC_FLAGS+is-set}"
+then
+  LL_RSC_FLAGS="-ccode"
+fi
+
+
+# By convention CFLAGS is for the user to override on the command line when
+# running make. Eg, If the default CFLAGS is "-g -O2", and one wants to
+# compile without optimization, one can do:
+#
+# $ make clean
+# $ make all CFLAGS=-g
+#
+# If CFLAGS has other values, eg, those necessary for successful compilation,
+# then that doesn't work. So the only flags we (generally) put in CFLAGS are
+# -g and -O2 (or more generally -g<x> -O<n>), as well as things like
+# -DNDEBUG.
+
+# If CFLAGS is not set, default to -g -O2.
+if test -z "${CFLAGS+is-set}"
+then
+  CFLAGS="-g -O2"
+fi
+
+
+# This is built up incrementally and then stored in the Makefile as RS_CFLAGS.
+# The ultimate CFLAGS is defined in the Makefile using this and other values.
+
+RS_CFLAGS=""
 
 USE_INLINES=false
-OPTIMIZE=true
 ASSERTIONS=false
 PERMIT_APPLY_BACKTRACE=false
 USE_STACK_CACHE=true
@@ -4698,9 +4929,32 @@ if test "$enable_debug" = "yes"
 then ASSERTIONS=true
 fi
 
+if ! $ASSERTIONS
+then CFLAGS="$CFLAGS -DNDEBUG"
+fi
 
-GC=""
-LDX_FLAGS="-lm"
+# FIXME: AC_PROG_LD
+if test "${gnu_c}" = "yes" ; then
+  GNU_C=true
+  LD=${LD:-gcc}
+  PERMIT_APPLY_BACKTRACE=true
+  USE_INLINES=true
+  STYLE=gcc
+else
+  GNU_C=false
+  LD=${LD:-ld}
+  PERMIT_APPLY_BACKTRACE=false
+  USE_INLINES=false
+  STYLE=ansi
+fi
+
+if test "$enable_debug" = "yes"
+then USE_INLINES=false
+     printf '%s\n' "#define DEBUG_BCI 1" >>confdefs.h
+
+else printf '%s\n' "#define DEBUG_BCI 0" >>confdefs.h
+
+fi
 
 
 
@@ -5051,8 +5305,11 @@ printf '%s\n' "#define AC_APPLE_UNIVERSAL_BUILD 1" >>confdefs.h
  esac
 
 
-LD=ld
-default_pkgs="syscalls unixm"
+###############################################################################
+
+# Platform configury
+
+default_pkgs=""
 dl_default=no
 
 include_rstore=rstore
@@ -5090,6 +5347,8 @@ printf '%s\n' "Found architecture: $ARCH" >&6; }
 # also, for some systems, augment the set of default packages
 # and whether dynamic linking is configured by default or
 # not
+
+LDX_FLAGS="-lm"
 
 case "${host}" in
   m68k-*-nextstep*) PLATFORM=next ; PLATCAP=NEXT
@@ -5138,12 +5397,6 @@ esac
 printf '%s\n' "Found platform: $PLATFORM $PLATCAP" >&6; }
 
 default_pkgs="general syscalls unixm calendar sets $default_pkgs"
-{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: Default packages: ${default_pkgs}" >&5
-printf '%s\n' "Default packages: ${default_pkgs}" >&6; }
-
-USE_STACK_CACHE=true
-FAKE_TIME_THREADS=false
-OPTIMIZE=true
 
 if test "$PLATFORM" = "linux"
 then LDX_FLAGS="$LDX_FLAGS -ldl"
@@ -5153,49 +5406,43 @@ if test "$PLATFORM" = "aix"
 then LDX_FLAGS="$LDX_FLAGS -lcur -lbsd"
 fi
 
-if test "${gnu_c}" = "yes" ; then
-  GNU_C=true
-  LD=${LD:-gcc}
-  PERMIT_APPLY_BACKTRACE=true
-  USE_INLINES=true
-  STYLE=gcc
-else
-  GNU_C=false
-  LD=${LD:-ld}
-  PERMIT_APPLY_BACKTRACE=false
-  USE_INLINES=false
-  STYLE=ansi
+if test "$PLATFORM" = "next"
+then LDX_FLAGS="-sectcreate IMAGE system install/resource/system.img $LDX_FLAGS"
 fi
 
-if test "$enable_debug" = "yes"
-then USE_INLINES=false
-     OPTIMIZE=false
-     printf '%s\n' "#define DEBUG_BCI 1" >>confdefs.h
-
-else printf '%s\n' "#define DEBUG_BCI 0" >>confdefs.h
-
+if test "$PLATFORM" = "aix"
+then RS_CFLAGS="$RS_CFLAGS -D_BSD=43 -D_ALL_SOURCE"
 fi
+
+# HWREGS is broken on the latest GCC (3.3) on both
+# 68K and PowerPC...
+
+hwregs=none
+
+# AC_MSG_CHECKING(if we should use hardware registers)
+#
+# hwregs=platform/arch/$ARCH/hwregs
+#
+# if test "$PLATFORM" = "rhapsody"
+# then # broken on Rhapsody, even though it is a gcc
+#      hwregs=none
+# fi
+#
+# if test -r $hwregs -a $GNU_C = true
+# then AC_MSG_RESULT(yes)
+#      RS_CFLAGS="$RS_CFLAGS -DUSE_HW_REGS `cat $hwregs`"
+# else AC_MSG_RESULT(no)
+# fi
+
+###############################################################################
+
+# Option handling
 
 #
 #  handle specification of --with-gc={irc,freelist,rtgc}
 #
 
 GC=${with_gc:-irc}
-
-#
-#  remove files we're going to install new versions of
-#
-
-rm -f install/include/rscheme/platform.h \
-      heapi/mapf.c \
-      runtime/osglue.c \
-      runtime/dynlink.c
-
-#
-#  fill in the remaining values
-#
-
-INSTALL_DIR=${prefix}
 
 #
 #  if using readline library, add appropriate LDX flags
@@ -5221,11 +5468,15 @@ case "$enable_readline" in
 	  then LDX_FLAGS="$LDX_FLAGS -ltermcap"
 	  fi
      fi
-     RDLN="gnu" ;;
+     RDLN="gnu"
+     RDLN_SUBDIR="cfg/rdln/gnu"
+     ;;
   "std" | "no" | "" )
-     RDLN="std" ;;
+     RDLN="std"
+     ;;
   *)
-     RDLN="$enable_readline" ;;
+     RDLN="$enable_readline"
+     ;;
 esac
 
 if test "$enable_dynamic_linking" = "" -a "$dl_default" = "yes"
@@ -5300,12 +5551,68 @@ fi
      ;;
 esac
 
-#
-#............. configure our files ................
-#
+if test "$enable_trace_signal_latency" = "yes"
+then printf '%s\n' "#define TRACE_SIGNAL_LATENCY 1" >>confdefs.h
 
-ac_config_headers="$ac_config_headers config.h"
+else printf '%s\n' "#define TRACE_SIGNAL_LATENCY 0" >>confdefs.h
 
+fi
+
+if test "$enable_profiling_hooks" = "yes"
+then printf '%s\n' "#define PROFILING_HOOKS 1" >>confdefs.h
+
+     printf '%s\n' "#define ACCUM_GF_CACHE_HISTOGRAM 1" >>confdefs.h
+
+     printf '%s\n' "#define ACCUM_BYTECODE_CORRELATION 1" >>confdefs.h
+
+else printf '%s\n' "#define PROFILING_HOOKS 0" >>confdefs.h
+
+     printf '%s\n' "#define ACCUM_GF_CACHE_HISTOGRAM 0" >>confdefs.h
+
+     printf '%s\n' "#define ACCUM_BYTECODE_CORRELATION 0" >>confdefs.h
+
+fi
+
+if test "$enable_read_barrier" = "yes"
+then printf '%s\n' "#define INCLUDE_READ_BARRIER 1" >>confdefs.h
+
+     echo "*** WARNING:  read barrier support is still under development"
+else printf '%s\n' "#define INCLUDE_READ_BARRIER 0" >>confdefs.h
+
+fi
+
+if test "$enable_pstore_unmapper" = "yes"
+then printf '%s\n' "#define INCLUDE_PSTORE_UNMAPPER 1" >>confdefs.h
+
+else printf '%s\n' "#define INCLUDE_PSTORE_UNMAPPER 0" >>confdefs.h
+
+fi
+
+#
+#  NOTE:  full-numeric-tower support is not fully implemented yet!
+#         (fixnums roll over to longints, but not to MPs.  Also,
+#         the implementation is still sketchy.)
+#
+if test "$enable_full_numeric_tower" = "yes"
+then printf '%s\n' "#define FULL_NUMERIC_TOWER 1" >>confdefs.h
+
+     LDX_FLAGS="$LDX_FLAGS -lgmp"
+     echo "*** WARNING:  full numeric tower support is sketchy at best."
+     echo "              this option is still under development"
+else printf '%s\n' "#define FULL_NUMERIC_TOWER 0" >>confdefs.h
+
+fi
+
+if test "$enable_utf_process_code" = "yes"
+then printf '%s\n' "#define UTF_PROCESS_CODE 1" >>confdefs.h
+
+else printf '%s\n' "#define UTF_PROCESS_CODE 0" >>confdefs.h
+
+fi
+
+###############################################################################
+
+# Compilation environment checks
 
 ac_header_dirent=no
 for ac_hdr in dirent.h sys/ndir.h sys/dir.h ndir.h; do
@@ -5534,6 +5841,53 @@ then :
 fi
 
 
+# Extract the first word of "ar", so it can be a program name with args.
+set dummy ar; ac_word=$2
+{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking for $ac_word" >&5
+printf %s "checking for $ac_word... " >&6; }
+if test ${ac_cv_path_AR+y}
+then :
+  printf %s "(cached) " >&6
+else case e in #(
+  e) case $AR in
+  [\\/]* | ?:[\\/]*)
+  ac_cv_path_AR="$AR" # Let the user override the test with a path.
+  ;;
+  *)
+  as_save_IFS=$IFS; IFS=$PATH_SEPARATOR
+for as_dir in $PATH
+do
+  IFS=$as_save_IFS
+  case $as_dir in #(((
+    '') as_dir=./ ;;
+    */) ;;
+    *) as_dir=$as_dir/ ;;
+  esac
+    for ac_exec_ext in '' $ac_executable_extensions; do
+  if as_fn_executable_p "$as_dir$ac_word$ac_exec_ext"; then
+    ac_cv_path_AR="$as_dir$ac_word$ac_exec_ext"
+    printf '%s\n' "$as_me:${as_lineno-$LINENO}: found $as_dir$ac_word$ac_exec_ext" >&5
+    break 2
+  fi
+done
+  done
+IFS=$as_save_IFS
+
+  test -z "$ac_cv_path_AR" && ac_cv_path_AR="ar"
+  ;;
+esac ;;
+esac
+fi
+AR=$ac_cv_path_AR
+if test -n "$AR"; then
+  { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: $AR" >&5
+printf '%s\n' "$AR" >&6; }
+else
+  { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: no" >&5
+printf '%s\n' "no" >&6; }
+fi
+
+
 # Extract the first word of "ranlib", so it can be a program name with args.
 set dummy ranlib; ac_word=$2
 { printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking for $ac_word" >&5
@@ -5730,6 +6084,12 @@ ac_fn_cxx_check_func "$LINENO" "getwd" "ac_cv_func_getwd"
 if test "x$ac_cv_func_getwd" = xyes
 then :
   printf '%s\n' "#define HAVE_GETWD 1" >>confdefs.h
+
+fi
+ac_fn_cxx_check_func "$LINENO" "realpath" "ac_cv_func_realpath"
+if test "x$ac_cv_func_realpath" = xyes
+then :
+  printf '%s\n' "#define HAVE_REALPATH 1" >>confdefs.h
 
 fi
 ac_fn_cxx_check_func "$LINENO" "memcpy" "ac_cv_func_memcpy"
@@ -6125,6 +6485,10 @@ if test "$rs_cv_db_works" = yes
 then default_pkgs="$default_pkgs db"
 fi
 
+{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: Default packages: ${default_pkgs}" >&5
+printf '%s\n' "Default packages: ${default_pkgs}" >&6; }
+
+
 { printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking if ntoh protos are ok" >&5
 printf %s "checking if ntoh protos are ok... " >&6; }
 if test ${rs_cv_ntoh_proto_ok+y}
@@ -6304,75 +6668,227 @@ if test $rs_cv_posix_signals = no; then
 
 fi
 
-if test "$enable_trace_signal_latency" = "yes"
-then printf '%s\n' "#define TRACE_SIGNAL_LATENCY 1" >>confdefs.h
+###############################################################################
 
-else printf '%s\n' "#define TRACE_SIGNAL_LATENCY 0" >>confdefs.h
+# Create auxiliary configury files
 
+# A file to put build style flags.
+# Perhaps buildsty.h should be merged with platform.h.
+BUILDSTY_H=install/include/rscheme/buildsty.h
+
+rm -f $BUILDSTY_H \
+      install/include/rscheme/platform.h \
+      handc/heapi/mapf.c \
+      handc/runtime/osglue.c \
+      handc/runtime/dynlink.c
+
+mkdir -p install/bin
+mkdir -p install/include/rscheme
+mkdir -p install/lib
+mkdir -p install/resource/buildenv
+
+echo "/* build style parameters */" > $BUILDSTY_H
+
+
+if test "$enable_dynamic_linking" = "yes"
+then
+  DL_C=
+else
+  DL_C="#"
 fi
 
-if test "$enable_profiling_hooks" = "yes"
-then printf '%s\n' "#define PROFILING_HOOKS 1" >>confdefs.h
 
-     printf '%s\n' "#define ACCUM_GF_CACHE_HISTOGRAM 1" >>confdefs.h
+#
+# pick up platform-dependent implementations of
+# `mapf.c', `osglue.c', and `dynlink.c', if available else use the common ones
+#
 
-     printf '%s\n' "#define ACCUM_BYTECODE_CORRELATION 1" >>confdefs.h
+choose_most_specific() {
+  dest=$1
+  file=$2
+  mkdir -p $dest
+  # Compensate for "dest" being "foo/bar".
+  case "$srcdir" in
+  /*) top_srcdir="$srcdir" ;;
+  *) top_srcdir="../../$srcdir" ;;
+  esac
+  if test -r $top_srcdir/handc/platform/$PLATFORM/$file
+  then ln -f -s $top_srcdir/handc/platform/$PLATFORM/$file $dest/$file
+  else ln -f -s $top_srcdir/handc/platform/com/$file $dest/$file
+  fi
+}
 
-else printf '%s\n' "#define PROFILING_HOOKS 0" >>confdefs.h
+choose_most_specific handc/heapi mapf.c
+choose_most_specific handc/runtime osglue.c
+choose_most_specific handc/runtime dynlink.c
 
-     printf '%s\n' "#define ACCUM_GF_CACHE_HISTOGRAM 0" >>confdefs.h
+#
+#  run some little config scripts, but only
+#  if the platform doesn't supply a file
+#
 
-     printf '%s\n' "#define ACCUM_BYTECODE_CORRELATION 0" >>confdefs.h
-
-fi
-
-if test "$enable_read_barrier" = "yes"
-then printf '%s\n' "#define INCLUDE_READ_BARRIER 1" >>confdefs.h
-
-     echo "*** WARNING:  read barrier support is still under development"
-else printf '%s\n' "#define INCLUDE_READ_BARRIER 0" >>confdefs.h
-
-fi
-
-if test "$enable_pstore_unmapper" = "yes"
-then printf '%s\n' "#define INCLUDE_PSTORE_UNMAPPER 1" >>confdefs.h
-
-else printf '%s\n' "#define INCLUDE_PSTORE_UNMAPPER 0" >>confdefs.h
-
+if test -r $srcdir/handc/platform/$PLATFORM/modulo.h
+then cp $srcdir/handc/platform/$PLATFORM/modulo.h install/include/rscheme
+else $COMPILE $srcdir/handc/cfg/mod.c
+     test $? -ne 0 && exit 1
+     if test -x ./a.exe
+     then ax=./a.exe
+     else ax=./a.out
+     fi
+     $ax > install/include/rscheme/modulo.h
+     test $? -ne 0 && exit 1
+     rm -f $ax
 fi
 
 #
-#  NOTE:  full-numeric-tower support is not fully implemented yet!
-#         (fixnums roll over to longints, but not to MPs.  Also,
-#         the implementation is still sketchy.)
+#  collect other compile-time flags
 #
-if test "$enable_full_numeric_tower" = "yes"
-then printf '%s\n' "#define FULL_NUMERIC_TOWER 1" >>confdefs.h
 
-     LDX_FLAGS="$LDX_FLAGS -lgmp"
-     echo "*** WARNING:  full numeric tower support is sketchy at best."
-     echo "              this option is still under development"
-else printf '%s\n' "#define FULL_NUMERIC_TOWER 0" >>confdefs.h
-
+if $USE_INLINES
+then RS_CFLAGS="$RS_CFLAGS -DINLINES"
+     if test $GC = "irc"
+     then RS_CFLAGS="$RS_CFLAGS -DGC_MACROS"
+     fi
 fi
 
-if test "$enable_utf_process_code" = "yes"
-then printf '%s\n' "#define UTF_PROCESS_CODE 1" >>confdefs.h
-
-else printf '%s\n' "#define UTF_PROCESS_CODE 0" >>confdefs.h
-
+if $PERMIT_APPLY_BACKTRACE
+then echo "#define RECORD_CALL_CHAIN" >> $BUILDSTY_H
 fi
 
-cat > preamble.mak <<EOF
-# This is the preamble.mak used when building the base system
-IFLAGS=-I. -I../install/include
-CFLAGS=\$(CFLAGS1) \$(IFLAGS)
-LD=$LD
-LD_FLAGS=-r
-LDX=$LDX_FLAGS
-EOF
+if $USE_STACK_CACHE
+then echo "#define STACK_CACHE" >> $BUILDSTY_H
+fi
 
-ac_config_files="$ac_config_files Makefile hasht/Makefile"
+if $GNU_C
+then RS_CFLAGS="$RS_CFLAGS -Wall -Wno-unused"
+     if $ASSERTIONS
+     then echo "#define USE_CONSTRUCTOR_EXPRS" >> $BUILDSTY_H
+     fi
+     echo "#define _rs_volatile /* empty */" >> $BUILDSTY_H
+     echo "#define _rs_inline inline" >> $BUILDSTY_H
+     echo "#define _rs_noreturn __attribute__((__noreturn__))" >> $BUILDSTY_H
+else echo "#define _rs_volatile /* empty */" >> $BUILDSTY_H
+     echo "#define _rs_inline /* empty */" >> $BUILDSTY_H
+     echo "#define _rs_noreturn /* empty */" >> $BUILDSTY_H
+fi
+
+if $FAKE_TIME_THREADS
+then echo "#define TIMER_IS_MONOTONE_COUNTER" >> $BUILDSTY_H
+fi
+
+echo "#define PLATFORM_TYPE \"$PLATFORM\"" >> $BUILDSTY_H
+
+###############################################################################
+
+# Finish up
+
+# Comment prefix for excluding GNU-make specific lines.
+# Assume GNU make.
+# TODO: Support for other makes?
+# Use C=# to comment out GNU-make specific lines.
+C=
+
+
+#
+#............. configure RTGC includes .............
+#
+
+if test "$GC" = "rtgc"
+then rm -rf install/include/rtgc
+     cp -r $srcdir/handc/cfg/gc/rtgc/rtgc install/include
+     rm -f install/include/rtgc/langtype.h
+     ln -f -s ../rtgc/gcserver.h install/include/rscheme
+     ln -f -s ../rscheme/langtype.h install/include/rtgc/langtype.h
+     ln -f -s ../rscheme/gcclient1.ci install/include/rtgc/gcclient1.ci
+     ln -f -s ../rscheme/gcclient2.ci install/include/rtgc/gcclient2.ci
+fi
+
+
+
+
+
+
+
+
+ac_config_files="$ac_config_files Makefile"
+
+ac_config_files="$ac_config_files build-preamble.mak build-postamble.mak"
+
+
+# Module/package makefile fragments.
+ac_config_files="$ac_config_files install/resource/buildenv/preamble.mak:resource/buildenv/preamble.mak.in install/resource/buildenv/postamble.mak:resource/buildenv/postamble.mak.in"
+
+
+# This line is suggested by autoconf.info "Automatic Remaking"
+# so ‘config.status’ ensures that ‘config.h’ is considered up to date.
+ac_config_files="$ac_config_files config.stamp"
+
+
+ac_config_files="$ac_config_files handc/Makefile"
+
+if test "$enable_stage0_build" = yes
+then :
+  ac_config_files="$ac_config_files stage0/Makefile:modules/Makefile.in"
+
+else case e in #(
+  e) ac_config_files="$ac_config_files modules/Makefile"
+ ;;
+esac
+fi
+
+# handc subdirs
+ac_config_files="$ac_config_files handc/bci/Makefile:handc/bci/Makefile.in handc/dfltmain/Makefile:handc/dfltmain/Makefile.in handc/hasht/Makefile:handc/hasht/Makefile.in handc/heapi/Makefile:handc/heapi/Makefile.in handc/loadboot/Makefile:handc/loadboot/Makefile.in handc/runtime/Makefile:handc/runtime/Makefile.in handc/rshell/Makefile:handc/rshell/Makefile.in handc/unstub/Makefile:handc/unstub/Makefile.in"
+
+
+# Set up subdirs that depend on configuration choices.
+#
+# Autoconf docs recommend always passing literal strings to AC_CONFIG_FILES.
+# That gets complicated here as there can only be one invocation of
+# AC_CONFIG_FILES per "tag" (eg, rdln/Makefile). Therefore we take an alternate
+# approach derived from gdb-18.1/sim/configure.ac:SIM_BUILD_TARGET.
+# By the way, the GNU tools gcc,gdb,binutils provide a wealth of examples of
+# how to use GNU's autotools.
+ac_config_files="$ac_config_files handc/rdln/Makefile:handc/cfg/rdln/$RDLN/Makefile.in"
+
+ac_config_files="$ac_config_files handc/gc/Makefile:handc/cfg/gc/$GC/Makefile.in"
+
+ac_config_files="$ac_config_files handc/gcadapt/Makefile:handc/cfg/gcadapt/$GC/Makefile.in"
+
+
+ac_config_files="$ac_config_files test/Makefile"
+
+
+# If building stage0 then there are makefiles in stage0 that we need to copy
+# to the build directory, and other build-time files to support building
+# Rscheme without having an existing copy to bootstrap from.
+if test "$enable_stage0_build" = yes
+then
+  for d in `ls -1 $srcdir/stage0`
+  do
+    if test -f "$srcdir/stage0/$d/Makefile"
+    then
+      { printf '%s\n' "$as_me:${as_lineno-$LINENO}: Installing Makefile for stage0/$d" >&5
+printf '%s\n' "$as_me: Installing Makefile for stage0/$d" >&6;}
+      mkdir -p stage0/$d
+      rm -f stage0/$d/Makefile
+      sed -e "s,^srcdir=.*\$,srcdir=\$(abs_top_srcdir)/stage0/$d," \
+          -e "s,^VPATH=.*\$,VPATH=\$(abs_top_srcdir)/stage0/$d," \
+          < $srcdir/stage0/$d/Makefile > stage0/$d/Makefile
+    fi
+  done
+  # These files are generated by the Rscheme compiler and saved in stage0.
+  # Since they are generated files that need to exist in the build tree
+  # we don't use symlinks back to their original copies in the source tree.
+  cp $srcdir/stage0/subproj.mak stage0/subproj.mak
+  mkdir -p install/include/rscheme handc/bci
+  cp $srcdir/stage0/rlseconf.h install/include/rscheme/rlseconf.h
+  cp $srcdir/stage0/stdmodul.h install/include/rscheme/stdmodul.h
+  cp $srcdir/stage0/bcfrags.ci handc/bci/bcfrags.ci
+  cp $srcdir/stage0/bcojump.ci handc/bci/bcojump.ci
+  cp $srcdir/stage0/bcpjump.ci handc/bci/bcpjump.ci
+  # Rename system.bas so Makefile won't try to rebuild it.
+  cp $srcdir/stage0/system.bas stage0-system.bas
+fi
 
 cat >confcache <<\_ACEOF
 # This file is a shell script that caches the results of configure
@@ -7016,7 +7532,26 @@ do
   case $ac_config_target in
     "config.h") CONFIG_HEADERS="$CONFIG_HEADERS config.h" ;;
     "Makefile") CONFIG_FILES="$CONFIG_FILES Makefile" ;;
-    "hasht/Makefile") CONFIG_FILES="$CONFIG_FILES hasht/Makefile" ;;
+    "build-preamble.mak") CONFIG_FILES="$CONFIG_FILES build-preamble.mak" ;;
+    "build-postamble.mak") CONFIG_FILES="$CONFIG_FILES build-postamble.mak" ;;
+    "install/resource/buildenv/preamble.mak") CONFIG_FILES="$CONFIG_FILES install/resource/buildenv/preamble.mak:resource/buildenv/preamble.mak.in" ;;
+    "install/resource/buildenv/postamble.mak") CONFIG_FILES="$CONFIG_FILES install/resource/buildenv/postamble.mak:resource/buildenv/postamble.mak.in" ;;
+    "config.stamp") CONFIG_FILES="$CONFIG_FILES config.stamp" ;;
+    "handc/Makefile") CONFIG_FILES="$CONFIG_FILES handc/Makefile" ;;
+    "stage0/Makefile") CONFIG_FILES="$CONFIG_FILES stage0/Makefile:modules/Makefile.in" ;;
+    "modules/Makefile") CONFIG_FILES="$CONFIG_FILES modules/Makefile" ;;
+    "handc/bci/Makefile") CONFIG_FILES="$CONFIG_FILES handc/bci/Makefile:handc/bci/Makefile.in" ;;
+    "handc/dfltmain/Makefile") CONFIG_FILES="$CONFIG_FILES handc/dfltmain/Makefile:handc/dfltmain/Makefile.in" ;;
+    "handc/hasht/Makefile") CONFIG_FILES="$CONFIG_FILES handc/hasht/Makefile:handc/hasht/Makefile.in" ;;
+    "handc/heapi/Makefile") CONFIG_FILES="$CONFIG_FILES handc/heapi/Makefile:handc/heapi/Makefile.in" ;;
+    "handc/loadboot/Makefile") CONFIG_FILES="$CONFIG_FILES handc/loadboot/Makefile:handc/loadboot/Makefile.in" ;;
+    "handc/runtime/Makefile") CONFIG_FILES="$CONFIG_FILES handc/runtime/Makefile:handc/runtime/Makefile.in" ;;
+    "handc/rshell/Makefile") CONFIG_FILES="$CONFIG_FILES handc/rshell/Makefile:handc/rshell/Makefile.in" ;;
+    "handc/unstub/Makefile") CONFIG_FILES="$CONFIG_FILES handc/unstub/Makefile:handc/unstub/Makefile.in" ;;
+    "handc/rdln/Makefile") CONFIG_FILES="$CONFIG_FILES handc/rdln/Makefile:handc/cfg/rdln/$RDLN/Makefile.in" ;;
+    "handc/gc/Makefile") CONFIG_FILES="$CONFIG_FILES handc/gc/Makefile:handc/cfg/gc/$GC/Makefile.in" ;;
+    "handc/gcadapt/Makefile") CONFIG_FILES="$CONFIG_FILES handc/gcadapt/Makefile:handc/cfg/gcadapt/$GC/Makefile.in" ;;
+    "test/Makefile") CONFIG_FILES="$CONFIG_FILES test/Makefile" ;;
 
   *) as_fn_error $? "invalid argument: '$ac_config_target'" "$LINENO" 5;;
   esac
@@ -7064,24 +7599,7 @@ ac_tmp=$tmp
 # This happens for instance with './config.status config.h'.
 if test -n "$CONFIG_FILES"; then
 
-if $AWK 'BEGIN { getline <"/dev/null" }' </dev/null 2>/dev/null; then
-  ac_cs_awk_getline=:
-  ac_cs_awk_pipe_init=
-  ac_cs_awk_read_file='
-      while ((getline aline < (F[key])) > 0)
-	print(aline)
-      close(F[key])'
-  ac_cs_awk_pipe_fini=
-else
-  ac_cs_awk_getline=false
-  ac_cs_awk_pipe_init="print \"cat <<'|#_!!_#|' &&\""
-  ac_cs_awk_read_file='
-      print "|#_!!_#|"
-      print "cat " F[key] " &&"
-      '$ac_cs_awk_pipe_init
-  # The final ':' finishes the AND list.
-  ac_cs_awk_pipe_fini='END { print "|#_!!_#|"; print ":" }'
-fi
+
 ac_cr=`echo X | tr X '\015'`
 # On cygwin, bash can eat \r inside `` if the user requested igncr.
 # But we know of no other shell where ac_cr would be empty at this
@@ -7099,17 +7617,6 @@ fi
 echo 'BEGIN {' >"$ac_tmp/subs1.awk" &&
 _ACEOF
 
-# Create commands to substitute file output variables.
-{
-  echo 'cat >>"$CONFIG_STATUS" <<_ACEOF || ac_write_fail=1' &&
-  printf '%s\n' 'cat >>"\$ac_tmp/subs1.awk" <<\\_ACAWK &&' &&
-  printf '%s\n' "$ac_subst_files" | sed 's/.*/F["&"]="$&"/' &&
-  echo "_ACAWK" &&
-  echo "_ACEOF"
-} >conf$$files.sh &&
-. ./conf$$files.sh ||
-  as_fn_error $? "could not make $CONFIG_STATUS" "$LINENO" 5
-rm -f conf$$files.sh
 
 {
   echo "cat >conf$$subs.awk <<_ACEOF" &&
@@ -7186,7 +7693,7 @@ _ACAWK
 cat >>"\$ac_tmp/subs1.awk" <<_ACAWK &&
   for (key in S) S_is_set[key] = 1
   FS = ""
-  \$ac_cs_awk_pipe_init
+
 }
 {
   line = $ 0
@@ -7204,16 +7711,10 @@ cat >>"\$ac_tmp/subs1.awk" <<_ACAWK &&
     } else
       len += 1 + keylen
   }
-  if (nfields == 3 && !substed) {
-    key = field[2]
-    if (F[key] != "" && line ~ /^[	 ]*@.*@[	 ]*$/) {
-      \$ac_cs_awk_read_file
-      next
-    }
-  }
+
   print line
 }
-\$ac_cs_awk_pipe_fini
+
 _ACAWK
 _ACEOF
 cat >>"$CONFIG_STATUS" <<\_ACEOF || ac_write_fail=1
@@ -7553,12 +8054,7 @@ s&@abs_builddir@&$ac_abs_builddir&;t t
 s&@abs_top_builddir@&$ac_abs_top_builddir&;t t
 $ac_datarootdir_hack
 "
-eval sed \"\$ac_sed_extra\" "$ac_file_inputs" |
-if $ac_cs_awk_getline; then
-  $AWK -f "$ac_tmp/subs.awk"
-else
-  $AWK -f "$ac_tmp/subs.awk" | $SHELL
-fi \
+eval sed \"\$ac_sed_extra\" "$ac_file_inputs" | $AWK -f "$ac_tmp/subs.awk" \
   >$ac_tmp/out || as_fn_error $? "could not create $ac_file" "$LINENO" 5
 
 test -z "$ac_datarootdir_hack$ac_datarootdir_seen" &&
@@ -7605,6 +8101,11 @@ printf '%s\n' "$as_me: $ac_file is unchanged" >&6;}
 
   esac
 
+
+  case $ac_file$ac_mode in
+    "config.stamp":F) echo timestamp > config.stamp ;;
+
+  esac
 done # for ac_tag
 
 
@@ -7649,299 +8150,7 @@ printf '%s\n' "$as_me: WARNING: unrecognized options: $ac_unrecognized_opts" >&2
 fi
 
 
-#
-# interpolate the INSTALL_DIR into the release config file
-#
-
-sed 's&@@{installdir}&'$INSTALL_DIR'&' \
-	< ./install/include/rscheme/rlseconf.cfg \
-	> ./install/include/rscheme/rlseconf.h \
-
-#
-# a file to put build style flags
-#
-
-
-# Perhaps buildsty.h should be merged with platform.h.
-# Note that (for now) CONFIG_H is *not* config.h!
-CONFIG_H=./install/include/rscheme/buildsty.h
-rm -f $CONFIG_H
-echo "/* build style parameters */">$CONFIG_H
-
-choose() {
-   set=$1
-   choice=$2
-
-   rm -rf $set
-   if test ! -d cfg/$set/$choice
-   then echo "invalid choice for $set: $choice"
-        exit 1
-   fi
-   mkdir $set
-   if $uselinks
-   then for i in cfg/$set/$choice/*
-        do ln -s ../$i $set/`basename $i`
-        done
-   else for i in cfg/$set/$choice/*
-        do if test -f $i
-           then cp $i $set
-           fi
-        done
-   fi
-}
-
-choose gc $GC
-choose gcadapt $GC
-choose rdln $RDLN
-
-_mkdir() {
-   if test ! -d $1
-   then mkdir $1
-   fi
-}
-
-_mkdir install
-_mkdir install/lib
-_mkdir install/resource
-_mkdir install/resource/buildenv
-
-cat > install/resource/buildenv/preamble.mak <<EOF
-# This is the preamble.mak used when building packages and other addons
-# INSTALL_DIR=$INSTALL_DIR
-IFLAGS=\$(USR_IFLAGS) -I. \$(SYS_IFLAGS) -I\$(INSTALL_DIR)/include
-SUBPROJ_LD=$LD
-SUBPROJ_LD_FLAGS=-r
-LDX_FLAGS=-L\$(INSTALL_DIR)/lib -lrs $LDX_FLAGS
-EOF
-
-cat > install/resource/buildenv/module.mak <<EOF
-OFILES=\$(CFILES:.c=.o)
-SOFILES=\$(CFILES:.c=.so)
-# INSTALL_DIR=$INSTALL_DIR
-include \$(INSTALL_DIR)/resource/buildenv/preamble.mak
-
-LD=$LD
-LD_FLAGS=-r
-
-\$(PRODUCT): \$(OFILES)
-	\$(LD) \$(LD_FLAGS) \$(OFILES) -o \$(PRODUCT)
-
-clean::
-	rm -f \$(PRODUCT) \$(OFILES) \$(SOFILES)
-
-\$(INSTALL_DIR)/include/rscheme/pkgs:
-	mkdir \$(INSTALL_DIR)/include/rscheme/pkgs
-
-install:: \$(PRODUCT) \$(INSTALL_DIR)/include/rscheme/pkgs
-	cp \$(PRODUCT) \$(INSTALL_DIR)/lib
-	cp \$(INCFILES) \$(INSTALL_DIR)/include/rscheme/pkgs
-	cp \$(MIFBASEFILE).mif \$(INSTALL_DIR)/resource/modules
-	cp \$(MIFBASEFILE).mx \$(INSTALL_DIR)/resource/modules
-EOF
-
-
-if test "$enable_dynamic_linking" = "yes"
-then cat >> install/resource/buildenv/module.mak <<"EOF"
-
-SO_PRODUCT=lib$(PRODUCT:.o=.so)
-$(SO_PRODUCT): $(SOFILES)
-	$(CC) -shared $(SOFILES) -o $(SO_PRODUCT) $(XLFLAGS)
-
-%.so: %.c
-	$(CC) -c $(CPPFLAGS) $(CFLAGS) -fPIC -o $@ $^
-
-install.so: $(SO_PRODUCT)
-	cp $(SO_PRODUCT) $(INSTALL_DIR)/resource/modules
-	cp $(INCFILES) $(INSTALL_DIR)/include/rscheme/pkgs
-	cp $(MIFBASEFILE).mif $(INSTALL_DIR)/resource/modules
-	cp $(MIFBASEFILE).mx $(INSTALL_DIR)/resource/modules
-EOF
-fi
-
-
-#
-#  run platform-specific configuration
-#
-
-# . ./platform/$PLATFORM/configure
-
+# TODO: Do the substitution using autoconf variable.
 sed -e "s/PLATFORM_ANSI/PLATFORM_$PLATCAP/" < config.h \
 	> install/include/rscheme/platform.h
-
-if test "$PLATFORM" = "next"
-then LDX_FLAGS="-sectcreate IMAGE system ../install/resource/system.img $LDX_FLAGS"
-fi
-
-#
-# pick up platform-dependent implementations of
-# `mapf.c', `osglue.c', and `dynlink.c', if available
-# else use the common ones
-
-choose_most_specific() {
-  dest=$1
-  file=$2
-  if test -r platform/$PLATFORM/$file
-  then ln -f -s ../platform/$PLATFORM/$file $dest/$file
-  else ln -f -s ../platform/com/$file $dest/$file
-  fi
-}
-
-choose_most_specific heapi mapf.c
-choose_most_specific runtime osglue.c
-choose_most_specific runtime dynlink.c
-
-#
-#  run some little config scripts, but only
-#  if the platform doesn't supply a file
-#
-
-if test -r platform/$PLATFORM/modulo.h
-then cp platform/$PLATFORM/modulo.h install/include/rscheme
-else $COMPILE cfg/mod.c
-     if test -x ./a.exe
-     then ax=./a.exe
-     else ax=./a.out
-     fi
-     $ax > install/include/rscheme/modulo.h
-     rm -f $ax
-fi
-
-#
-#  collect other compile-time flags
-#
-
-# CFLAGS="" ...already set above, may be overridden in a config file (style)
-
-#  there seems to be a bug in AIX 4.1.4 xlc that causes optimization
-#  to kill RScheme...
-
-if test "$PLATFORM" = aix -a $GNU_C = false
-then OPTIMIZE=false
-fi
-
-#
-
-if test "$OPTIMIZE" = true -a "$GNU_C" = true
-then CFLAGS="$CFLAGS -O2"
-fi
-
-# HWREGS is broken on the latest GCC (3.3) on both
-# 68K and PowerPC...
-
-hwregs=none
-
-# AC_MSG_CHECKING(if we should use hardware registers)
-#
-# hwregs=platform/arch/$ARCH/hwregs
-#
-# if test "$PLATFORM" = "rhapsody"
-# then # broken on Rhapsody, even though it is a gcc
-#      hwregs=none
-# fi
-#
-# if test -r $hwregs -a $GNU_C = true
-# then AC_MSG_RESULT(yes)
-#      CFLAGS="$CFLAGS -DUSE_HW_REGS `cat $hwregs`"
-# else AC_MSG_RESULT(no)
-# fi
-
-if $ASSERTIONS
-then CFLAGS="$CFLAGS -g"
-else CFLAGS="$CFLAGS -DNDEBUG"
-fi
-
-if test "$PLATFORM" = "aix"
-then CFLAGS="$CFLAGS -D_BSD=43 -D_ALL_SOURCE"
-fi
-
-
-if $USE_INLINES
-then CFLAGS="$CFLAGS -DINLINES"
-     if test $GC = "irc"
-     then CFLAGS="$CFLAGS -DGC_MACROS"
-     fi
-fi
-
-if $PERMIT_APPLY_BACKTRACE
-then echo "#define RECORD_CALL_CHAIN" >> $CONFIG_H
-fi
-
-if $USE_STACK_CACHE
-then echo "#define STACK_CACHE" >> $CONFIG_H
-fi
-
-if $GNU_C
-then CFLAGS="$CFLAGS -Wall -Wno-unused"
-     if $ASSERTIONS
-     then echo "#define USE_CONSTRUCTOR_EXPRS" >> $CONFIG_H
-     fi
-     # TODO: Delete _rs_volatile entirely.
-     echo "#define _rs_volatile /* empty */" >> $CONFIG_H
-     echo "#define _rs_inline inline" >> $CONFIG_H
-     echo "#define _rs_noreturn __attribute__((__noreturn__))" >> $CONFIG_H
-else echo "#define _rs_volatile /* empty */" >> $CONFIG_H
-     echo "#define _rs_inline /* empty */" >> $CONFIG_H
-     echo "#define _rs_noreturn /* empty */" >> $CONFIG_H
-fi
-
-if $FAKE_TIME_THREADS
-then echo "#define TIMER_IS_MONOTONE_COUNTER" >> $CONFIG_H
-fi
-
-echo "#define PLATFORM_TYPE \"$PLATFORM\"" >> $CONFIG_H
-
-#
-#  finish up...
-#
-
-echo "CC=$COMPILE" >> preamble.mak
-echo "CFLAGS1=$CFLAGS" >> preamble.mak
-echo "CFLAGS=\$(CFLAGS1) \$(IFLAGS)" >> preamble.mak
-
-echo "CC=$COMPILE" >> install/resource/buildenv/preamble.mak
-echo "CFLAGS1=$CFLAGS" >> install/resource/buildenv/preamble.mak
-echo "CFLAGS=\$(CFLAGS1) \$(XCFLAGS) \$(IFLAGS)" >> install/resource/buildenv/preamble.mak
-
-#
-#  copy the include files
-#
-
-# useinclude() {
-#    ln -f -s ../../../$1/$2 ../install/include/rscheme/$2
-# }
-
-useinclude() {
-   rm -f ../install/include/rscheme/$2
-   cp $2 ../install/include/rscheme/$2
-}
-
-for i in `cat subproj.lst`
-do if test -r $i/includes.lst
-   then (cd $i
-	 for j in `cat includes.lst`
-	 do useinclude $i $j
- 	 done)
-   fi
-
-   if $USE_INLINES && test -r $i/inlines.lst
-   then (cd $i
-	 for j in `cat inlines.lst`
-	 do useinclude $i $j
- 	 done)
-   fi
-done
-
-#
-#............. configure RTGC includes .............
-#
-
-if test "$GC" = "rtgc"
-then rm -rf install/include/rtgc
-     cp -r cfg/gc/rtgc/rtgc install/include
-     rm -f install/include/rtgc/langtype.h
-     ln -f -s ../rtgc/gcserver.h install/include/rscheme
-     ln -f -s ../rscheme/langtype.h install/include/rtgc/langtype.h
-     ln -f -s ../rscheme/gcclient1.ci install/include/rtgc/gcclient1.ci
-     ln -f -s ../rscheme/gcclient2.ci install/include/rtgc/gcclient2.ci
-fi
 

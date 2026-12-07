@@ -9,6 +9,11 @@
 # Build:   %b%
 #
 
+top_srcdir=@top_srcdir@
+srcdir=@top_srcdir@/handc/loadboot
+VPATH=@top_srcdir@/handc/loadboot
+
 CFILES=loadboot.c
 PRODUCT=ldboot.o
-include ../postambl.mak
+
+include ../../build-postamble.mak

@@ -10,7 +10,7 @@
  |
  `------------------------------------------------------------------------|#
 
-((objsys "$dest/objsys" "$image")
+((objsys "$dest/modules/objsys" "$image")
  (open primops *scheme* low-scheme corelib)
  (files object metaobj genericf nextmeth makeinst getnset methods)
  (export :local))

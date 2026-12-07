@@ -8,31 +8,36 @@
 # Date:    %G% %U%
 # Build:   %b%
 #
-#
 
-FINAL_INSTALL_DIR=$(INSTALL_DIR)
+top_srcdir=@top_srcdir@
+srcdir=@top_srcdir@/handc/rshell
+VPATH=@top_srcdir@/handc/rshell
+
+# First install rs in the staging install dir.
+INSTALL_DIR=../../install
+
+FINAL_INSTALL_DIR=@prefix@
 XCFLAGS='-DINSTALL_DIR="$(FINAL_INSTALL_DIR)"'
 
 include $(INSTALL_DIR)/resource/buildenv/preamble.mak
 
 CFILES=shell.c
 PRODUCT=rs
-INSTALL=cp -p
 
 OFILES=$(CFILES:.c=.o)
+
 LIB_RS=$(INSTALL_DIR)/lib/librs.a
 
 $(PRODUCT): $(OFILES) $(LIB_RS)
-	$(CC) $(CFLAGS) $(OFILES) -o $(PRODUCT) $(LDX_FLAGS)
+	$(CC) $(ALL_CFLAGS) $(OFILES) -o $(PRODUCT) $(LDX_FLAGS)
 
-install:: $(INSTALL_DIR)/bin
-	$(INSTALL) $(PRODUCT) $(INSTALL_DIR)/bin
+%.o: %.c
+	$(CC) -c $< -o $@ $(CPPFLAGS) $(ALL_CFLAGS)
 
-$(INSTALL_DIR)/bin:
-	mkdir $(INSTALL_DIR)/bin
+.PHONY: clean distclean
 
 clean::
-	rm -f $(OFILES) $(PRODUCT)
+	rm -f *.o $(PRODUCT)
 
-depend::
-	$(CC) $(CFLAGS) -MM -I. $(CFILES) > depends
+distclean:: clean
+	rm -f Makefile

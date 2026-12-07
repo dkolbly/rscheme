@@ -1,0 +1,23 @@
+# This is the preamble.mak used when building packages and other addons.
+#
+# The parent Makefile or make caller must define:
+# srcdir, INSTALL_DIR, USR_IFLAGS, SYS_IFLAGS.
+#
+# XCFLAGS is optional, defined in the parent Makefile if needed.
+
+CC=@COMPILE@
+
+IFLAGS=$(USR_IFLAGS) $(SYS_IFLAGS) -I. -I$(srcdir) -I$(INSTALL_DIR)/include
+
+CFLAGS=@CFLAGS@
+RS_CFLAGS=@RS_CFLAGS@
+
+ALL_CFLAGS=$(CFLAGS) $(RS_CFLAGS) $(XCFLAGS) $(IFLAGS)
+
+LD=@LD@
+LDR_FLAGS=-r
+LDX_FLAGS=-L$(INSTALL_DIR)/lib -lrs @LDX_FLAGS@
+
+RSC=$(INSTALL_DIR)/bin/rsc
+
+INSTALL=cp -pf

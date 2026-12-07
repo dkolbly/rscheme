@@ -16,10 +16,10 @@
 ;; build the various files that go in the module directory
 ;;
 ;; in particular:
+;;    Makefile  the makefile for building foo.o from sources
 ;;    foo.h     the public interface file
 ;;    foo_p.h   the private interface file
 ;;    foo_r.h   the root definitions file
-;;    Makefile  the makefile for building foo.o from sources
 ;;    foo_l.c   the main module linkage file (defines module_foo)
 
 (define (support-file-path (bcx <build-context>) filename ext)
@@ -79,6 +79,7 @@
 	(write-public-interface bcx port)))
 
     (call-with-output-file
+	;; FIXME: Use support-file-path
 	(pathname->string (make <file-name>
 				filename: (makefile-name bcx)
 				extension: #f
@@ -95,13 +96,15 @@
 	(format port "\n#ifndef _H_~a\n" guard)
 	(format port "#define _H_~a\n\n" guard)
 	(proc port)
-	(format port "#endif /* _H_~a */\n" guard)))))
+	(format port "\n#endif /* _H_~a */\n" guard)))))
 
 (define (write-makefile (bcx <build-context>) port)
  (let ((m (building bcx))
        (usr-iflags (user-inc-path bcx))
        (sys-iflags (system-inc-path bcx)))
   (write-char #\# port)
+  ;; N.B. The makefile can't have any configure-time dependent paths or other
+  ;; configuration data. It is checked in with the stage0 directory.
   (center-* port "Makefile for Module `~a'" (link-name m))
   (format port "#\n")
   (format port 
@@ -109,6 +112,19 @@
 	  *rscheme-build*)
   (format port "# module `~a'\n" (name bcx))
   (format port "#\n")
+  (format port "# WARNING: DO NOT EDIT, THIS FILE IS MACHINE GENERATED\n")
+  (format port "#          BY bldfiles.scm.\n")
+  (newline port)
+  ;; Generated C source files get put in the same directory as the Makefile.
+  ;; For stage0 the generated sources are in the source tree, not the build
+  ;; tree. The path is updated when the Makefile is copied from the stage0
+  ;; source tree to the build tree at configure time.
+  (let ((srcdir (dir-from-to (dest-dir bcx) (source-dir bcx))))
+    ;; FIXME: pathname->string adds a trailing "/", pathname->os-path does not.
+    ;; Don't add a trailing "/" for either.
+    (format port "srcdir=~a\n" (pathname->os-path srcdir))
+    (format port "VPATH=~a\n" (pathname->os-path srcdir)))
+  (newline port)
   (format port "CFILES=")
   (for-each (lambda (f)
 	      (format port " ~a.c" f))
@@ -121,26 +137,30 @@
                                       " "
                                       (map (lambda (d)
                                              (string-append "-I" d))
-                                           sys-iflags))))
+                                           sys-iflags)))
+      (format port "SYS_IFLAGS=\n"))
   (if (pair? usr-iflags)
       (format port "USR_IFLAGS=~a\n" (string-join
                                       " "
                                       (map (lambda (d)
                                              (string-append "-I" d))
-                                           usr-iflags))))
-  (if (fluid-ref *package-mode*)
-      (begin
-	(format port "MIFBASEFILE=~a\n"
-		(make <file-name>
-		      filename: (base-filename bcx)
-		      file-directory: (dir-from-to (dest-dir bcx)
-					      (image-dest-dir bcx))
-		      extension: #f))
-	(format port "MIFNAME=~a\n" (base-filename bcx))))
+                                           usr-iflags)))
+      (format port "USR_IFLAGS=\n"))
   (newline port)
-  ;; the $module-makefile winds up in install/resource/buildenv/module.mak,
-  ;; although it is in src/... before the base system gets installed
-  (format port "include ~a\n" $module-makefile)
+  (format port "MIFBASEFILE=~a\n"
+	  (make <file-name>
+	    filename: (base-filename bcx)
+	    file-directory: (dir-from-to (dest-dir bcx)
+					 (image-dest-dir bcx))
+	    extension: #f))
+  (format port "MIFNAME=~a\n" (base-filename bcx))
+  (newline port)
+  (format port "IS_MODULE=yes\n")
+  (newline port)
+  ;; *module-makefile-name* winds up in
+  ;; $install/resource/buildenv/postamble.mak, although for Rscheme builds
+  ;; it is $top_build_dir/build-postamble.mak.
+  (format port "include ~a\n" *module-makefile-name*)
   (if *make-copy-mode*
       (for-each (lambda (copied-file)
 		  (format port "~a: ~a\n\tcp -p ~a .\n\n"
@@ -154,6 +174,7 @@
 ;; the source files.  Can be enabled with the "-make-recopies" flag
 ;; 
 
+;; TODO: Can we get rid of make-copy-mode?
 (define *make-copy-mode* #f)
 
 (define (write-public-interface (bcx <build-context>) port)

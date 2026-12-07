@@ -8,11 +8,17 @@
 # Date:    %G% %U%
 # Build:   %b%
 #
-#
 
+top_srcdir=@top_srcdir@
+srcdir=@top_srcdir@/handc/bci
+VPATH=@top_srcdir@/handc/bci
 
 CFILES=bcinterp.c
 PRODUCT=bci.o
-include ../postambl.mak
+
+include ../../build-postamble.mak
 
 bcinterp.o: bcinterp.c bcfrags.ci
+
+clean::
+	rm -f *.ci

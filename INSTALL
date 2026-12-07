@@ -2,40 +2,64 @@ INSTALL
 
 RScheme Install Notes
 
-RScheme 0.7.3.5
-===============
+RScheme 0.8.0
+=============
 
 Building The Basic System
 -------------------------
+
 A "bootstrap" distribution of RScheme includes both Scheme source and
 enough C code to bootstrap into a fully functional RScheme system.  The
 source distribution includes only human-written code, and requires an
 existing version of RScheme in order to build a working system.
 
 The instructions in this section should get you up and running RScheme
-if you have a boostrap distribution.
+if you have a bootstrap distribution.
 
-The basic steps are
+The basic steps are:
 
-    $ cd .../rs-0.7.3.5
-    $ make stage1
-    $ cd src
-    $ ./configure
-    $ make all
+    $ mkdir build
+    $ cd build
+    build$ /path/to/rs-src/configure --prefix=/path/to/installation
+    build$ make all
+    build$ make rsc
+    build$ make install
 
-(Note: The stage1 build starts by running configure.  See "Stage1 Options"
-below if configure needs help on your system.)
+It is recommended to build in a directory outside of the source tree.
 
-This will get the base system library (librs.a) compiled and
-installed, by default in /usr/local/lib/rs/0.7.3.5 (if you do not have
-permissions to install in /usr/local/lib, or you want to install it
-elsewhere, give the --prefix=PREFIX option to configure, where PREFIX
-is the absolute directory name of the place to install RScheme)
+`configure` is an autoconf-generated scripts and takes all the standard
+configure options.
 
 The executable "shell" program rs (i.e., the normal interactive
 RScheme program that comes up with a read-eval-print loop) is
 installed in ${PREFIX}/bin/rs.  You can either link this executable
 into a directory in your path, or add ${PREFIX}/bin to your path.
+
+Debug/Optimized Builds
+----------------------
+
+Various debug features are turned on by passing --enable-debug to configure.
+The features can (minimally) slow down generated code, but help with debugging.
+
+By default, Scheme code is not compiled to C. Instead it is compiled to
+bytecode. Certain Scheme modules can be compiled to C, to the extent
+supported. One can do this by setting the environment variable RSC_FLAGS
+to "-ccode" before invoking "configure".
+Eg,
+    build$ RSC_FLAGS="-ccode" /path/to/rs-src/configure ...
+
+To control adding debug info to compiled C or optimize the C code,
+set the environment variable CFLAGS before invoking "configure".
+Eg,
+    build$ CFLAGS="-g -O2" /path/to/rs-src/configure ...
+
+In addition, the Makefile variables RSC_CFLAGS and CFLAGS are available
+to be overridden on the command line when invoking "make".
+Eg,
+    build$ make all RSC_FLAGS= CFLAGS="-g" # will turn off optimization
+
+The default value of RSC_FLAGS is "-ccode".
+The default value of CFLAGS is "-g -O2".
 
 Building the Off-line Module Compiler
 -------------------------------------
@@ -44,37 +68,40 @@ If you are doing module development (which includes building the optional
 packages as mentioned in the next section), you should also build the 
 off-line module compiler, `rsc':
 
-    src$ make rsc
+    build$ make rsc
 
-This creates and installs `rsc' into $(PREFIX)/bin/rsc
+This creates and installs `rsc' into ${PREFIX}/bin/rsc.
+
+Install Rscheme Into ${PREFIX}
+------------------------------
+
+Finally, run "make install" to install the system in ${PREFIX}.
 
 Building Optional Packages
 --------------------------
-[Note: Building packages as described here will implicity build
-the offline compiler, rsc]
 
 After having installed the base system and basic interactive shell,
 you can build and install the optional packages that you wish to use.
 
 The configuration script automatically chooses a default set of
-optional packages to be built.  Usually, this default set is as
-many packages as it expects to work.  In this case, you can
-use:
+packages to be built.  Usually, this default set is as many packages
+as it expects to work.  In this case, you can use:
 
-    $ make packages
+    build$ PATH=${PREFIX}/bin:$PATH
+    build$ make packages
 
 Alternatively, if you want to build fewer packages, or think one
 might work that the configuration script did not include in the
 default set, you may override the PACKAGES make variable to supply
 the set of packages to build:
 
-    $ make PACKAGES="fasl syscalls unixm rstore x11" packages
+    build$ make packages PACKAGES="fasl syscalls unixm rstore x11"
 
 After having compiled all the packages of interest, you should
 construct an executable which has all the corresponding code
 linked in.  If you build the fasl package, this is as simple as:
 
-    $ make fasl_shell
+    build$ make fasl_shell
 
 which implicitly includes all the optional packages that have
 been built and installed.
@@ -104,38 +131,69 @@ packages) that you might want to link into your shell are:
 
 	debugger (procedure-level tracepoints and breakpoints)
 
-Recompiling from sources
-------------------------
+Install The Packages
+--------------------
 
-As distributed, RScheme has already been compiled from its scheme sources
-into C code.  However, many intermediate files are stripped out to reduce
-the distribution size, so the system actually rebuilds itself at install
-time (that is what the "make stage1" step does).
+After building the desired packages, install them with:
 
-If you feel like tweaking the scheme or C sources (mostly in modules/ and
-handc/, respectively), you can do so, and use "make stage1" to rebuild 
-src/ from those sources.
+    build$ make install-packages
 
-Appendix A. Stage1 Options
---------------------------
+Building Without An Existing Rscheme Installation
+-------------------------------------------------
 
-The stage1 build starts with a configuration step; if configure is
-unable to determine the type of your system, or requires other flags,
-you can set those options via the CONFIG_OPTS makefile flag.
+If you don't have an existing Rscheme installation to bootstrap with,
+then you must use a distribution that contains "stage0" files.
+Stage0 files consist of a precompiled version of Rscheme with just
+enough support to build Rscheme itself.
+You know you have such a distribution if it has a "stage0" directory.
 
-For example, in order to build on Windows NT with the GNU Win32 tools,
-use:
+Building Rscheme with stage0 involves first building the basic Rscheme
+to then use to build the Rscheme suitable for installation.
+The configure script will recognize that stage0 is in the source tree
+and automatically use it. In other words, configure the build the same:
 
-    $ make CONFIG_OPTS="--host=i386-gnuwin32" stage1
+    build$ /path/to/rs-src/configure --prefix=/path/to/installation
 
-(which is not to imply that the WindowsNT build works, but it at
-least gets most of the way :-))
+If stage0 is in the tree, and you don't want to bootstrap with it,
+pass --disable-bootstrap:
 
+    build$ /path/to/rs-src/configure --prefix=/path/to/installation \
+        --disable-bootstrap
 
-For another example, Mac OS X wants:
+Conversely, passing "--enable-bootstrap" forces the use of stage0, and
+will flag an error if stage0 is not present in the tree.
 
-    $ make CONFIG_OPTS="--host=ppc-rhapsody" stage1
+The process for building Rscheme using stage0 requires an extra
+"make stage0" step to build stage0 first.
 
+    build$ /path/to/rs-src/configure --prefix=/path/to/installation
+    build$ make stage0
+    build$ make all
+    build$ make rsc
+    build$ make install
+
+Building Stage0 Sources
+-----------------------
+
+Building stage0 sources will of course require a previously installed
+copy of Rscheme.
+
+Here are the steps:
+
+    $ mkdir build
+    $ cd build
+    build$ # pass --disable-bootstrap if one doesn't want to use a
+    build$ # pre-existing copy of stage0
+    build$ /path/to/rs-src/configure --prefix=/tmp/discard/unused \
+        --disable-bootstrap
+    build$ make stage0-source
+
+At this point the build tree is unusable except for install-stage0-source:
+
+    build$ make install-stage0-source
+
+At this point stage0 sources are in the source tree, and you can use them
+to bootstrap a build of Rscheme.
 
 -- Donovan Kolbly                       RScheme Development Group
      			                d.kolbly@rscheme.org
