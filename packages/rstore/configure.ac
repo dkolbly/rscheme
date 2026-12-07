@@ -8,6 +8,10 @@ AC_PROG_CPP
 
 AC_CANONICAL_HOST
 
+dnl -------------------------------------------------------------------------
+dnl  Configure options
+dnl -------------------------------------------------------------------------
+
 if test "$with_rs" = ""
 then with_rs=rs
 fi
@@ -24,6 +28,21 @@ echo "RScheme `$rs --version` in $rs_prefix, --prefix=$prefix"
 AC_SUBST(rs_prefix)
 AC_SUBST(prefix)
 AC_SUBST(rs)
+
+AC_MSG_CHECKING([whether to enable maintainer-specific portions of Makefiles])
+AC_ARG_ENABLE(maintainer-mode,
+  [AS_HELP_STRING([--enable-maintainer-mode=no|yes],
+    [enable make rules and dependencies for maintainers])],
+  USE_MAINTAINER_MODE=$enableval,
+  USE_MAINTAINER_MODE=no)
+AC_MSG_RESULT($USE_MAINTAINER_MODE)
+if test "$USE_MAINTAINER_MODE" = yes
+then MAINT=
+else MAINT='#'
+fi      
+AC_SUBST(MAINT)dnl
+
+dnl -------------------------------------------------------------------------
 
 AC_CONFIG_HEADERS([config.h])
 AC_CONFIG_FILES([Makefile glue.scm])
