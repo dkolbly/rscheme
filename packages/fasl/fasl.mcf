@@ -1,5 +1,5 @@
 #|------------------------------------------------------------*-Scheme-*--|
- | File:    modules/lowscm/lowscm.mcf
+ | File:    packages/fasl/fasl.mcf
  |
  |          Copyright (C)1995 Donovan Kolbly <donovan@tkg.com>
  |          as part of the RScheme project, licensed for free use
@@ -10,10 +10,11 @@
  |
  `------------------------------------------------------------------------|#
 
-((fasl "$dist/fasl" "$dist/modules")
+((fasl "$dest/fasl" "$dest/modules")
  (open primops corelib *scheme*)
  (h-files "fasldef.h")
  (c-files codeptrs faslsave faslload ldcode)
- (other-files "genfasl.scm" "mkfasl")
+ ;;(other-files "genfasl.scm" "mkfasl") - use copies in source tree
+ (require-c-include-dir user: "../..") ;; include path to find config.h
  (files faslglue)
  (export :local))

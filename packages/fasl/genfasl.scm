@@ -79,6 +79,7 @@
 	      ch))
 	(string->list name))))
 
+;; FIXME: Using both INSTALL_DIR and $resource is fragile.
 (define (expand-all lst)
   (let ((pkg-o-dir (append-dirs (string->dir (getenv "INSTALL_DIR"))
 				(string->dir "lib"))))
@@ -100,7 +101,7 @@
 		       (set! r (cons mx-data r))
 		       (format #t "one is missing: ~s\n" o-files)))))
 	   (faux-scandir
-	    (pathname->os-path (string->file "[resource]/modules"))))
+	    (pathname->os-path (string->file "$resource/modules"))))
 	  (topo-sort-deps r))
 	(topo-sort-deps (map get-mx-data lst)))))
 
@@ -134,7 +135,6 @@
       ;; return #f if not, else #t and ensure predecessors
       (define (ensure mname)
 	(let ((e (table-lookup mtab mname)))
-	  ;(format #t "ensure ~s => ~s\n" mname e)
 	  (cond
 	   ((eq? e 'builtin)
 	    #t)
@@ -161,7 +161,7 @@
        (string=? (substring f (- (string-length f) 3)) ".mx")))
 
 (define (main args)
-  (format #t "inst => ~s\n" (getenv "INSTALL_DIR"))
+  (format #t "genfasl: inst => ~s\n" (getenv "INSTALL_DIR"))
   (handler-bind (<condition> death)
     (let* ((dir (car args))
 	   (name (last-directory (string->dir dir)))
@@ -172,7 +172,7 @@
       #t)))
 
 (define (mx-path pkg)
-  (append-path (string->dir "[resource]/modules")
+  (append-path (string->dir "$resource/modules")
 	       (string->file (string-append (remove-specials pkg)
 					    ".mx"))))
 
@@ -302,6 +302,8 @@ CFILES=shell.c
 INSTALL=cp -p
 
 OFILES=$(CFILES:.c=.o)
+
+GENERATED_FILES=boot.scm shell.c
 "))
 
 (define (emit-boot-file name pkgs mxs)
@@ -315,7 +317,7 @@ OFILES=$(CFILES:.c=.o)
 	      (format #t "--- Linking in: ~a\n" ',(car mx))
 	      (link-load-module 
 	       ',(car mx) 
-	       (string->file ,(format #f "[resource]/modules/~a.mif"
+	       (string->file ,(format #f "$resource/modules/~a.mif"
 				      (cadr mx)))))))
      (newline))
    mxs))
@@ -345,14 +347,18 @@ OFILES=$(CFILES:.c=.o)
 (define (emit-makefile-postamble)
   (display
 "LIB_RS=$(LB)/librs.a
+
 $(PRODUCT): $(OFILES) $(PKGS) $(LIB_RS)
 	$(CC) $(CFLAGS) $(OFILES) $(PKGS) -o $(PRODUCT) $(LDX_FLAGS) $(XLDX)
 
 $(PRODIMG): $(PRODUCT)
 	./$(PRODUCT) -image $(INSTALL_DIR)/resource/system.img \\
-	      $(LINKM) -c.repl $(PRODIMG)
+	  $(LINKM) -c.repl $(PRODIMG)
 
-install:: $(INSTALL_DIR)/bin
+%.o: %.c
+	$(CC) -c $< -o $@ $(CPPFLAGS) $(ALL_CFLAGS)
+
+install: $(INSTALL_DIR)/bin
 	$(INSTALL) $(PRODUCT) $(INSTALL_DIR)/bin
 	$(INSTALL) $(PRODIMG) $(INSTALL_DIR)/resource
 
@@ -360,8 +366,9 @@ $(INSTALL_DIR)/bin:
 	mkdir $(INSTALL_DIR)/bin
 
 clean::
-	rm -f $(OFILES) $(PRODUCT)
+	rm -f $(OFILES) $(PRODUCT) $(PRODIMG)
 
-depend::
-	$(CC) $(CFLAGS) -MM -I. $(CFILES) > depends
+distclean::
+	rm -f Makefile
+	rm -f $(GENERATED_FILES)
 "))

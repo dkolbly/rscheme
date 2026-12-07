@@ -27,13 +27,6 @@ then
   exit 1
 fi
 
-# TODO: Disable fasl support for now, doesn't build yet
-if test "$PKG" = fasl
-then
-  echo "fasl doesn't build yet, ignored"
-  exit 0
-fi
-
 # We don't support distclean here. For distclean we just delete the entire
 # pkg build tree, and that is done in the top level Makefile.
 case "$CMD" in
