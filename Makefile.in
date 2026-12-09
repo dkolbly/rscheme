@@ -321,7 +321,7 @@ distclean: clean
 	rm -f Makefile
 
 check:
-	cd test && $(MAKE) check
+	$(MAKE) check -C test RS=`pwd`/$(STAGING_INSTALL_DIR)/bin/rs
 
 ###############################################################################
 

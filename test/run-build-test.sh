@@ -1,6 +1,6 @@
 #!/bin/sh
 # Perform the various build tests.
-# Usage: sh build-test.sh top-src-dir kind
+# Usage: sh run-build-test.sh top-src-dir kind
 #
 # These tests are written here to keep all the shell complexity out of the
 # Makefile.
@@ -31,7 +31,7 @@ prep_test_dir() {
 }
 
 case $KIND in
-with-installed-rs)
+build-with-installed-rs)
   prep_test_dir "$BUILD_DIR"
   cd "$BUILD_DIR"
   # Disable bootstrapping so that this tests with the installed rs even if
@@ -43,7 +43,7 @@ with-installed-rs)
   $PREFIX_DIR/bin/rs -e '(display "hello\n")' -exit
   ;;
 
-full-stage0-bootstrap)
+build-full-stage0-bootstrap)
   # Test a full bootstrap of building stage0 sources and then using those
   # sources to do a bootstrap. We need to install our own copy of stage0 into
   # the source tree. Therefore we make a copy and use that.
@@ -57,6 +57,7 @@ full-stage0-bootstrap)
 
   # First build stage0 sources and install them into our newly cloned tree.
   (
+    set -eu
     mkdir stage0.build
     cd stage0.build
     ../configure --disable-stage0-bootstrap --prefix=`pwd`/discard
@@ -67,12 +68,13 @@ full-stage0-bootstrap)
       echo >&2 "make stage0-source failed, system.bas not present"
       exit 1
     fi
-
     make -w install-stage0-source
-  ) || exit 1
+  )
+  if test $? -ne 0 ; then exit 1 ; fi
 
   # Build rs using stage0 sources.
   (
+    set -eu
     prep_test_dir bootstrap.build
     cd bootstrap.build
     # Make sure there is no valid RS in $PATH.
@@ -92,10 +94,11 @@ EOF
     make -w rsc
     make -w install
     $PREFIX_DIR/bin/rs -e '(display "hello\n")' -exit
-  ) || exit 1  
+  )
+  if test $? -ne 0 ; then exit 1 ; fi
   ;;
 
-packages)
+build-packages)
   prep_test_dir "$BUILD_DIR"
   cd "$BUILD_DIR"
   # Disable bootstrapping so that this tests with the installed rs even if
@@ -115,4 +118,3 @@ packages)
 esac
 
 # If we get there then the build has completed successfully.
-echo "test-$KIND: PASS"
