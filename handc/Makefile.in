@@ -36,6 +36,8 @@ default:
 # subproj-includes must be made first.
 all: subproj-ofiles.list
 
+# This acts as a kind of "stamp" file, but its main purpose is to provide
+# the list of .o files to add to librs.
 subproj-ofiles.list: $(SUBPROJ_DEPS)
 	echo $(SUBPROJ_DEPS) > $@
 
@@ -54,6 +56,7 @@ Makefile: Makefile.in ../config.status
 
 clean::
 	for i in $(SUBPROJ_DIRS) ; do (cd $$i && $(MAKE) clean) ; done
+	rm -f subproj-ofiles.list
 
 distclean:: clean
 	for i in $(SUBPROJ_DIRS) ; do (cd $$i && $(MAKE) distclean) ; done
