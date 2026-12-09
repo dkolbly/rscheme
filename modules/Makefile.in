@@ -26,6 +26,8 @@ default:
 # subproj-includes must be made first.
 all: subproj-ofiles.list
 
+# This acts as a kind of "stamp" file, but its main purpose is to provide
+# the list of .o files to add to librs.
 subproj-ofiles.list: $(SUBPROJ_DEPS)
 	echo $(SUBPROJ_DEPS) > $@
 
@@ -51,8 +53,13 @@ subproj-headers:
 @C@	cd .. && ./config.status modules/Makefile
 @C@endif
 
+# When building stage0 sources we need to keep subproj.mak.
 clean:
 	for i in $(SUBPROJ_DIRS) ; do (cd $$i && $(MAKE) clean) ; done
+	rm -f subproj-ofiles.list
+	set -x ; if test $(STAGE0_SOURCE) != yes ; \
+	then rm -f subproj.mak ; \
+	fi
 
 distclean: clean
 	for i in $(SUBPROJ_DIRS) ; do (cd $$i && $(MAKE) distclean) ; done
