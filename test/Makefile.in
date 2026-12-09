@@ -1,9 +1,4 @@
 # Rscheme testsuite
-#
-# There are various ways a test can fail. Rather than trying to catch them all
-# we let build-test.sh report PASS, and catch failures in this Makefile.
-#
-# TODO: Add wrappers for the scm tests.
 
 SHELL=/bin/sh
 
@@ -11,39 +6,36 @@ abs_top_srcdir = @abs_top_srcdir@
 srcdir = @srcdir@
 VPATH = $(srcdir)
 
-TESTS = \
-	test-build-with-installed-rs \
-	test-build-full-stage0-bootstrap \
-	test-build-packages
+RS = ../install/bin/rs
+
+TESTS = all
+
+BUILD_TESTS = build-with-installed-rs \
+	build-full-stage0-bootstrap \
+	build-packages
+
+default:
+	@echo "There is no default rule in this directory."
 
 # "make check" is the GNU convention for running testsuites.
 .PHONY: check
-check: $(TESTS)
+check: Makefile
+	$(RS) $(srcdir)/run-tests.scm -e "(run-tests '($(TESTS)))" -exit
 
-# Test building with installed rs.
-.PHONY: test-build-with-installed-rs
-test-build-with-installed-rs:
-	$(MAKE) do-test-build BUILD_TEST_KIND=with-installed-rs
+# build-check is a utility rule to verify all the different kinds of builds.
+.PHONY: build-check
+build-check: $(BUILD_TESTS)
 
-# Test building stage0 and then using stage0 to bootstrap.
-.PHONY: test-build-full-stage0-bootstrap
-test-build-full-stage0-bootstrap:
-	$(MAKE) do-test-build BUILD_TEST_KIND=full-stage0-bootstrap
-
-# Test building packages, bootstrapping with installed rs.
-.PHONY: test-build-packages
-test-build-packages:
-	$(MAKE) do-test-build BUILD_TEST_KIND=packages
-
-# Run the $(BUILD_TEST_KIND) build test
-.PHONY: do-test-build
-do-test-build:
-	if ! $(SHELL) $(srcdir)/build-test.sh $(abs_top_srcdir) $(BUILD_TEST_KIND) ; \
-	then echo "$(BUILD_TEST_KIND): FAIL" ; \
+build-%: Makefile run-build-test.sh
+	if $(SHELL) $(srcdir)/run-build-test.sh $(abs_top_srcdir) $(@F) \
+	  > $(@F).log 2>&1 ; \
+	then echo "$(@F): PASS" ; \
+	else echo "$(@F): FAIL" ; \
 	fi
 
 .PHONY: clean
 clean::
+	rm -f *.log
 	rm -rf *.build
 
 .PHONY: distclean
