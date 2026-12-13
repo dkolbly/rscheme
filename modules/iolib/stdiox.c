@@ -215,7 +215,7 @@ obj stdiox_fpeekc( obj wf )
 
 struct str_buf {
   char    *ptr, *limit, *base;
-  UINT_32 length;
+  UINT_WORD length;
   obj     overflow;
   char    quick[QUICK_LEN];
 };
@@ -230,7 +230,7 @@ static void str_buf_init( struct str_buf *b )
 
 static obj str_buf_flush( struct str_buf *b )
 {
-  UINT_32 N, len;
+  UINT_WORD N, len;
   obj result, over;
   char *dst;
 

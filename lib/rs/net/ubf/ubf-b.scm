@@ -1,7 +1,7 @@
 
 (define-safe-glue (fullhash (str <string>))
 {
-  UINT_32 x = crc_hash( string_text( str ), string_length( str ), 0 );
+  UINT_WORD x = crc_hash( string_text( str ), string_length( str ), 0 );
   REG0 = uint_32_compact( x );
   RETURN1();
 })

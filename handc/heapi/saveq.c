@@ -15,7 +15,7 @@
 #include <rscheme/smemory.h>
 #include "saveq.h"
 
-void hi_init_queue_n( SaveQueue *q, UINT_32 init_cap )
+void hi_init_queue_n( SaveQueue *q, UINT_WORD init_cap )
 {
   q->count = 0;
   q->cap = init_cap;

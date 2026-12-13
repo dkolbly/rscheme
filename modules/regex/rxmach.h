@@ -40,7 +40,7 @@
 #define RXM_SETBOUND    (17)    /* data = 1 byte count register #,
                                           2 byte min count,
                                           2 byte max count */
-UINT_8 *run_match( UINT_8 *str, UINT_32 pc );
+UINT_8 *run_match( UINT_8 *str, UINT_WORD pc );
 
 struct RXCounter {
   UINT_16   min, max, count;

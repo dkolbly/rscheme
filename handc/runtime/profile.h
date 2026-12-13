@@ -42,7 +42,7 @@ typedef obj RS_pr_tag;
 typedef unsigned long long RS_pr_tstamp;
 #define RS_PROF_TSTAMP_IS_LONGLONG (1)
 #else
-typedef struct { UINT_32 t1, t2; } RS_pr_tstamp;
+typedef struct { UINT_WORD t1, t2; } RS_pr_tstamp;
 #define RS_PROF_TSTAMP_IS_LONGLONG (0)
 #endif
 
@@ -80,7 +80,7 @@ void rsprof_gc_work( void );
 
 /* hooks to monitor object allocation and lifetimes */
 
-void rsprof_obj_alloced( obj thing, obj a_class, UINT_32 size );
+void rsprof_obj_alloced( obj thing, obj a_class, UINT_WORD size );
 void rsprof_obj_died( obj thing );
 
 /* other misc. stuff */
@@ -246,7 +246,7 @@ struct RS_pr_OBJ_ALLOCED {
   struct RS_pr_header  hdr;
   RS_pr_tag          item;
   RS_pr_tag          item_class;
-  UINT_32            bytes;
+  UINT_WORD            bytes;
 };
 
 struct RS_pr_OBJ_DIED {

@@ -9,8 +9,8 @@ enum {
   TABLE_LOOKUP_INDIRECT_PAGE_CONSTRUCTOR = (2)
 };
 
-obj construct_symbols( struct RStore *store, UINT_32 inst_id, 
- 		       char *data, UINT_32 len );
+obj construct_symbols( struct RStore *store, UINT_WORD inst_id, 
+ 		       char *data, UINT_WORD len );
 
 obj unswizzle_symbol_itemv( obj symbol_list );
 

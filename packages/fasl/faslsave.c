@@ -148,7 +148,7 @@ static gc_obj_addr xlate_ptr( gc_obj_addr ptr )
   return PTR_TO_GCPTR( xlate_pob( GCPTR_TO_PTR( ptr ) ) );
 }
 
-static IRC_Header *my_alloc_big( struct IRC_Heap *heap, UINT_32 size )
+static IRC_Header *my_alloc_big( struct IRC_Heap *heap, UINT_WORD size )
 {
   return (IRC_Header *)fasl_alloc( size + sizeof(IRC_Header) );
 }
@@ -413,7 +413,7 @@ void flush_src_queue( struct IRC_Heap *dheap )
   unsigned seqn = 0;
 
   while (1) {
-    UINT_32 spc;
+    UINT_WORD spc;
     void *dst;
     POBHeader *pob;
     obj thing;                /* the obj being copied over */

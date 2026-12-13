@@ -49,7 +49,7 @@ static UINT_8 psizeclass[MM_PAGE_SIZE+1];
 
 rs_bool loading_image = NO; /* hack */
 
-static UINT_32 round_up( UINT_32 n )
+static UINT_WORD round_up( UINT_WORD n )
 {
   return n + ((8-n) & 7);
 }
@@ -69,7 +69,7 @@ AllocArea *make_sub_alloc_area( AllocArea *aa )
 static void palloc_inithdr( RStore *owner,
                             struct PHeapHdr *phh,
                             obj the_class,
-                            UINT_32 the_size )
+                            UINT_WORD the_size )
 {
   phh->gc_flag_bits = owner->new_flag_bits;
 
@@ -192,11 +192,11 @@ static obj finish_alloc_area( obj the_class, struct PHeapHdr *item )
 
   if (item->rs_header.pob_size)
     {
-      UINT_32 *lastw;
+      UINT_WORD *lastw;
 
-      lastw = (UINT_32 *)((char *)PTR_TO_DATAPTR(mo)
+      lastw = (UINT_WORD *)((char *)PTR_TO_DATAPTR(mo)
                           + ((item->rs_header.pob_size-1) 
-                             & ~(sizeof(UINT_32)-1)));
+                             & ~(sizeof(UINT_WORD)-1)));
       *lastw = 0;
     }
 
@@ -223,18 +223,18 @@ static obj finish_alloc_area( obj the_class, struct PHeapHdr *item )
 }
 
 static obj reusing_alloc( PAllocArea *area,
-                          UINT_32 space_req,
+                          UINT_WORD space_req,
                           obj the_class,
-                          UINT_32 the_size )
+                          UINT_WORD the_size )
 {
   struct LocationRef lr;
   struct PHeapHdr *x, *limit;
-  UINT_32 *vec, on_page;
+  UINT_WORD *vec, on_page;
   UINT_8 need_sizeclass = psizeclass[ space_req ];
   RStore *sto;
   struct VMPageRecord *vmpr;
 
-  vec = ((UINT_32 *)PTR_TO_DATAPTR( area->free_list_vec ));
+  vec = ((UINT_WORD *)PTR_TO_DATAPTR( area->free_list_vec ));
   on_page = vec[ need_sizeclass ];
   if (on_page == 0) {
 #ifdef GC_TRACE
@@ -320,10 +320,10 @@ static obj reusing_alloc( PAllocArea *area,
 
 obj parea_alloc_internal( AllocArea *base_area, 
                           obj the_class, 
-                          UINT_32 the_size )
+                          UINT_WORD the_size )
 {
   PAllocArea  *area = (PAllocArea *)base_area;
-  UINT_32 space_req, lo_uses;
+  UINT_WORD space_req, lo_uses;
   struct PHeapHdr *item;
   RStore *store;
 
@@ -481,7 +481,7 @@ obj parea_alloc_internal( AllocArea *base_area,
 }
 
 
-obj parea_alloc( AllocArea *base_area, obj the_class, UINT_32 the_size )
+obj parea_alloc( AllocArea *base_area, obj the_class, UINT_WORD the_size )
 {
   obj a;
 
@@ -537,9 +537,9 @@ static int parea_dealloc_large( struct FirstPageHdr *fph )
 
 static int remove_page_from_free_list_or_next( struct PAllocArea *area,
                                                unsigned sizeclass,
-                                               UINT_32 *on_page,
-                                               UINT_32 page_to_remove,
-                                               UINT_32 next_page )
+                                               UINT_WORD *on_page,
+                                               UINT_WORD page_to_remove,
+                                               UINT_WORD next_page )
 {
   struct LocationRef lr;
   struct PHeapHdr *x, *limit;
@@ -593,11 +593,11 @@ static int remove_page_from_free_list_or_next( struct PAllocArea *area,
 
 static void remove_page_from_free_list( struct PAllocArea *area,
                                         unsigned sizeclass,
-                                        UINT_32 page_to_remove,
-                                        UINT_32 next_page )
+                                        UINT_WORD page_to_remove,
+                                        UINT_WORD next_page )
 {
-  UINT_32 *vec = ((UINT_32 *)PTR_TO_DATAPTR( area->free_list_vec ));
-  UINT_32 p;
+  UINT_WORD *vec = ((UINT_WORD *)PTR_TO_DATAPTR( area->free_list_vec ));
+  UINT_WORD p;
 
 #ifdef GC_TRACE
   printf( "remove page <%08x> from sc %d (next is <%08x>)\n", 
@@ -653,13 +653,13 @@ static void remove_page_from_free_list( struct PAllocArea *area,
 
 static int freed_last_object_on_page( struct FirstPageHdr *fph )
 {
-  UINT_32 nextpg[P_NUM_SIZE_CLASS];
+  UINT_WORD nextpg[P_NUM_SIZE_CLASS];
   char hasfree[P_NUM_SIZE_CLASS];
 
   RStore *s;
   struct PHeapHdr *x, *limit;
   unsigned i;
-  UINT_32 this_page = fph->vmpr->ref.base_page_num;
+  UINT_WORD this_page = fph->vmpr->ref.base_page_num;
 
 #ifdef GC_TRACE
   printf( "freed_last_object_on_page( 0x%08x )\n", this_page );
@@ -754,7 +754,7 @@ static int parea_dealloc_small( struct FirstPageHdr *fph, obj item,
 {
   PAllocArea *a = fph->area;
   struct PHeapHdr *x, *limit, *last_is;
-  UINT_32 *vec;
+  UINT_WORD *vec;
   UINT_8 sc;
   struct PFreeBlock *fb;
   int any_alloced;
@@ -768,11 +768,11 @@ static int parea_dealloc_small( struct FirstPageHdr *fph, obj item,
 
   if (EQ( a->free_list_vec, FALSE_OBJ ))
     {
-      UINT_32 nb = sizeof(UINT_32) * P_NUM_SIZE_CLASS;
+      UINT_WORD nb = sizeof(UINT_WORD) * P_NUM_SIZE_CLASS;
       a->free_list_vec = parea_alloc( (AllocArea *)a, byte_vector_class, nb );
       memset( PTR_TO_DATAPTR( a->free_list_vec ), 0, nb );
     }
-  vec = ((UINT_32 *)PTR_TO_DATAPTR( a->free_list_vec ));
+  vec = ((UINT_WORD *)PTR_TO_DATAPTR( a->free_list_vec ));
 
   /*
    *  Find the size class (`sc') that this object belongs to
@@ -922,7 +922,7 @@ int parea_dealloc( obj item )
 
   fph = FIRST_PAGE_HDR_OF( PTR_TO_HDRPTR( item ));
 
-  assert( (((UINT_32)fph) & (MM_PAGE_SIZE-1)) == 0 );
+  assert( (((UINT_WORD)fph) & (MM_PAGE_SIZE-1)) == 0 );
   assert( fph->vmpr->ref.first );
 
   if (fph->vmpr->ref.nth_page > 1) {

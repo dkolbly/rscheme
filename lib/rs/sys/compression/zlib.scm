@@ -10,7 +10,7 @@
 				   (src_off <raw-int>) 
 				   (src_len <raw-int>))
 {
-  extern void SOP_write( obj port, const char *src, UINT_32 len );
+  extern void SOP_write( obj port, const char *src, UINT_WORD len );
   z_stream strm;
   int rc;
   void *end_ptr;
@@ -67,7 +67,7 @@
 				 (src_len <raw-int>)
 				 level)
 {
-  extern void SOP_write( obj port, const char *src, UINT_32 len );
+  extern void SOP_write( obj port, const char *src, UINT_WORD len );
   z_stream strm;
   int rc;
   void *end_ptr;

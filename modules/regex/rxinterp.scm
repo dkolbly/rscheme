@@ -61,7 +61,7 @@
 
 (define-glue (regex-interp str offset len) :template
 {
-  UINT_32 str_start, str_limit;
+  UINT_WORD str_start, str_limit;
   UINT_8 *str_data = NULL;
   unsigned i, num_regs;
   UINT_8 *p, *result;
@@ -167,7 +167,7 @@
 	{
 	  if (z[0])
 	    {
-	      UINT_32 m_len;
+	      UINT_WORD m_len;
 
 	      if (!z[1] || (z[1] < z[0]))
 		rxmach_internal_error( RXERR_INT_INCOMPLETE_LET );
@@ -214,7 +214,7 @@
 
 (define-glue (regex-can-start? rxenvt str)
 {
-  UINT_32 str_start, str_limit;
+  UINT_WORD str_start, str_limit;
   UINT_8 *str_data;
   unsigned i, num_regs;
   UINT_8 *p, *result;

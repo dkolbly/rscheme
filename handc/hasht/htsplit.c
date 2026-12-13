@@ -24,7 +24,7 @@ void split_bucket( obj table, obj bucket, obj h, obj k, obj v )
 int i, di, j, dir_bits, bucket_bits;
 obj b, vec;
 struct bucket_chain hi, lo;
-UINT_32 mask;
+UINT_WORD mask;
 
     dir_bits = fx2int(gvec_read(table,HASHTABLE_DIR_BITS));
     vec = gvec_read( table, HASHTABLE_DIRECTORY );
@@ -47,7 +47,7 @@ UINT_32 mask;
     
     if (dir_bits == bucket_bits)
     {
-    UINT_32 i, old_size;
+    UINT_WORD i, old_size;
     obj old_vec = vec;
     
 	old_size = 1<<dir_bits;

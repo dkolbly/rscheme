@@ -88,7 +88,7 @@
   unsigned proc_n;
   obj proc, tmp_o, v = proc_vec;
   struct timeval tmp_t;
-  UINT_32 tmp_len;
+  UINT_WORD tmp_len;
   struct RS_pr_header h;
   unsigned buf[300];
   int rc;

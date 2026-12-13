@@ -29,8 +29,8 @@
 //* This routine takes the next gray off of the gray list, and
 //* blackens it.
 
-LINK_TYPE int color_set::blacken_next_gray(UINT_32& work_done,
-					      UINT_32 work_left_to_do)
+LINK_TYPE int color_set::blacken_next_gray(UINT_WORD& work_done,
+					      UINT_WORD work_left_to_do)
 {
    if(gc.incremental_tracing_state.Done == true)
    {
@@ -70,8 +70,8 @@ LINK_TYPE int color_set::blacken_next_gray(UINT_32& work_done,
 //* generation, but is removed from this color set and put into the
 //* next generation as white or black, depending on the situation.
 
-LINK_TYPE int color_set::blacken_or_promote_next_gray(UINT_32& work_done,
-						      UINT_32 work_left_to_do)
+LINK_TYPE int color_set::blacken_or_promote_next_gray(UINT_WORD& work_done,
+						      UINT_WORD work_left_to_do)
 {
    if(gc.incremental_tracing_state.Done == true)
    {

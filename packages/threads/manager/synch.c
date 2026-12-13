@@ -162,7 +162,7 @@ static void requeue( obj thr, obj blocked_on )
  *  Remove an item from a list store in an object slot
  */
 
-static int slot_list_delq( obj owner, UINT_32 slot, obj key )
+static int slot_list_delq( obj owner, UINT_WORD slot, obj key )
 {
   obj p, prev = FALSE_OBJ;
   p = gvec_ref( owner, slot );

@@ -23,7 +23,7 @@
  */
 
 obj SOP_flush( obj port, int closeq );
-void SOP_write( obj port, const char *src, UINT_32 len );
+void SOP_write( obj port, const char *src, UINT_WORD len );
 
 #define SOP_BUFFER    SLOT(0)
 #define SOP_INDEX     SLOT(1)
@@ -34,7 +34,7 @@ void SOP_write( obj port, const char *src, UINT_32 len );
  *  Bounded-String Output Ports 
  */
 
-rs_bool BSOP_write( obj port, const char *src, UINT_32 len );
+rs_bool BSOP_write( obj port, const char *src, UINT_WORD len );
 obj BSOP_flush( obj port, int closeq );
 
 #define BSOP_BUFFER    SLOT(0)

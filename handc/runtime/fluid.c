@@ -31,7 +31,7 @@
 
 static void shift_tl_values( obj var_vec, obj save_into, obj load_from )
 {
-  UINT_32 i, sz;
+  UINT_WORD i, sz;
   obj tlv;
 
   sz = SIZEOF_PTR(var_vec);

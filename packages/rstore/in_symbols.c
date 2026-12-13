@@ -1,17 +1,17 @@
 #include <string.h>
 #include "indirect.h"
 
-obj construct_symbols( struct RStore *store, UINT_32 inst_id, 
-		       char *data, UINT_32 data_len )
+obj construct_symbols( struct RStore *store, UINT_WORD inst_id, 
+		       char *data, UINT_WORD data_len )
 {
   char *s = data;
-  UINT_32 i, num, len;
+  UINT_WORD i, num, len;
   obj itemv;
 
   assert( inst_id == 0 );
 
-  memcpy( &num, s, sizeof(UINT_32) );
-  s += sizeof(UINT_32);
+  memcpy( &num, s, sizeof(UINT_WORD) );
+  s += sizeof(UINT_WORD);
 
   num = LOAD_32(num);
   /* printf( "constructing %u symbols: ", num ); */
@@ -22,8 +22,8 @@ obj construct_symbols( struct RStore *store, UINT_32 inst_id,
     {
       obj txt;
 
-      memcpy( &len, s, sizeof(UINT_32) );
-      s += sizeof(UINT_32);
+      memcpy( &len, s, sizeof(UINT_WORD) );
+      s += sizeof(UINT_WORD);
 
       txt = bvec_alloc( len+1, string_class );
       memcpy( PTR_TO_DATAPTR(txt), s, len );
@@ -39,7 +39,7 @@ obj construct_symbols( struct RStore *store, UINT_32 inst_id,
 
 obj unswizzle_symbol_itemv( obj symbol_list )
 {
-  UINT_32 num = 0, len = 0;
+  UINT_WORD num = 0, len = 0;
   obj x, indp;
   char *d;
 
@@ -48,21 +48,21 @@ obj unswizzle_symbol_itemv( obj symbol_list )
       len += string_length( symbol_str(pair_car(x)) );
       num++;
     }
-  indp = bvec_alloc( (num + 1) * sizeof(UINT_32) + len + 1, string_class );
+  indp = bvec_alloc( (num + 1) * sizeof(UINT_WORD) + len + 1, string_class );
   d = (char *)PTR_TO_DATAPTR(indp);
 
   num = STORE_32(num);
 
-  memcpy( d, &num, sizeof(UINT_32) );
-  d += sizeof(UINT_32);
+  memcpy( d, &num, sizeof(UINT_WORD) );
+  d += sizeof(UINT_WORD);
 
   for (x=symbol_list; PAIR_P(x); x=pair_cdr(x))
     {
       obj txt = symbol_str(pair_car(x));
 
       len = STORE_32( string_length( txt ) );
-      memcpy( d, &len, sizeof(UINT_32) );
-      d += sizeof(UINT_32);
+      memcpy( d, &len, sizeof(UINT_WORD) );
+      d += sizeof(UINT_WORD);
 
       memcpy( d, string_text(txt), string_length(txt) );
       d += string_length(txt);

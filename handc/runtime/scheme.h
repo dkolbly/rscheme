@@ -133,7 +133,7 @@ void rsprof_app_defn_rec( obj key, obj val );
 void rs_profile_init( void );
 void rs_profile_close( void );
 
-void rs_profile2( const char *label, UINT_32 value_1, UINT_32 value_2 );
+void rs_profile2( const char *label, UINT_WORD value_1, UINT_WORD value_2 );
 #else
 #define rs_profile2(label,v1,v2) 0 /* do nothing */
 #endif
@@ -183,15 +183,15 @@ int basic_cmp( obj a, obj b );
 
 CIH_DECL INT_32 basic_raw_int( obj a );
 CIH_DECL IEEE_64 basic_raw_float( obj a );
-CIH_DECL UINT_32 basic_raw_uint( obj a );
+CIH_DECL UINT_WORD basic_raw_uint( obj a );
 
 int basic_raw_int_conv( obj a );
-UINT_32 basic_raw_uint_conv( obj a );
+UINT_WORD basic_raw_uint_conv( obj a );
 
 double basic_raw_float_conv( obj a );
 
-CIH_DECL obj uint_32_compact( UINT_32 a );
-obj uint_32_big( UINT_32 a );   /* for uint's that don't fit in a fixnum */
+CIH_DECL obj uint_32_compact( UINT_WORD a );
+obj uint_32_big( UINT_WORD a );   /* for uint's that don't fit in a fixnum */
 
 /*
  *  Note:  All (basic) numbers should be convertible
@@ -231,7 +231,7 @@ obj clone2( obj thing, obj new_class );
 obj all_instances( obj of_class );
 obj all_pointers_to( obj an_instance );
 void gc_now( void );
-void gc_work( UINT_32 work_amount );
+void gc_work( UINT_WORD work_amount );
 obj get_gc_cycle_id( void );
 
 /***************** functions *****************/
@@ -261,7 +261,7 @@ CIH_DECL obj pair_cdr( obj pair );
 /***************** vectors *****************/
 
 rs_bool VECTOR_P( obj thing );
-obj make_empty_vector( UINT_32 length );
+obj make_empty_vector( UINT_WORD length );
 obj vector_ref( obj vector, obj index );
 obj vector_set( obj vector, obj index, obj value );
 obj subvector( obj vector, obj index, obj limit );
@@ -271,17 +271,17 @@ obj subvector( obj vector, obj index, obj limit );
 CIH_DECL rs_bool STRING_P( obj thing );
 
 CIH_DECL char *string_text( obj str );
-CIH_DECL UINT_32 string_length( obj str );
+CIH_DECL UINT_WORD string_length( obj str );
 void ensure_string_mapped( obj str );/* make sure string's pages are mapped */
-void ensure_memory_mapped( void *base, UINT_32 len );
+void ensure_memory_mapped( void *base, UINT_WORD len );
 
 rs_bool string_eq( obj str1, obj str2 );
 rs_bool string_ci_eq( obj str1, obj str2 );
 int string_cmp( obj str1, obj str2 );
 int string_ci_cmp( obj str1, obj str2 );
 obj make_string( const char *text );
-obj string_ref( obj str, UINT_32 index );
-void string_set( obj str, UINT_32 index, obj ch );
+obj string_ref( obj str, UINT_WORD index );
+void string_set( obj str, UINT_WORD index, obj ch );
 
 void bvec_copy(obj dst, INT_32 dst_offset,
 	       obj src, INT_32 src_offset, INT_32 len );

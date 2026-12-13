@@ -22,7 +22,7 @@
 				   (offset <raw-int>)
 				   (source <pair>))
 {
-  UINT_32 n = offset;
+  UINT_WORD n = offset;
   UINT_8 *buf, *dest;
   obj s = source;
   
@@ -30,8 +30,8 @@
   for (s = source; PAIR_P(s); s = pair_cdr(s))
     {
       buf = (UINT_8 *)PTR_TO_DATAPTR(pair_car(s));
-      n = *(UINT_32 *)buf;
-      memcpy( dest, buf + sizeof(UINT_32), n );
+      n = *(UINT_WORD *)buf;
+      memcpy( dest, buf + sizeof(UINT_WORD), n );
       dest += n;
     }
   REG0 = raw_dest_str;
@@ -114,7 +114,7 @@
 	    (& missed-classes))
 {
   obj result, misses;
-  UINT_32 n;
+  UINT_WORD n;
   UINT_8 *s;
 
   /* note:  herein I rely on gvec_write_fresh being a nop

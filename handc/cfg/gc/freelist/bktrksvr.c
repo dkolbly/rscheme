@@ -53,7 +53,7 @@ mig_internal novalue _Xfind_live_pointers
 	typedef struct {
 		msg_header_t Head;
 		msg_type_t wordType;
-		UINT_32 word;
+		UINT_WORD word;
 	} Request;
 
 	typedef struct {
@@ -66,7 +66,7 @@ mig_internal novalue _Xfind_live_pointers
 
 	register Request *In0P = (Request *) InHeadP;
 	register Reply *OutP = (Reply *) OutHeadP;
-	extern kern_return_t find_live_pointers (port_t heap_server, UINT_32 word, ptr_locations_list locations, unsigned int *locationsCnt);
+	extern kern_return_t find_live_pointers (port_t heap_server, UINT_WORD word, ptr_locations_list locations, unsigned int *locationsCnt);
 
 #if	TypeCheck
 	boolean_t msg_simple;

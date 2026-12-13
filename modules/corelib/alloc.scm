@@ -169,7 +169,7 @@ unsigned i, n;
     {
       int ht1 = fx2int( gvec_ref( CLASSOF_PTR(source), SLOT(1) ) );
       int ht2 = fx2int( gvec_ref( new_class, SLOT(1) ) );
-      UINT_32 i, len = SIZEOF_PTR(source);
+      UINT_WORD i, len = SIZEOF_PTR(source);
 
       if (ht1 != ht2)
 	scheme_error( string_text(LITERAL(0)), 2, source, new_class );
@@ -193,7 +193,7 @@ unsigned i, n;
 
 	  memcpy( PTR_TO_DATAPTR(newobj), 
 		  PTR_TO_DATAPTR(source), 
-		  ((len - 1) | (sizeof(UINT_32)-1)) + 1 );
+		  ((len - 1) | (sizeof(UINT_WORD)-1)) + 1 );
 	  break;
 	
 	default:

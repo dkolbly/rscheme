@@ -56,7 +56,7 @@ static obj ber_parse_oid( unsigned char *ptr,
   obj q = make_dequeue();
   unsigned subid;
   unsigned char *lim = ptr + len;
-  UINT_32 hash = 0x1234567;
+  UINT_WORD hash = 0x1234567;
   
   subid = ptr[0] / 40;
   dequeue_push_back( q, int2fx( subid ) );
@@ -308,7 +308,7 @@ obj ber_parse_rec( unsigned char *src_base,
   return FALSE_OBJ;
 }
 
-UINT_32 oid_hash_mix[256] = {
+UINT_WORD oid_hash_mix[256] = {
   0x00000000U, 0x04c11db7U, 0x09823b6eU, 0x0d4326d9U, 0x130476dcU, 0x17c56b6bU,
   0x1a864db2U, 0x1e475005U, 0x2608edb8U, 0x22c9f00fU, 0x2f8ad6d6U, 0x2b4bcb61U,
   0x350c9b64U, 0x31cd86d3U, 0x3c8ea00aU, 0x384fbdbdU, 0x4c11db70U, 0x48d0c6c7U,

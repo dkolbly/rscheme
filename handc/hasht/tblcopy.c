@@ -34,7 +34,7 @@ static obj copy_bucket_chain( obj bucket )
 static obj copy_table_dir( obj src_vec )
 {
 obj dst_vec, bucket;
-UINT_32 mask, j, n;
+UINT_WORD mask, j, n;
 
     n = SIZEOF_PTR(src_vec);
     dst_vec = alloc( n, vector_class );

@@ -432,7 +432,7 @@ void fdebug_slots( FILE *f, obj item )
   fprintf( f, "\n" );
   if (GVEC_P(item))
     {
-      UINT_32 k, len;
+      UINT_WORD k, len;
 
       len = SIZEOF_PTR(item) / SLOT(1);
       

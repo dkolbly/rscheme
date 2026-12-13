@@ -24,7 +24,7 @@ typedef enum {
 typedef struct { unsigned long word; } obj;
 typedef double IEEE_64;
 typedef long INT_32;
-typedef unsigned long UINT_32;
+typedef unsigned long UINT_WORD;
 typedef unsigned short UINT_16;
 typedef short INT_16;
 #include "longint.h"
@@ -70,7 +70,7 @@ obj int_64_compact( INT_64 a )
 }
 
 /* for uint's that don't fit in a fixnum */
-obj uint_32_big( UINT_32 a )
+obj uint_32_big( UINT_WORD a )
 {
   INT_64 x;
 
@@ -289,7 +289,7 @@ INT_64 int_64_neg( INT_64 a )
 }
 
 
-INT_64 int_64_add_u32( INT_64 a, UINT_32 b, int shift )
+INT_64 int_64_add_u32( INT_64 a, UINT_WORD b, int shift )
 {
   int i, c = 0;
   INT_32 t;
@@ -314,7 +314,7 @@ INT_64 int_64_sub( INT_64 a, INT_64 b )
 static INT_64 int_64_umul( INT_64 a, INT_64 b )
 {
   INT_64 r = INT_64_zero;
-  UINT_32 pp;
+  UINT_WORD pp;
   int i, j;
 
   for (i=4; i>0;)
@@ -382,7 +382,7 @@ struct INT_64_div2 {
 
 static struct INT_64_div2 int_64_divu( INT_64 a, INT_64 b )
 {
-  UINT_32 quot_hi, quot_lo, a_hi, a_lo, b_hi, b_lo, temp_hi, temp_lo;
+  UINT_WORD quot_hi, quot_lo, a_hi, a_lo, b_hi, b_lo, temp_hi, temp_lo;
   struct INT_64_div2 r;
   int i;
 

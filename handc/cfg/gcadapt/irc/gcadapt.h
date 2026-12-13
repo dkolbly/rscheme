@@ -18,7 +18,7 @@
 
 extern INT_32 gc_alloc_time;
 
-CIH_DECL void gc_safe_point( UINT_32 size );
+CIH_DECL void gc_safe_point( UINT_WORD size );
 
 #define gc_alloc(n) (gc_alloc_time -= (n), IRC_alloc( gc_arena, (n) ))
 

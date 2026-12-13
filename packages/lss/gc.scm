@@ -3,10 +3,10 @@
                                      (mask <raw-int>)
                                      (pass <raw-int>))
 {
-  UINT_32 r;
+  UINT_WORD r;
 
   r = lss_find_record_on_vol( lss, mask, pass );
-  if (r == ~(UINT_32)0)
+  if (r == ~(UINT_WORD)0)
     REG0 = FALSE_OBJ;
   else
     REG0 = int2fx( r );
@@ -81,7 +81,7 @@
 
 (define-lss-glue (lss-get-generation (lss <lss>))
 {
-  UINT_32 g = lss_current_generation( lss );
+  UINT_WORD g = lss_current_generation( lss );
   REG0 = int_64_compact( int_32_to_int_64( g ) );
   RETURN1();
 })
@@ -104,7 +104,7 @@
 (define-lss-glue (lss-alloc-recs (lss <lss>) (min <raw-int>) (count <raw-int>))
 {
   int rc;
-  UINT_32 r;
+  UINT_WORD r;
 
   rc = lss_alloc_recs( lss, min, count, &r );
   if (rc < 0) {

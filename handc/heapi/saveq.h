@@ -25,12 +25,12 @@ struct queue_entry {
 
 typedef struct {
   struct queue_entry *contents;
-  UINT_32  count, cap;
-  UINT_32  ptr;
+  UINT_WORD  count, cap;
+  UINT_WORD  ptr;
 } SaveQueue;
 
 void hi_init_queue( SaveQueue *q );
-void hi_init_queue_n( SaveQueue *q, UINT_32 init_cap );
+void hi_init_queue_n( SaveQueue *q, UINT_WORD init_cap );
 void hi_enqueue_item( SaveQueue *q, obj item );
 void hi_enqueue_item2( SaveQueue *q, obj item, obj orig_class );
 struct queue_entry *hi_dequeue_item( SaveQueue *q );

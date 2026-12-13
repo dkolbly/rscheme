@@ -29,7 +29,7 @@ struct atrace_realt *atrace_realts, *atrace_base_realts;
 struct atrace_class *atrace_classes, *atrace_base_classes;
 struct atrace_exec *atrace_execs, *atrace_base_execs;
 
-static UINT_32 atrace_class_cache[16][2] = {{1,1},{1,1},{1,1},{1,1},
+static UINT_WORD atrace_class_cache[16][2] = {{1,1},{1,1},{1,1},{1,1},
     					 {1,1},{1,1},{1,1},{1,1},
     					 {1,1},{1,1},{1,1},{1,1},
     					 {1,1},{1,1},{1,1},{1,1}};
@@ -175,7 +175,7 @@ struct itimerval it;
 void atrace_did_alloc( POBHeader *p )
 {
 struct atrace_alloc *x = atrace_allocs++;
-UINT_32 tc = VAL(p->pob_class), *cacheline;
+UINT_WORD tc = VAL(p->pob_class), *cacheline;
 
     if (atrace_time_sync)
 	atrace_time_sync--;

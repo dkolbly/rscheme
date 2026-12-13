@@ -144,7 +144,7 @@
 
 (define-syscall-glue (stat-id->hash (stat <stat-buf>))
 {
-  UINT_32 loc[2];
+  UINT_WORD loc[2];
 
   loc[0] = stat->st_ino;
   loc[1] = stat->st_dev;
@@ -154,7 +154,7 @@
 
 (define-syscall-glue (stat-id-vector (stat <stat-buf>))
 {
-  UINT_32 device, inode;
+  UINT_WORD device, inode;
 
   inode = stat->st_ino;
   device = stat->st_dev;

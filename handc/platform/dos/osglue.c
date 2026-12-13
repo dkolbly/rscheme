@@ -97,7 +97,7 @@ FILE *os_fopen( const char *path, const char *mode )
 }
 
 
-UINT_32 os_sleep( UINT_32 msec )
+UINT_WORD os_sleep( UINT_WORD msec )
 {
   unsigned t = (msec + 500) / 1000;
   sleep( t );
@@ -235,11 +235,11 @@ rs_bool os_set_sigenable( rs_bool flag )
 
 /* the NOT-real-time timer... */
 
-UINT_32 system_timeout;
+UINT_WORD system_timeout;
 
-UINT_32 os_halt_timer( void )
+UINT_WORD os_halt_timer( void )
 {
-  UINT_32 ms;
+  UINT_WORD ms;
 
   ms = system_timeout / 128;
   system_timeout = 0;
@@ -263,12 +263,12 @@ UINT_32 os_halt_timer( void )
    return ms;
 }
 
-void os_set_timer( UINT_32 msec )
+void os_set_timer( UINT_WORD msec )
 {
   system_timeout = msec * 128;
 }
 
-UINT_32 os_get_time_remaining( void )
+UINT_WORD os_get_time_remaining( void )
 {
   return system_timeout / 128;
 }

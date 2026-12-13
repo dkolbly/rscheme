@@ -37,7 +37,7 @@
 	    "not a <fixnum>" "not an <ascii-char>")
 {
 char c;
-UINT_32 n = fx2int(num);
+UINT_WORD n = fx2int(num);
 
     if (arg_count_reg == 1)
 	c = ' ';
@@ -80,7 +80,7 @@ UINT_32 n = fx2int(num);
 
 (define-safe-glue (string-copy (str <string>))
 { 
-UINT_32 len = SIZEOF_PTR(str);
+UINT_WORD len = SIZEOF_PTR(str);
 obj new_str;
 
     new_str = bvec_alloc( len, string_class );
@@ -92,7 +92,7 @@ obj new_str;
 (define-glue (substring str start end)
 {
 INT_32 i, j;
-UINT_32 len, new_len;
+UINT_WORD len, new_len;
 obj new_str;
 
     if (arg_count_reg != 2 && arg_count_reg != 3)
@@ -249,7 +249,7 @@ obj str, ch;
 	      "list->string: arg[0] is circular or too long")
 {
 obj i, new_str;
-UINT_32 n;
+UINT_WORD n;
 unsigned char *p;
 
     COUNT_ARGS(1);
@@ -493,7 +493,7 @@ obj i, new_str, str;
 {
   char *d;
   obj r;
-  UINT_32 n;
+  UINT_WORD n;
 
   CHECK_BVEC(a);
   CHECK_BVEC(b);
@@ -513,7 +513,7 @@ obj i, new_str, str;
 {
   char *d;
   obj r;
-  UINT_32 n;
+  UINT_WORD n;
 
   CHECK_BVEC(a);
   CHECK_BVEC(b);

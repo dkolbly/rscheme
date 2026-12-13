@@ -537,7 +537,7 @@ void rsprof_gc_work( void )
   tstamped( GC_WORK );
 }
 
-void rsprof_obj_alloced( obj item, obj obj_class, UINT_32 bytes )
+void rsprof_obj_alloced( obj item, obj obj_class, UINT_WORD bytes )
 {
   emit_name_def( obj_class );
   {

@@ -16,14 +16,14 @@
 /******************** Memory Read Functions ********************/
 
 #ifdef DEBUG_SMEMORY
-CI_DECL obj gvec_read( obj gvec, UINT_32 byte_offset )
+CI_DECL obj gvec_read( obj gvec, UINT_WORD byte_offset )
 {
   obj item;
 
 #ifdef VALIDATE_BLOCKS
     validate_block( PTR_TO_GCPTR(gvec) );
 #endif
-    assert( (byte_offset & (sizeof(UINT_32)-1)) == 0 );
+    assert( (byte_offset & (sizeof(UINT_WORD)-1)) == 0 );
     assert( byte_offset < SIZEOF_PTR(gvec) );
     item = *(obj *)(((char *)PTR_TO_DATAPTR(gvec)) + byte_offset);
     /* if there is a read barrier, we need to apply it to the
@@ -34,7 +34,7 @@ CI_DECL obj gvec_read( obj gvec, UINT_32 byte_offset )
 }
 #endif
 
-CI_DECL UINT_8 bvec_read_uint8( obj bvec, UINT_32 byte_offset )
+CI_DECL UINT_8 bvec_read_uint8( obj bvec, UINT_WORD byte_offset )
 {
 #ifdef VALIDATE_BLOCKS
     validate_block( PTR_TO_GCPTR(bvec) );
@@ -46,7 +46,7 @@ CI_DECL UINT_8 bvec_read_uint8( obj bvec, UINT_32 byte_offset )
 
 /******************** Memory Write Functions ********************/
 
-CI_DECL void gvec_write( obj gvec, UINT_32 byte_offset, obj value )
+CI_DECL void gvec_write( obj gvec, UINT_WORD byte_offset, obj value )
 {
 obj *dest = (obj *)(((char *)PTR_TO_DATAPTR(gvec)) + byte_offset);
 
@@ -61,23 +61,23 @@ obj *dest = (obj *)(((char *)PTR_TO_DATAPTR(gvec)) + byte_offset);
 	write_barrier_lval_clobber( PTR_TO_GCPTR(gvec), dest );
       }
 
-    assert( (byte_offset & (sizeof(UINT_32)-1)) == 0 );
+    assert( (byte_offset & (sizeof(UINT_WORD)-1)) == 0 );
     assert( byte_offset < SIZEOF_PTR(gvec) );
     *dest = value;
 }
 
-CI_DECL void gvec_write_ptr( obj gvec, UINT_32 byte_offset, obj value )
+CI_DECL void gvec_write_ptr( obj gvec, UINT_WORD byte_offset, obj value )
 {
     assert( OBJ_ISA_PTR(value) );
     gvec_write( gvec, byte_offset, value );
 }
 
-CI_DECL void gvec_write_non_ptr( obj gvec, UINT_32 byte_offset, obj value )
+CI_DECL void gvec_write_non_ptr( obj gvec, UINT_WORD byte_offset, obj value )
 {
 obj *dest = (obj *)(((char *)PTR_TO_DATAPTR(gvec)) + byte_offset);
 
     assert( !OBJ_ISA_PTR(value) );
-    assert( (byte_offset & (sizeof(UINT_32)-1)) == 0 );
+    assert( (byte_offset & (sizeof(UINT_WORD)-1)) == 0 );
     assert( byte_offset < SIZEOF_PTR(gvec) );
 
     write_barrier_lval_clobber( PTR_TO_GCPTR(gvec), dest );
@@ -92,7 +92,7 @@ obj *dest = (obj *)(((char *)PTR_TO_DATAPTR(gvec)) + byte_offset);
    barrier becomes a NOP
 */
 
-CI_DECL void gvec_write_fresh( obj gvec, UINT_32 byte_offset, obj value )
+CI_DECL void gvec_write_fresh( obj gvec, UINT_WORD byte_offset, obj value )
 {
 obj *dest = (obj *)(((char *)PTR_TO_DATAPTR(gvec)) + byte_offset);
 
@@ -103,7 +103,7 @@ obj *dest = (obj *)(((char *)PTR_TO_DATAPTR(gvec)) + byte_offset);
 				      dest,
 				      PTR_TO_GCPTR(value) );
     }
-    assert( (byte_offset & (sizeof(UINT_32)-1)) == 0 );
+    assert( (byte_offset & (sizeof(UINT_WORD)-1)) == 0 );
     assert( byte_offset < SIZEOF_PTR(gvec) );
     *dest = value;
 }
@@ -115,7 +115,7 @@ obj *dest = (obj *)(((char *)PTR_TO_DATAPTR(gvec)) + byte_offset);
    !!! be fully initialized before the next gc safe point
 */
 
-CI_DECL void gvec_write_init( obj gvec, UINT_32 byte_offset, obj value )
+CI_DECL void gvec_write_init( obj gvec, UINT_WORD byte_offset, obj value )
 {
 obj *dest = (obj *)(((char *)PTR_TO_DATAPTR(gvec)) + byte_offset);
 
@@ -126,33 +126,33 @@ obj *dest = (obj *)(((char *)PTR_TO_DATAPTR(gvec)) + byte_offset);
 	write_barrier_lval_init(PTR_TO_GCPTR(gvec),dest,PTR_TO_GCPTR(value));
       }
 
-    assert( (byte_offset & (sizeof(UINT_32)-1)) == 0 );
+    assert( (byte_offset & (sizeof(UINT_WORD)-1)) == 0 );
     assert( byte_offset < SIZEOF_PTR(gvec) );
     *dest = value;
 }
 
 
-CI_DECL void gvec_write_fresh_ptr( obj gvec, UINT_32 byte_offset, obj value )
+CI_DECL void gvec_write_fresh_ptr( obj gvec, UINT_WORD byte_offset, obj value )
 {
     assert( OBJ_ISA_PTR(value) );
     gvec_write_fresh( gvec, byte_offset, value );
 }
 
 
-CI_DECL void gvec_write_fresh_non_ptr( obj gvec, UINT_32 byte_offset, obj value )
+CI_DECL void gvec_write_fresh_non_ptr( obj gvec, UINT_WORD byte_offset, obj value )
 {
     assert( !OBJ_ISA_PTR(value) );
     gvec_write_fresh( gvec, byte_offset, value );
 }
 
-CI_DECL void gvec_write_init_ptr( obj gvec, UINT_32 byte_offset, obj value )
+CI_DECL void gvec_write_init_ptr( obj gvec, UINT_WORD byte_offset, obj value )
 {
     assert( OBJ_ISA_PTR(value) );
     gvec_write_init( gvec, byte_offset, value );
 }
 
 
-CI_DECL void gvec_write_init_non_ptr( obj gvec, UINT_32 byte_offset, obj value )
+CI_DECL void gvec_write_init_non_ptr( obj gvec, UINT_WORD byte_offset, obj value )
 {
     assert( !OBJ_ISA_PTR(value) );
     gvec_write_init( gvec, byte_offset, value );
@@ -160,9 +160,9 @@ CI_DECL void gvec_write_init_non_ptr( obj gvec, UINT_32 byte_offset, obj value )
 
 /*  Allocate a gvec filled with FALSE_OBJ's  */
 
-CI_DECL obj gvec_alloc( UINT_32 len, obj obj_class )
+CI_DECL obj gvec_alloc( UINT_WORD len, obj obj_class )
 {
-UINT_32 i;
+UINT_WORD i;
 obj thing;
 
     thing = alloc( sizeof(obj) * len, obj_class );

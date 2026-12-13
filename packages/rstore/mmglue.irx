@@ -64,14 +64,14 @@ static void *raw_mm_alloc( size_t bytes, enum mm_mode mode )
    so the protocol may be something like:
 
      struct handler_extras {
-        UINT_32  skip[2];
+        UINT_WORD  skip[2];
         struct sigcontext *SCP1;
         struct sigcontext *SCP2;
      }
 */
 
 struct h_frame {
-   UINT_32  skip[4];
+   UINT_WORD  skip[4];
    struct sigcontext SCP;
 };
 

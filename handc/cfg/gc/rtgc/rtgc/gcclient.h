@@ -111,7 +111,7 @@ call to find_pointers.
 
 */
 
-LINK_TYPE UINT_32 find_pointers(UINT_32 max_bytes_to_trace,
+LINK_TYPE UINT_WORD find_pointers(UINT_WORD max_bytes_to_trace,
 				bool& Done,
 				gc_obj_addr ptr_to_client_object);
 

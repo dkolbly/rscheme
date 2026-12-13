@@ -107,7 +107,7 @@ LINK_TYPE gc_object_base* color_set::allocate(void)
 #endif
 
    number_of_free--;
-   assert(((UINT_32)free->get_previous())%4 == 0);
+   assert(((UINT_WORD)free->get_previous())%4 == 0);
 
    // Return the address of the ex-free object.
 

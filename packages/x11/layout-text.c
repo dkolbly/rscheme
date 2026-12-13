@@ -6,7 +6,7 @@
 
 struct line_layout {
   int  base_x, base_y;
-  UINT_32  line_start, line_end;
+  UINT_WORD  line_start, line_end;
   int  sel_start_x, sel_end_x;
 };
 
@@ -14,8 +14,8 @@ void render_line_sel( struct text_rendition *info, struct line_layout *ll )
 {
   int base_x = ll->base_x;
   int base_y = ll->base_y;
-  UINT_32 line_start = ll->line_start;
-  UINT_32 line_end = ll->line_end;
+  UINT_WORD line_start = ll->line_start;
+  UINT_WORD line_end = ll->line_end;
   int sel_start_x = ll->sel_start_x;
   int sel_end_x = ll->sel_end_x;
 
@@ -49,8 +49,8 @@ void render_line( struct text_rendition *info, struct line_layout *ll )
 {
   int base_x = ll->base_x;
   int base_y = ll->base_y;
-  UINT_32 line_start = ll->line_start;
-  UINT_32 line_end = ll->line_end;
+  UINT_WORD line_start = ll->line_start;
+  UINT_WORD line_end = ll->line_end;
   int sel_start_x = ll->sel_start_x;
   int sel_end_x = ll->sel_end_x;
 
@@ -62,7 +62,7 @@ void render_line( struct text_rendition *info, struct line_layout *ll )
 
 int layout_text( struct text_rendition *info )
 {
-UINT_32 i, n, cur_w, last_line_start, last_line_end;
+UINT_WORD i, n, cur_w, last_line_start, last_line_end;
 int base_x, base_y, sel_start_x, sel_end_x;
 unsigned char *text_str;
 unsigned *widths, w_temp[300];
@@ -70,8 +70,8 @@ struct line_layout *lines, *cur_ll, *ll_limit, ll_temp[30];
 
 int line_height = info->line_height;
 int line_width = info->line_width;
-UINT_32 sel_from = info->sel_from;
-UINT_32 sel_to = info->sel_to;
+UINT_WORD sel_from = info->sel_from;
+UINT_WORD sel_to = info->sel_to;
 
     n = string_length(info->text);
     if (n < 300)

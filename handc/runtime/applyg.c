@@ -62,7 +62,7 @@ static void gf_stat( obj gf )
 obj rs_gf_find_method( obj gf, obj rcvr )
 {
   obj c, m, impl, h, k;
-  UINT_32 k_ix, v_ix;
+  UINT_WORD k_ix, v_ix;
 
 #ifdef GF_DEBUG
   if (!foo)

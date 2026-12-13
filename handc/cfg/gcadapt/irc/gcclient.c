@@ -31,9 +31,9 @@ INT_32 gc_alloc_time;
 #endif
 #include "gcclient2.ci"
 
-void IRC_clientWriteViolation( IRC_Heap *heap, void *item, UINT_32 offset )
+void IRC_clientWriteViolation( IRC_Heap *heap, void *item, UINT_WORD offset )
 {
-  scheme_error( "~s: write protected", 1, OBJ(((UINT_32)item)+POINTER_TAG) );
+  scheme_error( "~s: write protected", 1, OBJ(((UINT_WORD)item)+POINTER_TAG) );
 }
 
 INT_32 left = 0;

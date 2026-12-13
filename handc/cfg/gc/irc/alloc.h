@@ -24,13 +24,13 @@ extern FILE *atracef;
 
 IRC_Header *IRC_growSizeClass( IRC_Heap *heap,
 			       IRC_SizeClass *sc,
-			       UINT_32 size );
+			       UINT_WORD size );
 /* aix: -Q+IRC_getBlock */
 
 #ifdef __GNUC__
 inline
 #endif
-static void *IRC_getBlock( IRC_Heap *heap, IRC_SizeClass *sc, UINT_32 size )
+static void *IRC_getBlock( IRC_Heap *heap, IRC_SizeClass *sc, UINT_WORD size )
 {
 IRC_Header *p = sc->free;
 

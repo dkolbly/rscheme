@@ -21,7 +21,7 @@
 #endif
 
 static void store_into_pstore( IRC_Heap *heap, 
-			      void *lvalue, UINT_32 offset, 
+			      void *lvalue, UINT_WORD offset, 
 			      void *rvalue );
 
 /*
@@ -33,7 +33,7 @@ static void store_into_pstore( IRC_Heap *heap,
 
 
 int IRC_tripWriteBarrier( IRC_Heap *heap, 
-		          void *lvalue, UINT_32 offset, 
+		          void *lvalue, UINT_WORD offset, 
 		          void *rvalue )
 {
   if (IRCH_WRITEPROT(lvalue)) {
@@ -122,7 +122,7 @@ int IRC_tripWriteBarrier( IRC_Heap *heap,
 
 #ifndef GC_MACROS
 int IRC_writeBarrier( IRC_Heap *heap, 
-		      void *lvalue, UINT_32 offset, 
+		      void *lvalue, UINT_WORD offset, 
 		      void *rvalue )
 {
     if (IRC_writeBarrierCode( heap, lvalue, rvalue ))
@@ -134,7 +134,7 @@ int IRC_writeBarrier( IRC_Heap *heap,
 static void *IRC_pstoreWriteTrapInfo;
 static int (*IRC_pstoreWriteTrapFn)( void *info,
                                      IRC_Heap *heap,
-                                     void *lvalue, UINT_32 offset, 
+                                     void *lvalue, UINT_WORD offset, 
                                      void *rvalue ) = NULL;
 
 static void heap_set_wb( IRC_Heap *heap,
@@ -158,7 +158,7 @@ void irc_init_pstore_writebarrier( void *info,
                                    int (*trapfn)( void *info,
                                                   IRC_Heap *heap,
                                                   void *lvalue, 
-                                                  UINT_32 offset, 
+                                                  UINT_WORD offset, 
                                                   void *rvalue ) )
 {
   unsigned char gen;
@@ -214,7 +214,7 @@ void irc_config_pstore_tracking( int level )
 }
 
 static void store_into_pstore( IRC_Heap *heap, 
-			       void *lvalue, UINT_32 offset, 
+			       void *lvalue, UINT_WORD offset, 
 			       void *rvalue )
 {
   if (IRC_pstoreWriteTrapFn( IRC_pstoreWriteTrapInfo,

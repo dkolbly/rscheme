@@ -336,7 +336,7 @@ obj fasl_load_boot( const char *path, rs_bool verboseq )
   return GCPTR_TO_PTR( h->root_list[0] );
 }
 
-static UINT_32 check_magic( const char *path )
+static UINT_WORD check_magic( const char *path )
 {
   struct FASL_Header h;
   int fd;

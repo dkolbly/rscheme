@@ -14,14 +14,14 @@
 
 static void notice_proc( struct swiz_mode_handler *self,
 			 struct PHeapHdr *hdr,
-			 void *src, UINT_32 from_start, 
-			 UINT_32 len,
+			 void *src, UINT_WORD from_start, 
+			 UINT_WORD len,
 			 struct Scanning *info,
 			 void (*notice_obj)( struct Scanning *info, 
 					     obj *ref ) )
 {
   obj *s = (obj *)src;
-  UINT_32 i;
+  UINT_WORD i;
 
   s++;
   for (i=SLOT(1); i<len; i+=SLOT(1))
@@ -30,13 +30,13 @@ static void notice_proc( struct swiz_mode_handler *self,
 
 static void write_proc( struct swiz_mode_handler *self,
 			struct PHeapHdr *hdr,
-			void *src, UINT_32 from_start, 
-			UINT_32 len,
+			void *src, UINT_WORD from_start, 
+			UINT_WORD len,
 			void *info,
 			void (*unswiz_and_compress)( void *info, obj ref ) )
 {
   obj *s = (obj *)src;
-  UINT_32 i;
+  UINT_WORD i;
 
   s++;
   for (i=SLOT(1); i<len; i+=SLOT(1))
@@ -46,15 +46,15 @@ static void write_proc( struct swiz_mode_handler *self,
 static void load_proc( struct swiz_mode_handler *self,
 		       RStore *store,
 		       struct PHeapHdr *hdr,
-		       UINT_32 *dst,
-		       UINT_32 from_start,
-		       UINT_32 N,
+		       UINT_WORD *dst,
+		       UINT_WORD from_start,
+		       UINT_WORD N,
 		       void *info,
-		       UINT_32 (*get_word)( void *info ),
+		       UINT_WORD (*get_word)( void *info ),
 		       obj (*get_obj)( void *info ) )
 {
   obj *d = (obj *)dst;
-  UINT_32 i;
+  UINT_WORD i;
 
   *d++ = FALSE_OBJ;
 

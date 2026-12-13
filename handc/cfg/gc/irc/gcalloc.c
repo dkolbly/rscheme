@@ -84,10 +84,10 @@ IRC_Header *m = &sc->marker;
 
 IRC_Header *IRC_growSizeClass( IRC_Heap *heap,
 			       IRC_SizeClass *sc,
-			       UINT_32 size )
+			       UINT_WORD size )
 {
-UINT_32 itemSize = sc->itemSize;
-UINT_32 chunkSize = sc->chunkSize;
+UINT_WORD itemSize = sc->itemSize;
+UINT_WORD chunkSize = sc->chunkSize;
 IRC_Header *b, *nxt, *prv, *p;
 IRC_Header *m = &sc->marker;
 
@@ -151,7 +151,7 @@ IRC_Header *m = &sc->marker;
 }
 
 #ifndef GC_MACROS
-void *IRC_alloc( IRC_Heap *heap, UINT_32 size )
+void *IRC_alloc( IRC_Heap *heap, UINT_WORD size )
 {
 int i = LOGICAL_SIZE_CLASS_OF(size);
 IRC_SizeClass *sc;

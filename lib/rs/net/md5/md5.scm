@@ -92,7 +92,7 @@
 
 (define-glue (init-md5-state (state <md5-state>))
 {
-  UINT_32 A, B, C, D;
+  UINT_WORD A, B, C, D;
 
   A = 0x67452301;
   B = 0xefcdab89;
@@ -116,7 +116,7 @@
   ;;
   (define *pre*
     '{
-  UINT_32 tmp, A, B, C, D;
+  UINT_WORD tmp, A, B, C, D;
   UINT_8 *x = PTR_TO_DATAPTR( block );
 
   /*

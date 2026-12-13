@@ -111,9 +111,9 @@ void lru_init_compressor( struct Compressor *c )
 }
 
 
-static void compress_word( struct Compressor *c, UINT_32 word )
+static void compress_word( struct Compressor *c, UINT_WORD word )
 {
-  UINT_32 w = word;
+  UINT_WORD w = word;
 
   if (DEBUG_STORING)
     printf( "- %08lx  ", w );
@@ -134,7 +134,7 @@ static void compress_word( struct Compressor *c, UINT_32 word )
     {
       int k, h = hash( w );
       unsigned diff;
-      UINT_32 near;
+      UINT_WORD near;
 
       for (k=0; k<4; k++)
 	{
@@ -262,7 +262,7 @@ static void close_compressor( struct Compressor *c )
 
 static void write_compressed( struct Compressor *c, 
 			      LSS *lss, 
-			      UINT_32 rec )
+			      UINT_WORD rec )
 {
   zipbuf vec[5];
   UINT_16 header[3];
@@ -294,7 +294,7 @@ static void write_compressed( struct Compressor *c,
 	  (char *)vec[0].limit - (char *)vec[0].ptr,
 	  (char *)vec[3].limit - (char *)vec[3].ptr,
 	  (char *)vec[2].limit - (char *)vec[2].ptr,
-	  (UINT_32 *)vec[1].limit - (UINT_32 *)vec[1].ptr );
+	  (UINT_WORD *)vec[1].limit - (UINT_WORD *)vec[1].ptr );
 #endif
 
   lss_writev( lss, rec, vec, c->store->data_zipper );

@@ -402,8 +402,8 @@ MEMHeader *prev, *next, *block;
 	    block->black_flag = 0xDEADC0DE;
 #endif
 #ifdef MEM_DEBUG
-	    { UINT_32 *x = (UINT_32 *)(block+1);
-	      UINT_32 i;
+	    { UINT_WORD *x = (UINT_WORD *)(block+1);
+	      UINT_WORD i;
 	      
 		for (i=0; i<c->item_size; i+=4)
 		    *x++ = 0xDEADD00D;

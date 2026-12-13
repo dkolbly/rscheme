@@ -18,7 +18,7 @@ enum sys_event_type {
   
 
 struct sys_event {
-  UINT_32 event_vec_ix;    /* fixed for a given hunk o' sys_event storage */
+  UINT_WORD event_vec_ix;    /* fixed for a given hunk o' sys_event storage */
   struct sys_event *next;
   struct sys_event *prev;
   enum sys_event_type type;

@@ -20,8 +20,8 @@
 rs_bool string_eq( obj str1, obj str2 )
 {
 INT_32 n = SIZEOF_PTR(str1);
-const UINT_32 *s1 = (const UINT_32 *)PTR_TO_DATAPTR(str1);
-const UINT_32 *s2 = (const UINT_32 *)PTR_TO_DATAPTR(str2);
+const UINT_WORD *s1 = (const UINT_WORD *)PTR_TO_DATAPTR(str1);
+const UINT_WORD *s2 = (const UINT_WORD *)PTR_TO_DATAPTR(str2);
 
     if (n != SIZEOF_PTR(str2))
 	return NO;
@@ -42,7 +42,7 @@ rs_bool string_ci_eq( obj str1, obj str2 )
 
 int string_cmp( obj str1, obj str2 )
 {
-  UINT_32 len1, len2;
+  UINT_WORD len1, len2;
   const unsigned char *s1, *s2;
 
   s1 = (const unsigned char *)string_text(str1);
@@ -84,8 +84,8 @@ int string_ci_cmp( obj str1, obj str2 )
   const unsigned char *s1 = (const unsigned char *)string_text(str1);
   const unsigned char *s2 = (const unsigned char *)string_text(str2);
   unsigned char c1, c2;
-  UINT_32 len1 = string_length(str1);
-  UINT_32 len2 = string_length(str2);
+  UINT_WORD len1 = string_length(str1);
+  UINT_WORD len2 = string_length(str2);
 
   while (1)
     {
@@ -139,13 +139,13 @@ obj str;
    so that characters we extract do not get sign extended
                                           -- dmk 94.06.21 */
 
-obj string_ref( obj str, UINT_32 index )
+obj string_ref( obj str, UINT_WORD index )
 {
     assert( index < string_length(str) );
     return MAKE_ASCII_CHAR( ((unsigned char *)string_text(str))[index] );
 }
 
-void string_set( obj str, UINT_32 index, obj ch )
+void string_set( obj str, UINT_WORD index, obj ch )
 {
     assert( index < string_length(str) );
     assert( OBJ_ISA_ASCII_CHAR(ch) );
@@ -192,14 +192,14 @@ obj bvec_ci_hash( obj bvec, INT_32 offset, INT_32 len )
 
 #define rs_str_search(name,str_type,seek_type)        \
 static obj name( str_type *str,			      \
-		 UINT_32 str_cnt,		      \
+		 UINT_WORD str_cnt,		      \
 		 seek_type *seek,		      \
-		 UINT_32 seek_cnt,		      \
+		 UINT_WORD seek_cnt,		      \
 		 INT_32 skipn )			      \
 {						      \
   seek_type first_ch;  			              \
   str_type *p, *lim;			              \
-  UINT_32 i;					      \
+  UINT_WORD i;					      \
 						      \
   first_ch = *seek++;				      \
   seek_cnt--;					      \
@@ -247,7 +247,7 @@ obj rs_string_search( obj str, obj seek, INT_32 skipn )
   if (BYTE_STRING_P(str))
     {
       UINT_8 *str_p = byte_string_text(str);
-      UINT_32 str_cnt = byte_string_length(str);
+      UINT_WORD str_cnt = byte_string_length(str);
 
       if ((skipn < 0) || (skipn >= str_cnt))
 	{
@@ -296,7 +296,7 @@ obj rs_string_search( obj str, obj seek, INT_32 skipn )
   else if (UNICODE_STRING_P(str))
     {
       UINT_16 *str_p = unicode_string_text(str);
-      UINT_32 str_cnt = unicode_string_length(str);
+      UINT_WORD str_cnt = unicode_string_length(str);
 
       if ((skipn < 0) || (skipn >= str_cnt))
 	{
@@ -358,7 +358,7 @@ obj rs_string_search( obj str, obj seek, INT_32 skipn )
    to a system call, call this function.
 */
 
-void ensure_memory_mapped( void *ptr, UINT_32 len )
+void ensure_memory_mapped( void *ptr, UINT_WORD len )
 {
   unsigned char *p = ptr;
   volatile unsigned char x;

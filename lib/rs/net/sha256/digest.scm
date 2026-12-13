@@ -10,8 +10,8 @@
 (define-safe-glue (make-sha256-state)
   literals: ((& <sha256-state>))
 {
-  obj s = bvec_alloc( sizeof( UINT_32 ) * 8, TLREFB(0) );
-  UINT_32 *H = (UINT_32 *)PTR_TO_DATAPTR( s );
+  obj s = bvec_alloc( sizeof( UINT_WORD ) * 8, TLREFB(0) );
+  UINT_WORD *H = (UINT_WORD *)PTR_TO_DATAPTR( s );
 
   H[0] = 0x6a09e667;
   H[1] = 0xbb67ae85;
@@ -39,7 +39,7 @@
 
 (define-safe-glue (sha256-state->binary-string (state <sha256-state>))
 {
-  UINT_32 *H = (UINT_32 *)PTR_TO_DATAPTR( state );
+  UINT_WORD *H = (UINT_WORD *)PTR_TO_DATAPTR( state );
   obj str = bvec_alloc( 8*4+1, string_class );
   char *strp;
   unsigned i;
@@ -47,7 +47,7 @@
   strp = string_text( str );
 
   for (i=0; i<8; i++) {
-    UINT_32 h = H[i];
+    UINT_WORD h = H[i];
 
     *strp++ = (h >> 24) & 0xFF;
     *strp++ = (h >> 16) & 0xFF;
@@ -60,7 +60,7 @@
 
 (define-safe-glue (sha256-state->string (state <sha256-state>))
 {
-  UINT_32 *H = (UINT_32 *)PTR_TO_DATAPTR( state );
+  UINT_WORD *H = (UINT_WORD *)PTR_TO_DATAPTR( state );
   obj str = bvec_alloc( 1+(2*8*4), string_class );
   static const char *hex = "0123456789abcdef";
   char *strp;
@@ -69,7 +69,7 @@
   strp = string_text( str );
 
   for (i=0; i<8; i++) {
-    UINT_32 h = H[i];
+    UINT_WORD h = H[i];
 
     *strp++ = hex[ (h >> 28) & 0xF ];
     *strp++ = hex[ (h >> 24) & 0xF ];
@@ -99,7 +99,7 @@
 
 (define-safe-glue (fips180-message-trailer (j <integer>))
 {
-  UINT_32 total_len, n;
+  UINT_WORD total_len, n;
   UINT_8 *ptr;
   obj trailer;
   unsigned i, nunfilled;

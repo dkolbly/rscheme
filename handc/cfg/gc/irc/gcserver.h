@@ -33,18 +33,18 @@ IRC_Heap *IRC_newHeap( void );
    with the same name when GC_MACROS is defined
 */
 
-void *IRC_alloc( IRC_Heap *heap, UINT_32 bytes );
-void *IRC_allocFromSizeClass( IRC_Heap *heap, UINT_32 bytes, int sc );
+void *IRC_alloc( IRC_Heap *heap, UINT_WORD bytes );
+void *IRC_allocFromSizeClass( IRC_Heap *heap, UINT_WORD bytes, int sc );
 
-int IRC_logicalSizeClassOf( UINT_32 bytes );
+int IRC_logicalSizeClassOf( UINT_WORD bytes );
 
 int IRC_writeBarrier( IRC_Heap *heap, 
-		      void *lvalue, UINT_32 offset, 
+		      void *lvalue, UINT_WORD offset, 
 		      void *rvalue );
 int IRC_tripWriteBarrier( IRC_Heap *heap, 
-		          void *lvalue, UINT_32 offset, 
+		          void *lvalue, UINT_WORD offset, 
 		          void *rvalue );
-void IRC_clientWriteViolation( IRC_Heap *heap, void *item, UINT_32 offset );
+void IRC_clientWriteViolation( IRC_Heap *heap, void *item, UINT_WORD offset );
 
 /***************************************************/
 /* a safe point to do garbage collection
@@ -53,7 +53,7 @@ void IRC_clientWriteViolation( IRC_Heap *heap, void *item, UINT_32 offset );
    a good distribution of work
 */
 
-UINT_32 IRC_safePoint( IRC_Heap *heap );
+UINT_WORD IRC_safePoint( IRC_Heap *heap );
 
 /* do a full collection in the youngest numGens generations 
    (0 = none, 1 = youngest only, etc)

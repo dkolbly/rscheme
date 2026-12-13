@@ -33,7 +33,7 @@
 (define-glue (make-vector vec_length vec_fill) 
     literals: ("make-vector: argument `vec_length' is not a fixnum: ~s")
 {
-UINT_32 i, len;
+UINT_WORD i, len;
 obj fill = FALSE_OBJ;
 
     if (arg_count_reg != 1)
@@ -62,7 +62,7 @@ obj fill = FALSE_OBJ;
   literals: ((& big-list->vector)
 	     (& signal-improper-list))
 {
-UINT_32 len;
+UINT_WORD len;
 obj lp;
 
     len = 0;
@@ -77,7 +77,7 @@ obj lp;
     else if (NULL_P(lp))
       {
         obj vec = alloc( len, vector_class );
-        UINT_32 i = 0;
+        UINT_WORD i = 0;
 
         for (lp=list; !NULL_P(lp); lp=pair_cdr( lp ), i += SLOT(1))
 	  {
@@ -105,7 +105,7 @@ obj lp;
 (define-glue (big-list->vector* list n)
 {
   obj lp, vec = alloc( FXWORDS_TO_RIBYTES( n ), vector_class );
-  UINT_32 i = 0;
+  UINT_WORD i = 0;
 
   for (lp=list; !NULL_P(lp); lp=pair_cdr( lp ), i += SLOT(1))
     {
@@ -120,7 +120,7 @@ obj lp;
 
 (define-glue (vector-fill! vector fill)
 {
-UINT_32 i, len;
+UINT_WORD i, len;
 
     COUNT_ARGS(2);
     len = SIZEOF_PTR(vector);
@@ -189,7 +189,7 @@ obj old0;
 (define-glue (vector-append)
 {
   obj r, v, totlen = ZERO;
-  UINT_32 i, j, k;
+  UINT_WORD i, j, k;
 
   for (i=0; i<arg_count_reg; i++)
     {

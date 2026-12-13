@@ -37,7 +37,7 @@ END_FWD(GENERIC_SCAN_FN)
 
 GENERIC_SCAN(0)
 {
-UINT_32 i;
+UINT_WORD i;
 obj h, vec, bucket;
 
     /* the user should not be calling us directly, so we
@@ -110,7 +110,7 @@ obj h, vec, bucket;
 
 GENERIC_SCAN(1)
 {
-UINT_32 i;
+UINT_WORD i;
 obj bucket, h;
 
     if (EQ(REG0,FALSE_OBJ))

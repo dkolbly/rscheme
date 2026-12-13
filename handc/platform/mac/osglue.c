@@ -131,7 +131,7 @@ FILE *os_fopen( const char *path, const char *mode )
 
 /* the real-time timer... */
 
-UINT_32 os_sleep( UINT_32 msec )
+UINT_WORD os_sleep( UINT_WORD msec )
 {
   unsigned t = (msec + 500) / 1000;
   sleep( t );
@@ -308,9 +308,9 @@ rs_bool os_set_sigenable( rs_bool flag )
   return old;
 }
 
-UINT_32 os_halt_timer( void )
+UINT_WORD os_halt_timer( void )
 {
-  UINT_32 ms;
+  UINT_WORD ms;
 
   if (timer_task_installed_p)
     {
@@ -354,7 +354,7 @@ UINT_32 os_halt_timer( void )
    return ms;
 }
 
-void os_set_timer( UINT_32 msec )
+void os_set_timer( UINT_WORD msec )
 {
   if (timer_task_installed_p)
     {
@@ -373,13 +373,13 @@ void os_set_timer( UINT_32 msec )
   }
 }
 
-UINT_32 os_get_time_remaining( void )
+UINT_WORD os_get_time_remaining( void )
 {
   long int remaining_time;
   
   if (timer_task_installed_p)
     {
-      UINT_32 ms = os_halt_timer();
+      UINT_WORD ms = os_halt_timer();
       os_set_timer(ms);
       return ms;
     }

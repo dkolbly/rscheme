@@ -6,7 +6,7 @@
 
 void init_stub_procs( struct FASL_Header *hdr, jump_addr stub )
 {
-  UINT_32 *f = (UINT_32 *)stub;
+  UINT_WORD *f = (UINT_WORD *)stub;
   /* this isn't really code; on POWER (and derivatives), calling
    * through a function pointer really involves destructuring
    * a FUNCTION DESCRIPTOR
@@ -25,7 +25,7 @@ void init_stub_procs( struct FASL_Header *hdr, jump_addr stub )
      7c 09 03 a6    mtctr  r0
      4e 80 04 20    bctr
      */
-  UINT_32 addr = (UINT_32)stub;
+  UINT_WORD addr = (UINT_WORD)stub;
   hdr->stub_proc[0] = 0x3c000000 + ((addr >> 16) & 0xFFFF);
   hdr->stub_proc[1] = 0x60000000 + (addr & 0xFFFF);
   hdr->stub_proc[2] = 0x7c0903a6;
@@ -69,12 +69,12 @@ void init_stub_procs( struct FASL_Header *hdr, jump_addr stub )
 
 void init_stub_procs( struct FASL_Header *hdr, jump_addr stub )
 {
-  static UINT_32 stub_ptr;
+  static UINT_WORD stub_ptr;
   UINT_8 *d = (UINT_8 *)hdr->stub_proc;
-  UINT_32 addr;
+  UINT_WORD addr;
   
-  stub_ptr = (UINT_32)stub;
-  addr = (UINT_32)&stub_ptr;
+  stub_ptr = (UINT_WORD)stub;
+  addr = (UINT_WORD)&stub_ptr;
 
   *d++ = 0xff;  /* jmp absolute indirect (4-byte addr of fn ptr) */
   *d++ = 0x25;
@@ -103,12 +103,12 @@ stub gateway
 
 void init_stub_procs( struct FASL_Header *hdr, jump_addr stub )
 {
-  static UINT_32 stub_ptr;
-  UINT_32 *d = (UINT_32 *)hdr->stub_proc;
-  UINT_32 addr = (UINT_32)stub;
+  static UINT_WORD stub_ptr;
+  UINT_WORD *d = (UINT_WORD *)hdr->stub_proc;
+  UINT_WORD addr = (UINT_WORD)stub;
 
   *d++ = 0x9de3bf90;
-  *d = ((addr - (UINT_32)d) / 4) + 0x40000000;
+  *d = ((addr - (UINT_WORD)d) / 4) + 0x40000000;
   d++;
   *d++ = 0x01000000;
   *d++ = 0x81c7e008;
@@ -134,9 +134,9 @@ stub gateway
 
 void init_stub_procs( struct FASL_Header *hdr, jump_addr stub )
 {
-  static UINT_32 stub_ptr;
-  UINT_32 *d = (UINT_32 *)hdr->stub_proc;
-  UINT_32 addr = (UINT_32)stub;
+  static UINT_WORD stub_ptr;
+  UINT_WORD *d = (UINT_WORD *)hdr->stub_proc;
+  UINT_WORD addr = (UINT_WORD)stub;
 
   *d++ = 0xA7150004;
   *d++ = addr;
@@ -152,10 +152,10 @@ void init_stub_procs( struct FASL_Header *hdr, jump_addr stub )
 
 void init_stub_procs( struct FASL_Header *hdr, jump_addr stub )
 {
-  static UINT_32 stub_ptr, ptr_low, ptr_hi;
+  static UINT_WORD stub_ptr, ptr_low, ptr_hi;
   unsigned base, offset;
   
-  stub_ptr = (UINT_32)stub;
+  stub_ptr = (UINT_WORD)stub;
   ptr_low  = stub_ptr & 0xFFFF;
   ptr_hi   = (stub_ptr - ptr_low) >> 16;
 
@@ -202,7 +202,7 @@ void init_stub_procs( struct FASL_Header *hdr, jump_addr stub )
 void init_stub_procs( struct FASL_Header *hdr, jump_addr stub )
 {
   UINT_16 w0, w1, w2, w3;
-  XUINT_32 *cp = hdr->stub_proc;
+  UINT_32 *cp = hdr->stub_proc;
 
   w0 = 0xFFFF & (((unsigned long)stub) >> 48);
   w1 = 0xFFFF & (((unsigned long)stub) >> 32);

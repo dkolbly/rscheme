@@ -14,25 +14,25 @@
 struct Compressor {
   UINT_8	*cntl_ptr;
   UINT_8	*short_ptr;
-  UINT_32       *long_ptr;
+  UINT_WORD       *long_ptr;
 
-  UINT_32       victim_0, victim_1;
-  UINT_32       cache[CACHE_LINES][ASSOCIATIVITY];
+  UINT_WORD       victim_0, victim_1;
+  UINT_WORD       cache[CACHE_LINES][ASSOCIATIVITY];
   UINT_8	cntl_b[8300];
   UINT_8	short_b[8300];
-  UINT_32       long_b[2100];
+  UINT_WORD       long_b[2100];
 };
 
 /*** Compression ***/
 
 void init_compressor( struct Compressor *c );
 
-void compress_word( struct Compressor *c, UINT_32 word );
+void compress_word( struct Compressor *c, UINT_WORD word );
 void compress_obj( struct Compressor *c, obj item );
 
 /* returns the compressed size */
 
-UINT_32 write_compressed( struct Compressor *c, LSS *lss, UINT_32 rec );
+UINT_WORD write_compressed( struct Compressor *c, LSS *lss, UINT_WORD rec );
 
 void close_compressor( struct Compressor *c );
 
@@ -42,9 +42,9 @@ struct Decompressor {
   struct Compressor cstate;
 };
 
-void init_decompressor( struct Decompressor *d, LSS *lss, UINT_32 rec );
+void init_decompressor( struct Decompressor *d, LSS *lss, UINT_WORD rec );
 
-UINT_32 decompress_word( struct Decompressor *d );
+UINT_WORD decompress_word( struct Decompressor *d );
 obj decompress_obj( struct Decompressor *d );
 
 void close_decompressor( struct Decompressor *d );

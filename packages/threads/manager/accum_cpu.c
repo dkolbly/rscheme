@@ -25,7 +25,7 @@ static unsigned scale_table[USAGE_DIVS+1] =
 #define GAP_SEC      ((2000000+(USAGE_DIVS*USAGE_DELTA))/1000000)
 
 typedef int INT_32;
-typedef unsigned UINT_32;
+typedef unsigned UINT_WORD;
 
 struct sys_time {
   INT_32 sec, usec;
@@ -34,8 +34,8 @@ struct sys_time {
 struct thread_cpu_usage {
   struct sys_time t_base;
   struct sys_time total;
-  UINT_32         history[ USAGE_DIVS ];
-  UINT_32         accum;
+  UINT_WORD         history[ USAGE_DIVS ];
+  UINT_WORD         accum;
 };
 
 

@@ -28,19 +28,19 @@
 #define LRUMODEL_MAX_WORDS  (6200)
 #define LRUMODEL_MAX_CNTL   (6200)
 #define LRUMODEL_MAX_SHORT  (12300)
-#define LRUMODEL_BUFSIZE    (LRUMODEL_MAX_WORDS*sizeof(UINT_32) \
+#define LRUMODEL_BUFSIZE    (LRUMODEL_MAX_WORDS*sizeof(UINT_WORD) \
 			      +(LRUMODEL_MAX_CNTL+LRUMODEL_MAX_SHORT)) \
-                             /sizeof(UINT_32)
+                             /sizeof(UINT_WORD)
 
 /*** Compression ***/
 
 struct Compressor {
   UINT_8	*cntl_ptr;
   UINT_8	*short_ptr;
-  UINT_32       *long_ptr;
+  UINT_WORD       *long_ptr;
 
-  UINT_32       victim_0, victim_1;
-  UINT_32       cache[CACHE_LINES][ASSOCIATIVITY];
+  UINT_WORD       victim_0, victim_1;
+  UINT_WORD       cache[CACHE_LINES][ASSOCIATIVITY];
 
   struct RStore  *store;   /* the store we are compressing for */
 
@@ -54,13 +54,13 @@ struct Compressor {
    */
   UINT_8	*cntl_base;
   UINT_8	*short_base;
-  UINT_32       *long_base;
+  UINT_WORD       *long_base;
 
   UINT_8	*cntl_lim;  /* used for debugging, mostly */
   UINT_8	*short_lim;
-  UINT_32       *long_lim;
+  UINT_WORD       *long_lim;
 
-  UINT_32       worda_b[LRUMODEL_BUFSIZE]; /* word aligned buffer */
+  UINT_WORD       worda_b[LRUMODEL_BUFSIZE]; /* word aligned buffer */
 };
 
 void lru_init_compressor( struct Compressor *c );
@@ -99,29 +99,29 @@ struct Decompressor {
 	  VICTIM_0_SHIFT(c,w)
 
 
-static inline int valid_8( UINT_32 w )
+static inline int valid_8( UINT_WORD w )
 {
   INT_32 sw = w;
 
   return ((sw >= -128) && (sw <= 127));
 }
 
-static inline int valid_16( UINT_32 w )
+static inline int valid_16( UINT_WORD w )
 {
   return (w <= 0xFFFF);
 }
 
-static inline UINT_8 encode_4x2( UINT_32 w )
+static inline UINT_8 encode_4x2( UINT_WORD w )
 {
   return ((w >> 12) & 0xF0) + ((w >> 3) & 0xF);
 }
 
-static inline UINT_32 decode_4x2( UINT_8 b )
+static inline UINT_WORD decode_4x2( UINT_8 b )
 {
   return ((b << 12) & 0xF0000) + ((b & 0xF) << 3) + 3;
 }
 
-static inline int valid_4x2( UINT_32 w )
+static inline int valid_4x2( UINT_WORD w )
 {
   return (decode_4x2( encode_4x2( w ) ) == w);
 }
@@ -142,7 +142,7 @@ extern int lru_model_prefill[];
  *   map to 0 <= h < n
  */
 
-static inline int hash( UINT_32 k )
+static inline int hash( UINT_WORD k )
 {
   return ((k >> 16) + (k >> 12) + (k & 3)) & (CACHE_LINES-1);
 }

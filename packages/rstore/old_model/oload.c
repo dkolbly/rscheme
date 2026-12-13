@@ -24,7 +24,7 @@ struct Decompressor {
 
 static void init_decompressor( struct Decompressor *d, 
 			       LSS *lss,
-			       UINT_32 rec )
+			       UINT_WORD rec )
 {
   LSSAccess *a;
   zipbuf bufvec[2];
@@ -52,9 +52,9 @@ static void init_decompressor( struct Decompressor *d,
   d->limit = d->ptr + bytes;
 }
 
-static UINT_32 decompress_word( struct Decompressor *d )
+static UINT_WORD decompress_word( struct Decompressor *d )
 {
-  UINT_32 w;
+  UINT_WORD w;
 
   w = *(d->ptr)++ << 24;
   w += *(d->ptr)++ << 16;

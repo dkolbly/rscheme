@@ -7,7 +7,7 @@ struct VMPageRecord *build_indirect_page( struct RStore *store,
 					  struct PageRef *pr )
 {
   LSSAccess *a;
-  UINT_32  hdr[2], size;
+  UINT_WORD  hdr[2], size;
   char *data;
   obj itemv;
   zipbuf bufvec[3];
@@ -23,9 +23,9 @@ struct VMPageRecord *build_indirect_page( struct RStore *store,
 
   size = lss_access_bytes( a );
 
-  assert( size >= 2 * sizeof( UINT_32 ) );
+  assert( size >= 2 * sizeof( UINT_WORD ) );
 
-  size -= 2 * sizeof( UINT_32 );
+  size -= 2 * sizeof( UINT_WORD );
 
   bufvec[0].ptr = &hdr[0];
   bufvec[0].limit = &hdr[2];
@@ -64,10 +64,10 @@ struct VMPageRecord *build_indirect_page( struct RStore *store,
    */
 
 struct VMPageRecord *register_indirect_page( RStore *store,
-					     UINT_32 page_num,
+					     UINT_WORD page_num,
 					     obj itemv )
 {
-  UINT_32 id, i;
+  UINT_WORD id, i;
   struct VMPageRecord *vmpr = alloc_vmpr();
 
   id = page_num * 64;
@@ -110,7 +110,7 @@ void write_indirect_page_data( RStore *store,
 			       int instance_id,
 			       obj data )
 {
-  UINT_32 header[2];
+  UINT_WORD header[2];
   zipbuf vec[3];
 
   header[0] = type_id;

@@ -117,7 +117,7 @@
 {
 char c;
 int b, opcode = fx2int(op);
-UINT_32 i, len;
+UINT_WORD i, len;
 obj dest;
 
     COUNT_ARGS(4);

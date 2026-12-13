@@ -39,12 +39,12 @@
   unsigned char *inp;
   unsigned t;
 
-  UINT_32 a, b, c, d, e, f, g, h, T1, T2;
-  UINT_32 *H;
-  UINT_32 W[64];
+  UINT_WORD a, b, c, d, e, f, g, h, T1, T2;
+  UINT_WORD *H;
+  UINT_WORD W[64];
 
   inp = PTR_TO_DATAPTR( input ) + offset;
-  H = (UINT_32 *)PTR_TO_DATAPTR( state );
+  H = (UINT_WORD *)PTR_TO_DATAPTR( state );
 
   /* 6.2.2. 
      Step 2. Initialize the eight working variables with the (i-1)'s hash value:

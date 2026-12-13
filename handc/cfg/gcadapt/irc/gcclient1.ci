@@ -110,7 +110,7 @@ CI_DECL void IRC_clientUnstableRootIteratorInit( IRC_clientUnstableRootIterator 
 CI_DECL void *IRC_clientUnstableRootIteratorNext( IRC_clientUnstableRootIterator *i )
 {
 obj item, *stop;
-UINT_32 cr = VAL(continuation_reg);
+UINT_WORD cr = VAL(continuation_reg);
 obj *cache_iteration = i->stack_cache;
 
     if (!i->stack_cache || !in_stack_cache(continuation_reg))

@@ -185,7 +185,7 @@ static void traverse_all( void )
  **
  ************************************************************************/
 
-static void scan_as_gvec( obj item, UINT_32 offset, UINT_32 lim )
+static void scan_as_gvec( obj item, UINT_WORD offset, UINT_WORD lim )
 {
   obj *s, *limit;
 
@@ -293,7 +293,7 @@ static int scan_nothing( SaveQueue *q )
 static void cleanup_reference_objects( obj ref_vec, 
 				       obj *saved_class )
 {
-  UINT_32 i, n = SIZEOF_PTR(ref_vec) / SLOT(1);
+  UINT_WORD i, n = SIZEOF_PTR(ref_vec) / SLOT(1);
  
   if (n == 0)
     return;
@@ -323,7 +323,7 @@ static void setup_replacement_objects( obj rplc_tbl )
 
 static void cleanup_queued_objects( SaveQueue *q )
 {
-  UINT_32 i, n = q->count;
+  UINT_WORD i, n = q->count;
   struct queue_entry *p;
 
   for (i=0, p=q->contents; i<n; i++, p++)
@@ -332,7 +332,7 @@ static void cleanup_queued_objects( SaveQueue *q )
 
 static obj *setup_reference_objects( obj ref_vec )
 {
-  UINT_32 i, n = SIZEOF_PTR(ref_vec) / SLOT(1);
+  UINT_WORD i, n = SIZEOF_PTR(ref_vec) / SLOT(1);
   obj *saved_class;
 
   if (n == 0)
@@ -351,7 +351,7 @@ static obj *setup_reference_objects( obj ref_vec )
 
 static obj slurp_queue( SaveQueue *q )
 {
-  UINT_32 i, n = q->count;
+  UINT_WORD i, n = q->count;
   struct queue_entry *p;
   obj x;
   
@@ -364,7 +364,7 @@ static obj slurp_queue( SaveQueue *q )
 
 static void clear_part_descr_labels( SaveQueue *q )
 {
-  UINT_32 i, n = q->count;
+  UINT_WORD i, n = q->count;
   struct queue_entry *p;
 
   for (i=0, p=q->contents; i<n; i++, p++)
@@ -381,7 +381,7 @@ static void clear_part_descr_labels( SaveQueue *q )
 
 static obj assign_ref_queue_names( SaveQueue *q, obj name )
 {
-  UINT_32 i, n = q->count;
+  UINT_WORD i, n = q->count;
   struct queue_entry *p;
 
   for (i=0, p=q->contents; i<n; i++, p++)
@@ -406,7 +406,7 @@ static obj assign_ref_queue_names( SaveQueue *q, obj name )
 
 static obj assign_queue_names( SaveQueue *q, obj name )
 {
-  UINT_32 i, n = q->count;
+  UINT_WORD i, n = q->count;
   struct queue_entry *p;
 
   for (i=0, p=q->contents; i<n; i++, p++)
@@ -423,7 +423,7 @@ static void do_file_output( FILE *file_strm,
 			    obj refs_vec, obj ref_names, obj root )
 {
   unsigned i;
-  UINT_32 n;
+  UINT_WORD n;
 
   n = used_refs.count;
   for (i=0; i<NUM_CLASS_MODES; i++)
@@ -443,7 +443,7 @@ static void do_file_output( FILE *file_strm,
     {
       SaveQueue *(q[NUM_CLASS_MODES]);
       unsigned j, nq = 0;
-      UINT_32 cnt = 0;
+      UINT_WORD cnt = 0;
 
 #if DEBUG_SAVE
       printf( "mode2 = %d: ", useful_load2_modes[i] );

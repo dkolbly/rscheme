@@ -41,7 +41,7 @@ obj hashtable_copy( obj tbl );
 
 obj hashtable_keys_to_list( obj table );
 obj hashtable_values_to_list( obj table );
-UINT_32 hashtable_size( obj table );
+UINT_WORD hashtable_size( obj table );
 
 void hashtable_clear( obj table );
 

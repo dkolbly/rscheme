@@ -77,7 +77,7 @@
 
 (define (gen-slicer name setter?)
   (let ((p (open-output-string)))
-    (format p "    UINT_32 a, byte_len, byte_offset;\n")
+    (format p "    UINT_WORD a, byte_len, byte_offset;\n")
     (format p "    unsigned code;\n")
     (format p "    unsigned char *data;\n")
     (format p "    if (!BVEC_P(buf)) {\n")

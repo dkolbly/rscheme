@@ -84,24 +84,24 @@ enum load2_mode {
 #define IMAGE_VERSION_06_BOOT   (4)
 
 struct file_header {
-    XUINT_32		magic;
+    UINT_32		magic;
     				/* IMAGE_MAGIC_NUMBER */
-    XUINT_32		version;
+    UINT_32		version;
     				/* IMAGE_VERSION_NUMBER */
 
-    XUINT_32		load2_offset[NUM_LOAD2_MODES];
+    UINT_32		load2_offset[NUM_LOAD2_MODES];
     				/* offset to the list of objects
 				   to be swizzled in the given mode */
 
-    XUINT_32		load2_count[NUM_LOAD2_MODES];
+    UINT_32		load2_count[NUM_LOAD2_MODES];
     				/* number of objects
 				   to be swizzled in the given mode */
 
-    XUINT_32		entry_object_offt;
+    UINT_32		entry_object_offt;
     				/* entry point */
-    XUINT_32		num_objects;
+    UINT_32		num_objects;
     				/* number of object names in file */
-    XUINT_32		data_area_length;
+    UINT_32		data_area_length;
 				/* bytes taken up by data section */
 };
 

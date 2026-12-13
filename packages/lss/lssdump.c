@@ -12,7 +12,7 @@
 #include "lsspriv.h"
 #include "lssv3.h"
 
-typedef UINT_32 UINT_W;
+typedef UINT_WORD UINT_W;
 
 int RS_LPGC( unsigned cat_id, unsigned msg_id, const char *fmt, ... )
 {
@@ -314,7 +314,7 @@ static void vv_index( struct LSSRecordHeader *h, void *data )
 {
   struct LSSIndexEntries *ix = data;
   unsigned i;
-  UINT_32 base;
+  UINT_WORD base;
 
   base = h->recnum * INDEX_LINE_SIZE;
   printf( VVP"index line for %08x...\n", base );

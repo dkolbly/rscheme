@@ -48,7 +48,7 @@ void put_pixel( XImage *image, int x, int y, color_t pixel );
 void PerCharWidths( XFontStruct *font, 
 		       unsigned char *text_str, 
 		       unsigned *widths, 
-		       UINT_32 n );
+		       UINT_WORD n );
 
 
 struct text_rendition {
@@ -62,8 +62,8 @@ struct text_rendition {
   obj text;
   color_t text_color;
   color_t selection_color;
-  UINT_32 sel_from;
-  UINT_32 sel_to;
+  UINT_WORD sel_from;
+  UINT_WORD sel_to;
   obj     sel_bleed;
 };
 

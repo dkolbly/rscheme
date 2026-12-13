@@ -256,7 +256,7 @@
 
 #ifndef _H_RSCHEME_PLATFORM
 typedef long int INT_32;
-typedef unsigned long int UINT_32;
+typedef unsigned long int UINT_WORD;
 #endif
 
 typedef char BYTE;

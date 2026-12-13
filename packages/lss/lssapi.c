@@ -12,7 +12,7 @@ static int lssi_probe_file( const char *file, int writable, int *fmtv )
 {
   char *vsep, ffile[1024];
   int fd ;
-  UINT_32 magic_header[2];
+  UINT_WORD magic_header[2];
   int n;
   
   vsep = strchr( file, ':' );
@@ -26,9 +26,9 @@ static int lssi_probe_file( const char *file, int writable, int *fmtv )
   if (fd < 0)
     return -1;
 
-  n = read( fd, magic_header, sizeof( UINT_32 ) * 2 );
+  n = read( fd, magic_header, sizeof( UINT_WORD ) * 2 );
 
-  if (n == (sizeof( UINT_32 ) * 2))
+  if (n == (sizeof( UINT_WORD ) * 2))
     {
       switch (magic_header[0])
 	{
@@ -162,7 +162,7 @@ void lss_close( LSS *lss )
   lss->fn->close_meth( lss );
 }
 
-LSSAccess *lss_read_access( LSS *lss, UINT_32 recnum )
+LSSAccess *lss_read_access( LSS *lss, UINT_WORD recnum )
 {
   return lss->fn->read_access_meth( lss, recnum );
 }
@@ -177,7 +177,7 @@ void lss_read_release( LSS *lss, LSSAccess *a )
   lss->fn->read_release_meth( lss, a );
 }
 
-void lss_writev( LSS *lss, UINT_32 recnum, zipbuf *vec, zip_algorithm *use )
+void lss_writev( LSS *lss, UINT_WORD recnum, zipbuf *vec, zip_algorithm *use )
 {
   if (!lss->writable)
     lssi_signal_error( lss, LSSERR_READ_ONLY, "" );
@@ -196,17 +196,17 @@ LSS *lss_open( const char *file, int opts, ... )
   return lss;
 }
 
-UINT_32 lss_commit( LSS *lss, int flag )
+UINT_WORD lss_commit( LSS *lss, int flag )
 {
   return lss->fn->commit_meth( lss, flag );
 }
 
-UINT_32 *lss_get_record_index( LSS *lss, UINT_32 *cnt )
+UINT_WORD *lss_get_record_index( LSS *lss, UINT_WORD *cnt )
 {
   return lss->fn->get_index_meth( lss, cnt );
 }
 
-void lss_get_record_info( LSS *lss, UINT_32 record_num, 
+void lss_get_record_info( LSS *lss, UINT_WORD record_num, 
 			  struct LSSRecordInfo *info )
 {
   lss->fn->get_record_info_meth( lss, record_num, info );
@@ -381,7 +381,7 @@ char *strlsserror( int code )
     }
 }
 
-void lss_read_recnum( LSS *lss, void *buf, size_t len, UINT_32 recnum )
+void lss_read_recnum( LSS *lss, void *buf, size_t len, UINT_WORD recnum )
 {
   struct zipbuf v[2];
   LSSAccess *a;
@@ -407,7 +407,7 @@ void lss_read_recnum( LSS *lss, void *buf, size_t len, UINT_32 recnum )
   lss_read_release( lss, a );
 }
 
-void lss_write( LSS *lss, UINT_32 recnum, void *buf, size_t len, 
+void lss_write( LSS *lss, UINT_WORD recnum, void *buf, size_t len, 
 		zip_algorithm *use )
 {
   struct zipbuf v[2];
@@ -425,7 +425,7 @@ void lss_write( LSS *lss, UINT_32 recnum, void *buf, size_t len,
  *  src == dst is valid and acts like `touch'
  */
 
-size_t lss_copy_record( LSS *dst, LSS *src, UINT_32 recnum )
+size_t lss_copy_record( LSS *dst, LSS *src, UINT_WORD recnum )
 {
   return src->fn->copy_record_meth( src, dst, recnum );
 }
@@ -437,22 +437,22 @@ const char *lss_filename( LSS *lss, int vol_num )
   return lss->fn->filename_meth( lss, vol_num );
 }
 
-UINT_32 lss_find_record_on_vol( LSS *lss, unsigned mask, int pass )
+UINT_WORD lss_find_record_on_vol( LSS *lss, unsigned mask, int pass )
 {
   return lss->fn->find_vrecord_meth( lss, mask, pass );
 }
 
-int lss_alloc_recs( LSS *lss, UINT_32 minrec, UINT_32 count, UINT_32 *result )
+int lss_alloc_recs( LSS *lss, UINT_WORD minrec, UINT_WORD count, UINT_WORD *result )
 {
   return lss->fn->alloc_recs_meth( lss, minrec, count, result );
 }
 
-int lss_delete( LSS *lss, UINT_32 rec )
+int lss_delete( LSS *lss, UINT_WORD rec )
 {
   return lss->fn->delete_meth( lss, rec );
 }
 
-int lss_delete_recs( LSS *lss, UINT_32 first, UINT_32 count )
+int lss_delete_recs( LSS *lss, UINT_WORD first, UINT_WORD count )
 {
   unsigned i;
   int rc;

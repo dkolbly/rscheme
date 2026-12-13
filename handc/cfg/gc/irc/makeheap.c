@@ -85,7 +85,7 @@ static void letgo( void *p )
 #define letgo(p) free(p)
 #endif
 
-static void out_of_memory( struct IRC_Heap *h, UINT_32 size )
+static void out_of_memory( struct IRC_Heap *h, UINT_WORD size )
 {
   fprintf( stderr, 
 	   "FATAL ERROR: allocation failed trying to grow heap by %#lx\n",
@@ -112,7 +112,7 @@ void irc_std_free_big( struct IRC_Heap *h, IRC_Header *p )
   letgo( p );
 }
 
-IRC_Header *irc_std_alloc_big( struct IRC_Heap *h, UINT_32 size )
+IRC_Header *irc_std_alloc_big( struct IRC_Heap *h, UINT_WORD size )
 {
   IRC_Header *p;
 
@@ -350,7 +350,7 @@ void irc_init_gen( IRC_Heap *owner,
 IRC_SizeClass *(temp[NUM_LOGICAL_SIZE_CLASSES]);
 IRC_SizeClass **lsc, *psc;
 int i;
-UINT_32 lim;
+UINT_WORD lim;
 
     gen->heap = owner;
     gen->unmapped = 0;

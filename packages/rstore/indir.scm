@@ -58,7 +58,7 @@
  literals: ((& <string>))
 {
   access_t a;
-  UINT_32 hdr[2];
+  UINT_WORD hdr[2];
 
   lss_access( ps_store->lss, rec_num, &a );
 

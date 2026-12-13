@@ -103,8 +103,8 @@ obj os_path( obj path );
  *  if `msec' is 0, then signal an RSSIG_TIMEOUT immediately
  */
 
-void os_set_timer( UINT_32 msec );
-UINT_32 os_get_time_remaining( void );
+void os_set_timer( UINT_WORD msec );
+UINT_WORD os_get_time_remaining( void );
 
 /*
  *  os_halt_timer() must ensure that an RSSIG_TIMEOUT is not
@@ -112,7 +112,7 @@ UINT_32 os_get_time_remaining( void );
  *  it returns 0
  */
 
-UINT_32 os_halt_timer( void );
+UINT_WORD os_halt_timer( void );
 
 /*
  * sleep for up to `msec' milliseconds
@@ -123,7 +123,7 @@ UINT_32 os_halt_timer( void );
  *  a signal)
  */
 
-UINT_32 os_sleep( UINT_32 msec );
+UINT_WORD os_sleep( UINT_WORD msec );
    
 #if !HAVE_SETITIMER
 #ifndef TIMER_IS_MONOTONE_COUNTER
@@ -132,7 +132,7 @@ UINT_32 os_sleep( UINT_32 msec );
 #endif
 
 #ifdef TIMER_IS_MONOTONE_COUNTER
-extern UINT_32 system_timeout;
+extern UINT_WORD system_timeout;
 #endif
 
 /*

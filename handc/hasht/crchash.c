@@ -29,7 +29,7 @@
  **************************************************************************/
 
 #ifdef GEN_TABLE
-typedef unsigned UINT_32;
+typedef unsigned UINT_WORD;
 typedef unsigned char UINT_8;
 #else
 #include <rscheme/runtime.h>
@@ -39,7 +39,7 @@ typedef unsigned char UINT_8;
 #define tableBits (8)
 #define tableSize (1<<tableBits)
 
-static UINT_32 table[tableSize] = {
+static UINT_WORD table[tableSize] = {
   0x00000000U, 0x04c11db7U, 0x09823b6eU, 0x0d4326d9U, 0x130476dcU, 0x17c56b6bU,
   0x1a864db2U, 0x1e475005U, 0x2608edb8U, 0x22c9f00fU, 0x2f8ad6d6U, 0x2b4bcb61U,
   0x350c9b64U, 0x31cd86d3U, 0x3c8ea00aU, 0x384fbdbdU, 0x4c11db70U, 0x48d0c6c7U,
@@ -92,18 +92,18 @@ static UINT_32 table[tableSize] = {
 
 #define shiftAmt (crcBits-bytesize)
 
-#define crcHiBit (((UINT_32)1)<<(crcBits-1))
+#define crcHiBit (((UINT_WORD)1)<<(crcBits-1))
 #define crcMask  (((crcHiBit-1)<<1)+1)
 
 #define HASH_IN(byte) h = (table[ (h >> shiftAmt) ^ (byte) ] \
 			   ^ (h << bytesize)) \
                           & crcMask
 
-UINT_32 crc_hash( const void *bytes, UINT_32 length, int case_insense )
+UINT_WORD crc_hash( const void *bytes, UINT_WORD length, int case_insense )
 {
 const UINT_8 *p = (const UINT_8 *)bytes;
 UINT_8 ch, ign_bits = case_insense ? 0x20 : 0;
-UINT_32 i, h = 0;
+UINT_WORD i, h = 0;
 
     for (i=0; i<length; i++)
       {
@@ -113,10 +113,10 @@ UINT_32 i, h = 0;
     return h;
 }
 
-UINT_32 crc_hash_unicode( const UINT_16 *p, UINT_32 len )
+UINT_WORD crc_hash_unicode( const UINT_16 *p, UINT_WORD len )
 {
 UINT_16 ch;
-UINT_32 i, h = 0;
+UINT_WORD i, h = 0;
 
     for (i=0; i<len; i++)
       {
@@ -131,9 +131,9 @@ UINT_32 i, h = 0;
     return h;
 }
 
-UINT_32 crc_hash_int( UINT_32 num )
+UINT_WORD crc_hash_int( UINT_WORD num )
 {
-  UINT_32 h = 0;
+  UINT_WORD h = 0;
   UINT_8 ch;
 
   ch = num & 0xFF;             HASH_IN(ch);
@@ -143,9 +143,9 @@ UINT_32 crc_hash_int( UINT_32 num )
   return h;
 }
 
-UINT_32 crc_hash_int2( UINT_32 x, UINT_32 y )
+UINT_WORD crc_hash_int2( UINT_WORD x, UINT_WORD y )
 {
-  UINT_32 h = 0;
+  UINT_WORD h = 0;
   UINT_8 ch;
 
   ch = x & 0xFF;             HASH_IN(ch);
@@ -173,7 +173,7 @@ UINT_32 crc_hash_int2( UINT_32 x, UINT_32 y )
 
 void build_table( void )
 {
-  UINT_32 crcPoly_d = crcPoly;
+  UINT_WORD crcPoly_d = crcPoly;
   int j, d;
 
   table[0] = 0;
@@ -194,7 +194,7 @@ void build_table( void )
 }
 
 
-void row( UINT_32 *x, unsigned n )
+void row( UINT_WORD *x, unsigned n )
 {
 int j;
 
@@ -210,7 +210,7 @@ int j;
 int main( int argc, const char **argv )
 {
   int i;
-  UINT_32 *x;
+  UINT_WORD *x;
 
   build_table();
 

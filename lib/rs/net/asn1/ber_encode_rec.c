@@ -3,7 +3,7 @@
 #include <gmp.h>
 #include "ber.h"
 
-/*void SOP_write( obj port, const char *src, UINT_32 len );*/
+/*void SOP_write( obj port, const char *src, UINT_WORD len );*/
 
 
 static obj memstr( const void *data, unsigned len )
@@ -92,7 +92,7 @@ static unsigned emit_header_rev( unsigned char *p,
   }
 }
 
-static UINT_32 extract_uint_32_big( obj x )
+static UINT_WORD extract_uint_32_big( obj x )
 {
   if (OBJ_ISA_PTR_OF_CLASS( x, bignum_class )) {
     mpz_t zn;
@@ -108,7 +108,7 @@ static UINT_32 extract_uint_32_big( obj x )
   }
 }
 
-static inline UINT_32 extract_uint_32( obj x )
+static inline UINT_WORD extract_uint_32( obj x )
 {
   if (FIXNUM_P( x )) {
     if (FX_LT( x, ZERO )) {
@@ -130,7 +130,7 @@ unsigned ber_encode_oid( obj port, obj vec, obj *phash )
   unsigned major, minor;
   unsigned char *p0, *p, *buf;
   unsigned i;
-  UINT_32 hash = 0x1234567;
+  UINT_WORD hash = 0x1234567;
 
   /* an upper bound...
    *   (1) the header can be at most 6 octets

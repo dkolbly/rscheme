@@ -33,7 +33,7 @@ struct RSSIG_info {
   enum RSSIGNUM  signum;
   union {
     struct {
-      UINT_32  process_id;
+      UINT_WORD  process_id;
       int      status;
     } child_exited;
     struct {
@@ -41,7 +41,7 @@ struct RSSIG_info {
     } c_signal;
     struct {
       obj      finalize_list;
-      UINT_32  count;
+      UINT_WORD  count;
     } finalize;
     struct {
       obj       proc;
