@@ -105,7 +105,7 @@ obj the_class;
 SaveQueue *q;
 
     the_class = p->pob_class;
-    if (EQ(the_class,int2fx(1)))
+    if (EQ(the_class,rawint2fx(1)))
     {
       q = &used_refs;
       /*printf( "spot REF %08x\n", VAL(thing) );*/
@@ -344,7 +344,7 @@ static obj *setup_reference_objects( obj ref_vec )
       obj ref_item = gvec_ref( ref_vec, SLOT(i) );
       /*printf( "REF item %08x\n", VAL(ref_item) ); */
       saved_class[i] = PTR_TO_HDRPTR(ref_item)->pob_class;
-      PTR_TO_HDRPTR(ref_item)->pob_class = int2fx(1);
+      PTR_TO_HDRPTR(ref_item)->pob_class = rawint2fx(1);
     }
   return saved_class;
 }

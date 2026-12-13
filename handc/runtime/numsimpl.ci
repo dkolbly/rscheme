@@ -18,12 +18,12 @@ obj basic_plus( obj x, obj y )
     if (OBJ_ISA_FIXNUM(y))
       return FX_ADD(x,y);
     else if (LONGFLOAT_P(y))
-      return make_float( fx2int(x) + extract_float(y) );
+      return make_float( fx2rawint(x) + extract_float(y) );
     }
     else if (LONGFLOAT_P(x))
     {
 	if (OBJ_ISA_FIXNUM(y))
-	    return make_float( extract_float(x) + fx2int(y) );
+	    return make_float( extract_float(x) + fx2rawint(y) );
 	else if (LONGFLOAT_P(y))
 	    return make_float( extract_float(x) + extract_float(y) );
     }
@@ -39,12 +39,12 @@ obj basic_minus( obj x, obj y )
 	if (OBJ_ISA_FIXNUM(y))
 	    return FX_SUB(x,y);
 	else if (LONGFLOAT_P(y))
-	    return make_float( fx2int(x) - extract_float(y) );
+	    return make_float( fx2rawint(x) - extract_float(y) );
     }
     else if (LONGFLOAT_P(x))
     {
 	if (OBJ_ISA_FIXNUM(y))
-	    return make_float( extract_float(x) - fx2int(y) );
+	    return make_float( extract_float(x) - fx2rawint(y) );
 	else if (LONGFLOAT_P(y))
 	    return make_float( extract_float(x) - extract_float(y) );
     }
@@ -60,12 +60,12 @@ obj basic_mul( obj x, obj y )
 	if (OBJ_ISA_FIXNUM(y))
 	    return FX_MUL(x,y);
 	else if (LONGFLOAT_P(y))
-	    return make_float( fx2int(x) * extract_float(y) );
+	    return make_float( fx2rawint(x) * extract_float(y) );
     }
     else if (LONGFLOAT_P(x))
     {
 	if (OBJ_ISA_FIXNUM(y))
-	    return make_float( extract_float(x) * fx2int(y) );
+	    return make_float( extract_float(x) * fx2rawint(y) );
 	else if (LONGFLOAT_P(y))
 	    return make_float( extract_float(x) * extract_float(y) );
     }
@@ -78,14 +78,14 @@ obj basic_div( obj x, obj y )
     if (OBJ_ISA_FIXNUM(x))
     {
 	if (OBJ_ISA_FIXNUM(y))
-	    return make_float( (double)fx2int(x) / (double)fx2int(y) );
+	    return make_float( (double)fx2rawint(x) / (double)fx2rawint(y) );
 	else if (LONGFLOAT_P(y))
-	    return make_float( fx2int(x) / extract_float(y) );
+	    return make_float( fx2rawint(x) / extract_float(y) );
     }
     else if (LONGFLOAT_P(x))
     {
 	if (OBJ_ISA_FIXNUM(y))
-	    return make_float( extract_float(x) / fx2int(y) );
+	    return make_float( extract_float(x) / fx2rawint(y) );
 	else if (LONGFLOAT_P(y))
 	    return make_float( extract_float(x) / extract_float(y) );
     }
@@ -119,13 +119,13 @@ int basic_cmp( obj x, obj y )
 	}
       else if (LONGFLOAT_P(y))
 	{
-	  return float_cmp( (IEEE_64)fx2int(x), extract_float(y) );
+	  return float_cmp( (IEEE_64)fx2rawint(x), extract_float(y) );
 	}
     }
     else if (LONGFLOAT_P(x))
     {
 	if (OBJ_ISA_FIXNUM(y))
-	  return float_cmp( extract_float(x), (IEEE_64)fx2int(y) );
+	  return float_cmp( extract_float(x), (IEEE_64)fx2rawint(y) );
 	else if (LONGFLOAT_P(y))
 	  return float_cmp( extract_float(x), extract_float(y) );
     }
@@ -228,7 +228,7 @@ obj basic_quotient(obj x, obj y)
       scheme_error("type check failed: expected a fixnum, saw: ~s\n", 1, y);
       return ZERO;
     }
-    return int_quotient(fx2int(x), fx2int(y));
+    return int_quotient(fx2rawint(x), fx2rawint(y));
 }
 
 obj basic_remainder(obj x, obj y)
@@ -241,7 +241,7 @@ obj basic_remainder(obj x, obj y)
       scheme_error("type check failed: expected a fixnum, saw: ~s\n", 1, y);
       return ZERO;
     }
-    return int_remainder(fx2int(x), fx2int(y));
+    return int_remainder(fx2rawint(x), fx2rawint(y));
 }
 
 obj basic_modulo(obj x, obj y)
@@ -254,5 +254,5 @@ obj basic_modulo(obj x, obj y)
       scheme_error("type check failed: expected a fixnum, saw: ~s\n", 1, y);
       return ZERO;
     }
-    return int_modulo(fx2int(x), fx2int(y));
+    return int_modulo(fx2rawint(x), fx2rawint(y));
 }

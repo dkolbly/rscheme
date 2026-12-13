@@ -14,7 +14,7 @@ a
 ;;;@reprompt
 (define-glue (beast)
 {
-  REG0 = int2fx( 666 );
+  REG0 = rawint2fx( 666 );
   RETURN1();
 })
 (beast)

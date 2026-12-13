@@ -221,7 +221,7 @@ struct compress_context ctx;
 	p[0] -= ctx.left_in_buffer;
     }
     return make2( vector_class,
-    		  int2fx(ctx.buf.total_len - ctx.left_in_buffer), 
+    		  rawint2fx(ctx.buf.total_len - ctx.left_in_buffer), 
 		  ctx.buf.first_cell );
 }
 

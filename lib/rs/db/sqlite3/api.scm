@@ -103,7 +103,7 @@
   if (rc != SQLITE_OK) {
     obj eo = make3( TLREF(1), 
                     NIL_OBJ, 
-                    int2fx( rc ),
+                    rawint2fx( rc ),
                     raw_dbn );
     raise_error( eo );
   }
@@ -120,7 +120,7 @@
   if (rc != SQLITE_OK) {
     obj eo = make3( TLREF(0),
                     NIL_OBJ, 
-                    int2fx( rc ),
+                    rawint2fx( rc ),
                     make_string( sqlite3_errmsg( db ) ) );
     raise_error( eo );
   }
@@ -129,7 +129,7 @@
 
 (define-sqlite-glue (sqlite3-changes (db <sqlite3-database>))
 {
-  REG0 = int2fx( sqlite3_changes( db ) );
+  REG0 = rawint2fx( sqlite3_changes( db ) );
   RETURN1();
 })
 
@@ -143,7 +143,7 @@
     sqlite3 *db = sqlite3_db_handle( s );
     obj eo = make3( TLREF(0), 
                     NIL_OBJ, 
-                    int2fx( rc ),
+                    rawint2fx( rc ),
                     make_string( sqlite3_errmsg( db ) ) );
     raise_error( eo );
   }
@@ -162,7 +162,7 @@
     sqlite3 *db = sqlite3_db_handle( s );
     obj eo = make3( TLREF(0), 
                     NIL_OBJ, 
-                    int2fx( rc ),
+                    rawint2fx( rc ),
                     make_string( sqlite3_errmsg( db ) ) );
     raise_error( eo );
   }
@@ -196,7 +196,7 @@
                         &tail );
 
   if (rc != SQLITE_OK) {
-    obj eo = make3( TLREF(1), NIL_OBJ, int2fx( rc ), 
+    obj eo = make3( TLREF(1), NIL_OBJ, rawint2fx( rc ), 
                     cons( make_string( sqlite3_errmsg( db ) ),
                           cons( raw_offset, 
                                 cons( sql, NIL_OBJ ) ) ) );
@@ -214,7 +214,7 @@
     if ((offset == 0) && (n == string_length( sql ))) {
       text = sql;
     } else {
-      obj text_len = int2fx( n - offset );
+      obj text_len = rawint2fx( n - offset );
       text = make4( TLREF(2), sql, raw_offset, text_len, text_len );
     }
 
@@ -224,7 +224,7 @@
     objecttable_insert( tbl, obj_hash(x), x, x );
 
     REG0 = x;
-    REG1 = int2fx( n );
+    REG1 = rawint2fx( n );
     RETURN(2);
   }
 })
@@ -240,7 +240,7 @@
     RETURN1();
   } else if (rc != SQLITE_DONE) {
     sqlite3 *db = sqlite3_db_handle( s );
-    obj eo = make3( TLREF(0), NIL_OBJ, int2fx( rc ), 
+    obj eo = make3( TLREF(0), NIL_OBJ, rawint2fx( rc ), 
                     make_string( sqlite3_errmsg( db ) ) );
     raise_error( eo );
     RETURN0();
@@ -259,10 +259,10 @@
 
   if (arg_count_reg != (1+sqlite3_bind_parameter_count( s ))) {
     obj eo;
-    eo = make3( TLREF(0), NIL_OBJ, int2fx( SQLITE_ERROR ),
+    eo = make3( TLREF(0), NIL_OBJ, rawint2fx( SQLITE_ERROR ),
                 cons( LITERAL(1), 
-                      cons( int2fx( arg_count_reg-1 ),
-                            cons( int2fx( sqlite3_bind_parameter_count( s ) ),
+                      cons( rawint2fx( arg_count_reg-1 ),
+                            cons( rawint2fx( sqlite3_bind_parameter_count( s ) ),
                                   NIL_OBJ ) ) ) );
     raise_error( eo );
   }
@@ -278,11 +278,11 @@
       obj eo;
       sqlite3 *db = sqlite3_db_handle( s );
 
-      eo = make3( TLREF(0), NIL_OBJ, int2fx( SQLITE_ERROR ),
+      eo = make3( TLREF(0), NIL_OBJ, rawint2fx( SQLITE_ERROR ),
                   cons( (rc == -1) 
                         ? LITERAL(1) 
                         : make_string( sqlite3_errmsg( db ) ),
-                        cons( int2fx( i ),
+                        cons( rawint2fx( i ),
                               cons( reg_ref(i), NIL_OBJ ) ) ) );
       raise_error( eo );
     }
@@ -336,7 +336,7 @@
     APPLYF( n, the_fn );
   } else if (rc != SQLITE_DONE) {
     sqlite3 *db = sqlite3_db_handle( st );
-    obj eo = make3( TLREF(0), NIL_OBJ, int2fx( rc ), 
+    obj eo = make3( TLREF(0), NIL_OBJ, rawint2fx( rc ), 
                     make_string( sqlite3_errmsg( db ) ) );
     raise_error( eo );
     RETURN0();

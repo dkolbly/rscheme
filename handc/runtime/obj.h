@@ -189,8 +189,8 @@ enum unique_object_tag {
 
 #define FX_ADD(x,y)		OBJ(IVAL(x)+IVAL(y))
 #define FX_SUB(x,y)		OBJ(IVAL(x)-IVAL(y))
-#define FX_MUL(x,y)		OBJ(IVAL(x)*fx2int(y))
-#define FX_DIV(x,y)		int2fx(IVAL(x)/IVAL(y))
+#define FX_MUL(x,y)		OBJ(IVAL(x)*fx2rawint(y))
+#define FX_DIV(x,y)		rawint2fx(IVAL(x)/IVAL(y))
 
 #define FX_AND(x,y)		OBJ(VAL(x)&VAL(y))
 #define FX_OR(x,y)		OBJ(VAL(x)|VAL(y))
@@ -211,8 +211,8 @@ enum unique_object_tag {
 #define FXWORDS_TO_RIBYTES(x)	(VAL(x)*(SLOT(1)>>PRIMARY_TAG_SIZE))
 #endif
 
-#define fx2int(x)		FIXNUM_TO_RAWINT(x)
-#define int2fx(x)		RAWINT_TO_FIXNUM(x)
+#define fx2rawint(x)		FIXNUM_TO_RAWINT(x)
+#define rawint2fx(x)		RAWINT_TO_FIXNUM(x)
 
 /************************* IMMOBs *************************/
 
@@ -274,13 +274,13 @@ enum unique_object_tag {
  */
 
 #define HALF_WORD_MASK          ((1UL<<(WORD_SIZE_BITS/2))-1)
-#define OBJ_HIGH_HALF_FX(x)     int2fx( HALF_WORD_MASK & \
+#define OBJ_HIGH_HALF_FX(x)     rawint2fx( HALF_WORD_MASK & \
 					(VAL(x) >> (WORD_SIZE_BITS/2) ))
-#define OBJ_LOW_HALF_FX(x)      int2fx( HALF_WORD_MASK & VAL(x) )
+#define OBJ_LOW_HALF_FX(x)      rawint2fx( HALF_WORD_MASK & VAL(x) )
 
-#define OBJ_FROM_HI_LO(hi,lo)   OBJ(((fx2int(hi) & HALF_WORD_MASK) \
+#define OBJ_FROM_HI_LO(hi,lo)   OBJ(((fx2rawint(hi) & HALF_WORD_MASK) \
 				     << (WORD_SIZE_BITS/2)) \
-				    + (fx2int(lo) & HALF_WORD_MASK))
+				    + (fx2rawint(lo) & HALF_WORD_MASK))
 
 #ifndef __TURBOC__
 #define JUMP_ADDR_TO_OBJ(x)	OBJ((UINT_WORD)(x))

@@ -14,7 +14,7 @@ int the_delayed_callback( ClientData data, Tcl_Interp *interp,
     {
       const char *a = argv[--argc];
       if (isdigit(a[0]) || a[0] == '-')
-	item = int2fx( atoi(a) );
+	item = rawint2fx( atoi(a) );
       else
 	item = make_string(a);
       info = cons( item, info );

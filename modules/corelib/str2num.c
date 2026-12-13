@@ -218,6 +218,6 @@ UINT_8 *str = (UINT_8*)str_in;
 	  }
 	v = v * radix + i;
       }
-    return int2fx( neg ? -v : v );
+    return rawint2fx( neg ? -v : v );
 }
 

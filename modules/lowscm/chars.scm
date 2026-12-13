@@ -113,7 +113,7 @@ int i;
     if (!OBJ_ISA_FIXNUM(value) || !OBJ_ISA_FIXNUM(bit))
         scheme_error( "(bit-ref ~s ~s): invalid arg", 2, value, bit );
 
-    i = fx2int(bit);
+    i = fx2rawint(bit);
     if (i < 0 || i >= 30)
 	scheme_error( "bit-ref: bit ~d is invalid", 1, bit );
 
@@ -132,7 +132,7 @@ int i;
     if (!OBJ_ISA_FIXNUM(value) || !OBJ_ISA_FIXNUM(bit))
         scheme_error( "(bit-set! ~s ~s): invalid arg", 2, value, bit );
 
-    i = fx2int(bit);
+    i = fx2rawint(bit);
 
     if (i < 0 || i >= 30)
 	scheme_error( "bit-set: bit ~d is invalid", 1, bit );

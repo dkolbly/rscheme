@@ -232,7 +232,7 @@
   struct sockaddr_in *a = (struct sockaddr_in *)PTR_TO_DATAPTR( saddr );
   int rc, fd;
 
-  fd = fx2int( gvec_ref( sock, INITIATOR_SOCKET_FILEDES ) );
+  fd = fx2rawint( gvec_ref( sock, INITIATOR_SOCKET_FILEDES ) );
   rc = connect( fd, (struct sockaddr *)a, SIZEOF_PTR( saddr ) );
 
   if (rc < 0) {
@@ -242,7 +242,7 @@
        SAVE_CONT1( connect_fin );
        SWITCH_THREAD( sock, TSTATE_BLOCKED );
      } else {
-       REG0 = cons( int2fx( 0 ), int2fx( errno ) );
+       REG0 = cons( rawint2fx( 0 ), rawint2fx( errno ) );
        RETURN1();
      }
   } else {

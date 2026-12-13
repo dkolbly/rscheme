@@ -38,7 +38,7 @@ int get_current_thread_id( void )
   if (EQ( t, ZERO )) {
     return -1;
   } else {
-    return fx2int( gvec_ref( t, THREAD_NUMBER ) );
+    return fx2rawint( gvec_ref( t, THREAD_NUMBER ) );
   }
 }
 
@@ -596,7 +596,7 @@ static void find_and_notify_bad_fd( void )
 	{
 	  obj mbox = gvec_ref( EVENT_TARGET(p), MBOX_INPUT_PORT_MBOX );
 	  ksend_mailbox( mbox, 
-			 make_os_error( "fcntl", 1, int2fx(p->data.fd) ));
+			 make_os_error( "fcntl", 1, rawint2fx(p->data.fd) ));
 	  free_read_event( p );
 	  return;
 	}
@@ -630,7 +630,7 @@ obj handle_select_event( struct sys_event *e,
   if (e->data.select.flags & SELECT_EVENT_HAS_READ) {
     for (i=0; i<FD_SETSIZE; i++) {
       if (FD_ISSET( i, &e->data.select.r ) && FD_ISSET( i, r )) {
-        rlist = cons( int2fx( i ), rlist );
+        rlist = cons( rawint2fx( i ), rlist );
         match = 1;
         (*num_fd)--;
         if ((*num_fd) == 0) goto short_circuit;
@@ -641,7 +641,7 @@ obj handle_select_event( struct sys_event *e,
   if (e->data.select.flags & SELECT_EVENT_HAS_WRITE) {
     for (i=0; i<FD_SETSIZE; i++) {
       if (FD_ISSET( i, &e->data.select.w ) && FD_ISSET( i, w )) {
-        wlist = cons( int2fx( i ), wlist );
+        wlist = cons( rawint2fx( i ), wlist );
         match = 1;
         (*num_fd)--;
         if ((*num_fd) == 0) goto short_circuit;
@@ -651,7 +651,7 @@ obj handle_select_event( struct sys_event *e,
   if (e->data.select.flags & SELECT_EVENT_HAS_EXCEPTION) {
     for (i=0; i<FD_SETSIZE; i++) {
       if (FD_ISSET( i, &e->data.select.x ) && FD_ISSET( i, x )) {
-        xlist = cons( int2fx( i ), xlist );
+        xlist = cons( rawint2fx( i ), xlist );
         match = 1;
         (*num_fd)--;
         if ((*num_fd) == 0) goto short_circuit;
@@ -1027,8 +1027,8 @@ static obj handle_connect_event( struct sys_event *e, obj to_do )
 
   mark_thread_ready_1( waiter,
                        (rc == 0) 
-                       ? int2fx( err ) 
-                       : cons( int2fx( 1 ), int2fx( x ) ) );
+                       ? rawint2fx( err ) 
+                       : cons( rawint2fx( 1 ), rawint2fx( x ) ) );
   return to_do;
 }
 
@@ -1049,13 +1049,13 @@ static obj handle_accept_event( struct sys_event *e, obj to_do )
 
       addr = bvec_alloc( n, byte_vector_class );
       memcpy( PTR_TO_DATAPTR(addr), temp, n );
-      item = cons( int2fx(fd), addr );
+      item = cons( rawint2fx(fd), addr );
     }
   else
     {
       if (DEBUG_UNCOMMON_CASES)
         printf( "accept: %s\n", strerror(errno) );
-      item = make_os_error("accept", 1, int2fx(e->data.fd));
+      item = make_os_error("accept", 1, rawint2fx(e->data.fd));
       free_accept_event(e);
     }
   ksend_mailbox( mbox, item );
@@ -1091,7 +1091,7 @@ static obj handle_recv_event( struct sys_event *e, obj to_do )
           ksend_mailbox( mbox,
                          make_os_error( "recvfrom",
                                         1,
-                                        int2fx( e->data.fd )) );
+                                        rawint2fx( e->data.fd )) );
           /* deallocate the event... if the file should still be
            * read from, then it will have to be re-registered
            */
@@ -1142,7 +1142,7 @@ static obj handle_std_read_event( struct sys_event *e, obj to_do )
 	    {
 	      /* error condition... */
 	      ksend_mailbox( mbox,
-			     make_os_error("read",1,int2fx(e->data.fd)) );
+			     make_os_error("read",1,rawint2fx(e->data.fd)) );
 	      /* deallocate the event... if the file should still be
 	       * read from, then it will have to be re-registered
 	       */

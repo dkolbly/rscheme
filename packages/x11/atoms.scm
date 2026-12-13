@@ -115,7 +115,7 @@
       lst = NIL_OBJ;
       for (i=n; i>0; )
 	{
-	  obj key = int2fx(a[--i]);
+	  obj key = rawint2fx(a[--i]);
 	  atom = objecttable_lookup( tbl, key, key );
 	  if (EQ(atom,FALSE_OBJ))
 	    atom = key;
@@ -175,7 +175,7 @@
     RETURN1();
   } else {
     REG0 = make2( TLREF(0),
-		  int2fx( a ),
+		  rawint2fx( a ),
 		  raw_name );
     APPLY(1,TLREF(1));
   }

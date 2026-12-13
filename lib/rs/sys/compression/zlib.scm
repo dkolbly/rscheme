@@ -38,11 +38,11 @@
       }
     else
       {
-        scheme_error( "bvec-uncompress: error ~d", 1, int2fx( rc ) );
+        scheme_error( "bvec-uncompress: error ~d", 1, rawint2fx( rc ) );
       }
   } while (rc != Z_STREAM_END);
   inflateEnd( &strm );
-  REG0 = int2fx( zipped );
+  REG0 = rawint2fx( zipped );
   RETURN1();
 })
 
@@ -77,7 +77,7 @@
 
   if (FIXNUM_P(level))
     {
-      lvl = fx2int( level );
+      lvl = fx2rawint( level );
       if (lvl < Z_NO_COMPRESSION)
         lvl = Z_NO_COMPRESSION;
       else if (lvl > Z_BEST_COMPRESSION)
@@ -105,11 +105,11 @@
       }
     else
       {
-        scheme_error( "bvec-compress: error ~d", 1, int2fx( rc ) );
+        scheme_error( "bvec-compress: error ~d", 1, rawint2fx( rc ) );
       }
   } while (rc != Z_STREAM_END);
   deflateEnd( &strm );
-  REG0 = int2fx( zipped );
+  REG0 = rawint2fx( zipped );
   RETURN1();
 })
 

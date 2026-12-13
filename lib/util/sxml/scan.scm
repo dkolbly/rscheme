@@ -79,9 +79,9 @@
     REG0 = ZERO;
     RETURN1();
   } else {
-    REG0 = int2fx( tc );
+    REG0 = rawint2fx( tc );
     REG1 = r;
-    REG2 = int2fx( i );
+    REG2 = rawint2fx( i );
     RETURN(3);
   }
 })
@@ -112,9 +112,9 @@
     REG0 = ZERO;
     RETURN1();
   } else if (i > offset) {
-    REG0 = int2fx( tc );
+    REG0 = rawint2fx( tc );
     REG1 = r;
-    REG2 = int2fx( i );
+    REG2 = rawint2fx( i );
     RETURN(3);
   } else {
     RETURN0();

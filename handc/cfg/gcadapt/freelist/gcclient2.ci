@@ -58,7 +58,7 @@ extern rs_bool CLASS_P( obj );
 	    p++;
 	}
     }
-    else if (EQ(type,int2fx(3))) /* a slot[0]-is-weak object */
+    else if (EQ(type,rawint2fx(3))) /* a slot[0]-is-weak object */
     {
 	printf( "weak pointers in: %#x\n", VAL(item) );
         p = (obj *)PTR_TO_DATAPTR(item);

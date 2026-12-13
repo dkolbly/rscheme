@@ -262,7 +262,7 @@ obj dequeue_memq( obj deq, obj item )
 
   while (i != b) {
     if (EQ(gvec_read( state, i ),item)) {
-      return int2fx( j );
+      return rawint2fx( j );
     }
     i += SLOT(1);
     if (i >= lim) {

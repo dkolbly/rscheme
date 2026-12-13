@@ -148,7 +148,7 @@
       int v;
       len = sizeof v;
       rc = getsockopt( fd, level, opt, (void *)&v, &len );
-      REG0 = int2fx(v);
+      REG0 = rawint2fx(v);
     }
   else if (EQ(type,LITERAL(3)))
     {
@@ -164,7 +164,7 @@
 
       rc = getsockopt( fd, level, opt, (void *)&v, &len );
       if (v.l_onoff)
-	REG0 = int2fx(v.l_linger);
+	REG0 = rawint2fx(v.l_linger);
       else
 	REG0 = FALSE_OBJ;
     }

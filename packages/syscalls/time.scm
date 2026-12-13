@@ -72,14 +72,14 @@
   struct tm *tm;
 
   tm = calendar_time( t, localq );
-  REG0 = int2fx( tm->tm_year );
-  REG1 = int2fx( tm->tm_mon );
-  REG2 = int2fx( tm->tm_mday );
-  REG3 = int2fx( tm->tm_hour );
-  REG4 = int2fx( tm->tm_min );
-  REG5 = int2fx( tm->tm_sec );
-  REG6 = int2fx( tm->tm_yday );
-  REG7 = int2fx( tm->tm_wday );
+  REG0 = rawint2fx( tm->tm_year );
+  REG1 = rawint2fx( tm->tm_mon );
+  REG2 = rawint2fx( tm->tm_mday );
+  REG3 = rawint2fx( tm->tm_hour );
+  REG4 = rawint2fx( tm->tm_min );
+  REG5 = rawint2fx( tm->tm_sec );
+  REG6 = rawint2fx( tm->tm_yday );
+  REG7 = rawint2fx( tm->tm_wday );
   REG8 = tm->tm_isdst ? TRUE_OBJ : FALSE_OBJ;
   RETURN(9);
 })
@@ -95,7 +95,7 @@
 
   if (arg_count_reg > 3)
     scheme_error( "time->string: expected 1-3 arguments, got ~d",
-		  1, int2fx(arg_count_reg) );
+		  1, rawint2fx(arg_count_reg) );
 
   if (arg_count_reg == 3)
     localq = truish( REG2 );
@@ -146,7 +146,7 @@ struct scheme_time t;
   if (OBJ_ISA_FIXNUM(isec))
     {
       t.usec = 0;
-      t.sec = fx2int(isec);
+      t.sec = fx2rawint(isec);
       REG0 = make_time( &t, TLREF(0) );
     }
   else if (LONGFLOAT_P(isec))
@@ -197,14 +197,14 @@ struct scheme_time t;
 
 (define-syscall-glue (time-microseconds (t <time>))
 {
-  REG0 = int2fx( t->usec );
+  REG0 = rawint2fx( t->usec );
   RETURN1();
 })
 
 (define-syscall-glue (time->epoch-seconds (t <time>))
 {
   if (t->usec == 0 && (t->sec < (1<<29)))
-    REG0 = int2fx(t->sec);
+    REG0 = rawint2fx(t->sec);
   else
     REG0 = make_float( t->usec * 1.0e-06 + t->sec );
   RETURN1();
@@ -213,7 +213,7 @@ struct scheme_time t;
 (define-syscall-glue (interval->seconds (dt <interval>))
 {
   if (dt->usec == 0 && (dt->sec < (1<<29)))
-    REG0 = int2fx(dt->sec);
+    REG0 = rawint2fx(dt->sec);
   else
     REG0 = make_float( dt->usec * 1.0e-06 + dt->sec );
   RETURN1();
@@ -368,7 +368,7 @@ struct scheme_time r;
     rel = 1;
   else
     rel = 2;
-  REG0 = rb_to_bo( fx2int(req) & rel );
+  REG0 = rb_to_bo( fx2rawint(req) & rel );
   RETURN1();
 })
 

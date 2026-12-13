@@ -99,14 +99,14 @@
   if (ret) {
     raise_error( make2( TLREF(0), NIL_OBJ, make_string( ret ) ) );
   }
-  REG0 = int2fx( brect[0] );  /* llx */
-  REG1 = int2fx( brect[1] );  /* lly */
-  REG2 = int2fx( brect[2] );  /* lrx */
-  REG3 = int2fx( brect[3] );  /* lry */
-  REG4 = int2fx( brect[4] );  /* urx */
-  REG5 = int2fx( brect[5] );  /* ury */
-  REG6 = int2fx( brect[6] );  /* ulx */
-  REG7 = int2fx( brect[7] );  /* uly */
+  REG0 = rawint2fx( brect[0] );  /* llx */
+  REG1 = rawint2fx( brect[1] );  /* lly */
+  REG2 = rawint2fx( brect[2] );  /* lrx */
+  REG3 = rawint2fx( brect[3] );  /* lry */
+  REG4 = rawint2fx( brect[4] );  /* urx */
+  REG5 = rawint2fx( brect[5] );  /* ury */
+  REG6 = rawint2fx( brect[6] );  /* ulx */
+  REG7 = rawint2fx( brect[7] );  /* uly */
   RETURN(8);
 })
 
@@ -136,7 +136,7 @@
                                     (x <raw-int>)
                                     (y <raw-int>))
 {
-  REG0 = int2fx( gdImageGetPixel( img, x, y ) );
+  REG0 = rawint2fx( gdImageGetPixel( img, x, y ) );
   RETURN1();
 })
 
@@ -145,7 +145,7 @@
                                         (g <raw-int>)
                                         (b <raw-int>))
 {
-  REG0 = int2fx( gdImageColorResolve( img, r, g, b ) );
+  REG0 = rawint2fx( gdImageColorResolve( img, r, g, b ) );
   RETURN1();
 })
 
@@ -157,25 +157,25 @@
 
 #if TRUE_COLOR_SUPPORT
   if (img->truecolor) {
-    REG0 = int2fx( gdTrueColorGetRed( color ) );
-    REG1 = int2fx( gdTrueColorGetGreen( color ) );
-    REG2 = int2fx( gdTrueColorGetBlue( color ) );
-    REG3 = int2fx( gdTrueColorGetAlpha( color ) );
+    REG0 = rawint2fx( gdTrueColorGetRed( color ) );
+    REG1 = rawint2fx( gdTrueColorGetGreen( color ) );
+    REG2 = rawint2fx( gdTrueColorGetBlue( color ) );
+    REG3 = rawint2fx( gdTrueColorGetAlpha( color ) );
     RETURN(4);
   } else 
 #endif
   if ((color > 0) && (color < img->colorsTotal) 
       && !img->open[color]) {
-    REG0 = int2fx( img->red[color] );
-    REG1 = int2fx( img->green[color] );
-    REG2 = int2fx( img->blue[color] );
+    REG0 = rawint2fx( img->red[color] );
+    REG1 = rawint2fx( img->green[color] );
+    REG2 = rawint2fx( img->blue[color] );
     if (color == img->transparent) {
-      REG3 = int2fx( 127 );             /* transparent */
+      REG3 = rawint2fx( 127 );             /* transparent */
     } else {
 #if ALPHA_CHANNEL_SUPPORT
-      REG3 = int2fx( img->alpha[color] );
+      REG3 = rawint2fx( img->alpha[color] );
 #else
-      REG3 = int2fx( 0 );               /* opaque */
+      REG3 = rawint2fx( 0 );               /* opaque */
 #endif
     }
     RETURN(4);
@@ -202,7 +202,7 @@
                                          (g <raw-int>)
                                          (b <raw-int>))
 {
-  REG0 = int2fx( gdImageColorAllocate( img, r, g, b ) );
+  REG0 = rawint2fx( gdImageColorAllocate( img, r, g, b ) );
   RETURN1();
 })
 
@@ -221,8 +221,8 @@
 
 (define-gd-glue (gd-image-size (img <gd-image-ptr>))
 {
-  REG0 = int2fx( gdImageSX(img) );
-  REG1 = int2fx( gdImageSX(img) );
+  REG0 = rawint2fx( gdImageSX(img) );
+  REG1 = rawint2fx( gdImageSX(img) );
   RETURN(2);
 })
 

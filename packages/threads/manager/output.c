@@ -3,14 +3,14 @@
 #include <string.h>
 #include "rs_sys_threads_manager_p.h"
 
-#define GET_FD(port)  ((int)fx2int( gvec_ref( port, QOUT_FD ) ))
+#define GET_FD(port)  ((int)fx2rawint( gvec_ref( port, QOUT_FD ) ))
 #define HAS_EVENT_Q(port) (!EQ( gvec_ref( port, QOUT_EVENT ), ZERO ))
-#define GET_BLOCK_SIZE(port) fx2int( gvec_ref( port, QOUT_BLOCK_SIZE ) )
+#define GET_BLOCK_SIZE(port) fx2rawint( gvec_ref( port, QOUT_BLOCK_SIZE ) )
 #define GET_BUFFER(port) gvec_ref( port, QOUT_BUFFER )
-#define GET_BUFFER_IX(port) fx2int( gvec_ref( port, QOUT_BUFFER_INDEX ) )
+#define GET_BUFFER_IX(port) fx2rawint( gvec_ref( port, QOUT_BUFFER_INDEX ) )
 #define SET_BUFFER(port,b) gvec_write_ptr( port, QOUT_BUFFER, b )
 #define SET_BUFFER_IX(port,ix) gvec_write_non_ptr( port, QOUT_BUFFER_INDEX, \
-                                                   int2fx(ix) )
+                                                   rawint2fx(ix) )
 #define GET_PENDING_WRITES(port) gvec_ref( port, QOUT_PENDING_WRITES )
 #define CREATE_EVENT_THRESHOLD(port) (GET_BLOCK_SIZE(port)/2)
 #define GET_FLUSH_ON_NL(port)  (gvec_ref( port, QOUT_FLUSH_ON_NL ))
@@ -65,7 +65,7 @@ static int do_write( obj port, UINT_8 *bytes, int len )
 	printf( " fd %d: error writing %d bytes: %d\n", 
 		GET_FD(port), len, errno );
       if (!HAS_EVENT_Q(port))
-	os_error( "write", 1, int2fx(GET_FD(port)) );
+	os_error( "write", 1, rawint2fx(GET_FD(port)) );
       return -1;
     }
   if (DEBUG_QUEUED_WRITES)
@@ -179,7 +179,7 @@ static rs_bool write_to_flush( struct OutputCursor *c, rs_bool flush_q )
           }
 	  mk_event( c->port );
           /* transfer the current buffer to the PENDING_WRITES queue */
-	  enq_wr( c->port, buf, int2fx(n), int2fx(len) );
+	  enq_wr( c->port, buf, rawint2fx(n), rawint2fx(len) );
           /* and create a new current buffer */
 	  new_buffer( c );
 	}
@@ -236,7 +236,7 @@ static rs_bool flush_buffer( struct OutputCursor *c, rs_bool wflush )
       if (DEBUG_QUEUED_WRITES) {
         printf( "  flush_buffer: %d bytes at +0\n", len );
       }
-      enq_wr( c->port, buf, ZERO, int2fx(len) );
+      enq_wr( c->port, buf, ZERO, rawint2fx(len) );
       new_buffer( c );
       return YES;
     }
@@ -263,12 +263,12 @@ static void q_big_write( struct OutputCursor *c,
       memcpy( byte_string_text(str), ptr, len );
       ptr = byte_string_text(str);
       from = ZERO;
-      to = int2fx(len);
+      to = rawint2fx(len);
     }
   else
     {
-      from = int2fx( ptr - byte_string_text(str) );
-      to = FX_ADD( from, int2fx(len) );
+      from = rawint2fx( ptr - byte_string_text(str) );
+      to = FX_ADD( from, rawint2fx(len) );
     }
   enq_wr( c->port, str, from, to );
 }
@@ -437,7 +437,7 @@ static void c_writev( struct OutputCursor *c, obj vec )
 	  char temp[30];
 	  int n;
 
-	  n = sprintf( temp, "%ld", fx2int(item) );
+	  n = sprintf( temp, "%ld", fx2rawint(item) );
 	  write_bytes( c, FALSE_OBJ, temp, n );
 	}
       else if (VECTOR_P(item))
@@ -515,7 +515,7 @@ rs_bool qout_flush( obj port )
         if (DEBUG_QUEUED_WRITES) {
           printf( "  qout_flush: %d bytes at +0\n", n );
         }
-        enq_wr( port, GET_BUFFER(port), ZERO, int2fx(n) );
+        enq_wr( port, GET_BUFFER(port), ZERO, rawint2fx(n) );
         SET_BUFFER( port, alloc_buf( port ) );
         SET_BUFFER_IX( port, 0 );
       }
@@ -563,8 +563,8 @@ static void dispatch_write_error( obj port, obj err )
 	      obj str = gvec_ref( top, SLOT(0) );
 	      int from, to, len;
 
-	      from = fx2int( gvec_ref( top, SLOT(1) ) );
-	      to = fx2int( gvec_ref( top, SLOT(2) ) );
+	      from = fx2rawint( gvec_ref( top, SLOT(1) ) );
+	      to = fx2rawint( gvec_ref( top, SLOT(2) ) );
 	      
 	      len = to - from;
 	      
@@ -600,7 +600,7 @@ obj handle_std_write_event( struct sys_event *e, obj to_do )
 
   if (DEBUG_QUEUED_WRITES)
     printf( " fd %d is writable: %ld write items pending\n",
-	    GET_FD(port), fx2int( dequeue_count(deq) ) );
+	    GET_FD(port), fx2rawint( dequeue_count(deq) ) );
 
   assert( !dequeue_empty(deq) );
 
@@ -625,8 +625,8 @@ obj handle_std_write_event( struct sys_event *e, obj to_do )
 	  UINT_8 *p;
 
 	  str = gvec_ref( top, SLOT(0) );
-	  from = fx2int( gvec_ref( top, SLOT(1) ) );
-	  to = fx2int( gvec_ref( top, SLOT(2) ) );
+	  from = fx2rawint( gvec_ref( top, SLOT(1) ) );
+	  to = fx2rawint( gvec_ref( top, SLOT(2) ) );
 
 	  p = byte_string_text(str);
 	  len = to - from;
@@ -646,7 +646,7 @@ obj handle_std_write_event( struct sys_event *e, obj to_do )
 		  if (DEBUG_QUEUED_WRITES)
 		    printf( "                    ERROR IN WRITE\n" );
 
-		  err = make_os_error( "write", 1, int2fx(e->data.fd) );
+		  err = make_os_error( "write", 1, rawint2fx(e->data.fd) );
 		  free_write_event(e);
 
 		  if (EQ(proc,FALSE_OBJ))
@@ -663,7 +663,7 @@ obj handle_std_write_event( struct sys_event *e, obj to_do )
 	      if (DEBUG_QUEUED_WRITES)
 		printf( "                    only wrote %d of %d bytes.\n",
 			n, len );
-	      gvec_write_non_ptr( top, SLOT(1), int2fx(from+n) );
+	      gvec_write_non_ptr( top, SLOT(1), rawint2fx(from+n) );
 	      return to_do;
 	    }
 	  /*  wrote the whole thing... pop this pending item and loop

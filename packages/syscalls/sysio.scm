@@ -7,7 +7,7 @@
   int rc;
 
   rc = read( fd, buf + offset, length );
-  VALUES( (rc < 0) ? FALSE_OBJ : int2fx(rc) );
+  VALUES( (rc < 0) ? FALSE_OBJ : rawint2fx(rc) );
 })
 
 (define-syscall fd-write ((fd <raw-int>)
@@ -18,7 +18,7 @@
   int rc;
 
   rc = write( fd, buf + offset, length );
-  VALUES( (rc < 0) ? FALSE_OBJ : int2fx(rc) );
+  VALUES( (rc < 0) ? FALSE_OBJ : rawint2fx(rc) );
 })
 
 (define-syscall fd-close ((fd <raw-int>)) => (<obj>)
@@ -51,7 +51,7 @@
   if (mode & (1<<5))   i_mode |= O_TRUNC;
 
   fd = open( path, i_mode, perm );
-  VALUES( (fd < 0) ? FALSE_OBJ : int2fx(fd) );
+  VALUES( (fd < 0) ? FALSE_OBJ : rawint2fx(fd) );
 })
 
 (define-syscall fd-lseek ((fd <raw-int>)
@@ -64,14 +64,14 @@
   assert( whence >= 0 && whence < 3 );
 
   rc = lseek( fd, offset, os_whence[whence] );
-  VALUES( (rc < 0) ? FALSE_OBJ : int2fx(rc) );
+  VALUES( (rc < 0) ? FALSE_OBJ : rawint2fx(rc) );
 })
 
 (define-syscall fd-dup ((fd <raw-int>)) => (<raw-int>)
 {
   int rc = dup( fd );
   if (rc < 0)
-     os_error( "dup", 1, int2fx(fd) );
+     os_error( "dup", 1, rawint2fx(fd) );
   VALUES(rc);
 })
 
@@ -79,7 +79,7 @@
 {
   int rc = dup2( fd1, fd2 );
   if (rc < 0)
-     os_error( "dup2", 2, int2fx(fd1), int2fx(fd2) );
+     os_error( "dup2", 2, rawint2fx(fd1), rawint2fx(fd2) );
   VALUES(rc);
 })
 
@@ -100,7 +100,7 @@
 			      SO_LINGER, SO_BROADCAST, SO_OOBINLINE,
 			      SO_SNDBUF, SO_RCVBUF, 
 			      SO_TYPE, SO_ERROR };
-  VALUES(sockopts[fx2int(opt)]);
+  VALUES(sockopts[fx2rawint(opt)]);
 })
 
 (define-syscall local-socket-level ((opt <fixnum>)) => (<raw-int>)
@@ -109,7 +109,7 @@
 			      IPPROTO_IP, 
 			      IPPROTO_TCP, 
 			      IPPROTO_UDP };
-  VALUES(socklevels[fx2int(opt)]);
+  VALUES(socklevels[fx2rawint(opt)]);
 })
 
 
@@ -146,7 +146,7 @@
  if (OBJ_ISA_FIXNUM(ling))
    {
      l.l_onoff = 1;
-     l.l_linger = fx2int(ling);
+     l.l_linger = fx2rawint(ling);
    }
  else
    {
@@ -160,13 +160,13 @@
 (define-syscall file-truncate ((path <raw-string>) (len <raw-int>))
 {
   if (truncate( path, len ) < 0)
-     os_error( "truncate", 2, make_string(path), int2fx(len) );
+     os_error( "truncate", 2, make_string(path), rawint2fx(len) );
   VALUES();
 })
 
 (define-syscall fd-truncate ((fd <raw-int>) (len <raw-int>))
 {
   if (ftruncate( fd, len ) < 0)
-     os_error( "ftruncate", 2, int2fx(fd), int2fx(len) );
+     os_error( "ftruncate", 2, rawint2fx(fd), rawint2fx(len) );
   VALUES();
 })

@@ -36,7 +36,7 @@
 (define-rand-glue (random-source-pseudo-randomize-str! (self <mrg32k5a-state>)
                                                        (src <string>))
 {
-  REG0 = int2fx( mrg32k5a_init_str( self, 
+  REG0 = rawint2fx( mrg32k5a_init_str( self, 
                                     string_text(src),
                                     string_length(src) ) );
   RETURN1();
@@ -64,7 +64,7 @@
 (define-rand-glue (random-source-get-int (self <mrg32k5a-state>) 
                                          (arg <raw-int>))
 {
-  REG0 = int2fx( mrg32k5a_get_int( self, arg ) );
+  REG0 = rawint2fx( mrg32k5a_get_int( self, arg ) );
   RETURN1();
 })
 

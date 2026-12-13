@@ -70,7 +70,7 @@ UINT_WORD i;
     
     if (obj_cnt != ctx->ref_cnt)
     {
-	ctx->error_code = int2fx(1);
+	ctx->error_code = rawint2fx(1);
 	return;
     }
     for (i=0; i<obj_cnt; i++)
@@ -198,7 +198,7 @@ obj root, *p;
     ctx.loaded_objs = (obj *)malloc( sizeof(obj) * hdr.num_objects );
 
     if (!ctx.loaded_objs)
-	return int2fx(2);
+	return rawint2fx(2);
 
     ctx.ref_arry = ref_arry;
     ctx.ref_cnt = ref_cnt;

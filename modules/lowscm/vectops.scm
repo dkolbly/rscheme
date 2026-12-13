@@ -116,7 +116,7 @@
 (define-glue (vector-bool-op vec1 vec2 op newv)
 {
 char c;
-int b, opcode = fx2int(op);
+int b, opcode = fx2rawint(op);
 UINT_WORD i, len;
 obj dest;
 

@@ -79,7 +79,7 @@
 
   if (EQ(TLREF(0),FALSE_OBJ) || (arg_count_reg > 0))
     {
-      int i, n = fx2int(TLREF(2));
+      int i, n = fx2rawint(TLREF(2));
       obj lst, index, cindex;
 
       index = alloc( SLOT(n+1), vector_class );
@@ -98,18 +98,18 @@
 	  size_t klen, vlen;
 
 	  if (!PAIR_P(lst))
-	    scheme_error( string_text(LITERAL(4)), 1, int2fx(2) );
+	    scheme_error( string_text(LITERAL(4)), 1, rawint2fx(2) );
 	  a = pair_car(lst);
 	  if (!PAIR_P(a))
-	    scheme_error( string_text(LITERAL(4)), 1, int2fx(3) );
+	    scheme_error( string_text(LITERAL(4)), 1, rawint2fx(3) );
 	  k = pair_car(a); klen = string_length(k);
 	  v = pair_cdr(a); vlen = string_length(v);
 	  a = bvec_alloc( klen + vlen + 2, string_class );
 
 	  if (!STRING_P(k))
-	    scheme_error( string_text(LITERAL(4)), 1, int2fx(4) );
+	    scheme_error( string_text(LITERAL(4)), 1, rawint2fx(4) );
 	  if (!STRING_P(v))
-	    scheme_error( string_text(LITERAL(4)), 1, int2fx(5) );
+	    scheme_error( string_text(LITERAL(4)), 1, rawint2fx(5) );
 
 	  d = (char *)PTR_TO_DATAPTR(a);
 	  memcpy( d, PTR_TO_DATAPTR(k), klen );
@@ -121,7 +121,7 @@
 	  environ[i] = d;
 	}
       if (!EQ(lst,NIL_OBJ))
-	scheme_error( string_text(LITERAL(4)), 1, int2fx(1) );
+	scheme_error( string_text(LITERAL(4)), 1, rawint2fx(1) );
     }
   REG0 = TLREF(1);
   RETURN1();
@@ -171,7 +171,7 @@
 	  last = cell;
 	  n++;
 	}
-      TLSET(2,int2fx(n));
+      TLSET(2,rawint2fx(n));
       TLSET(0,first);
     }
   REG0 = first;

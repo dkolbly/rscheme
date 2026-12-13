@@ -109,12 +109,12 @@ void init_smemory( void )
 void rs_add_heap_type( int type, struct HeapTypeDecl *info )
 {
   if ((type < 0) || (type >= MAX_HEAP_TYPES)) {
-    scheme_error( "add-heap-type: ~d is out of range", 1, int2fx( type ) );
+    scheme_error( "add-heap-type: ~d is out of range", 1, rawint2fx( type ) );
   }
   if (rs_heap_type_info[ type ]) {
     scheme_error( "add-heap-type: heap type ~d is already in use by ~s", 
                   2, 
-                  int2fx( type ), 
+                  rawint2fx( type ), 
                   make_string( rs_heap_type_info[type]->name ) );
   }
   rs_heap_type_info[ type ] = info;
@@ -161,8 +161,8 @@ static void *bvec_access_check( obj bvec, UINT_WORD byte_offset,
       scheme_error( "bvec-~a: invalid offset\n"
 		    "(~#*@40s at +~d for ~d is out of range (~d max))",
 		    5, make_string(opn), bvec,
-		    int2fx(byte_offset), int2fx(type_size), 
-		    int2fx(SIZEOF_PTR(bvec)) );
+		    rawint2fx(byte_offset), rawint2fx(type_size), 
+		    rawint2fx(SIZEOF_PTR(bvec)) );
     }
   return (char *)PTR_TO_DATAPTR(bvec) + byte_offset;
 }
@@ -561,7 +561,7 @@ UINT_WORD length, i;
       }
     length = SIZEOF_PTR(from);
 	
-    switch (fx2int(htype))
+    switch (fx2rawint(htype))
       {
       case 0:
 	/* gvec */

@@ -181,13 +181,12 @@ int basic_cmp( obj a, obj b );
 #define basic_eq_q(a,b) ((basic_cmp(a,b)==0)?YES:NO)
 #define basic_ne_q(a,b) ((basic_cmp(a,b)!=0)?YES:NO)
 
-CIH_DECL INT_32 basic_raw_int( obj a );
-CIH_DECL IEEE_64 basic_raw_float( obj a );
+CIH_DECL INT_WORD basic_raw_int( obj a );
 CIH_DECL UINT_WORD basic_raw_uint( obj a );
-
-int basic_raw_int_conv( obj a );
+INT_WORD basic_raw_int_conv( obj a );
 UINT_WORD basic_raw_uint_conv( obj a );
 
+CIH_DECL IEEE_64 basic_raw_float( obj a );
 double basic_raw_float_conv( obj a );
 
 CIH_DECL obj uint_32_compact( UINT_WORD a );
@@ -334,8 +333,8 @@ CIH_DECL rs_bool subclass_p( obj class1, obj class2 );
 CIH_DECL rs_bool instance_cat_p( obj thing, obj a_category );
 CIH_DECL rs_bool in_category_p( obj a_class, obj a_category );
 
-#define FUNCTION_CATEGORY  (int2fx(1))
-#define CLASS_CATEGORY     (int2fx(2))
+#define FUNCTION_CATEGORY  (rawint2fx(1))
+#define CLASS_CATEGORY     (rawint2fx(2))
 
 /***************** dequeues *****************/
 

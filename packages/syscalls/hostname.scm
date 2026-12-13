@@ -91,11 +91,11 @@
 
       switch (h_errno)
 	{
-	case HOST_NOT_FOUND: hcode = int2fx(1); break;
-	case NO_ADDRESS:     hcode = int2fx(2); break;
-	case NO_RECOVERY:    hcode = int2fx(3); break;
-	case TRY_AGAIN:      hcode = int2fx(4); break;
-	default:             hcode = int2fx(0); break;
+	case HOST_NOT_FOUND: hcode = rawint2fx(1); break;
+	case NO_ADDRESS:     hcode = rawint2fx(2); break;
+	case NO_RECOVERY:    hcode = rawint2fx(3); break;
+	case TRY_AGAIN:      hcode = rawint2fx(4); break;
+	default:             hcode = rawint2fx(0); break;
 	}
       raise_error( make3( TLREF(0), NIL_OBJ, query, hcode ) );
     }

@@ -86,8 +86,8 @@
 
 (define-safe-glue (screen-size)
 {
-  REG0 = int2fx(LINES);
-  REG1 = int2fx(COLS);
+  REG0 = rawint2fx(LINES);
+  REG1 = rawint2fx(COLS);
   RETURN(2);
 })
 

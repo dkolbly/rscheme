@@ -8,7 +8,7 @@
   }
 
   if (arg_count_reg > 1) {
-    mode = fx2int( CHECK_FIXNUM( REG1 ) );
+    mode = fx2rawint( CHECK_FIXNUM( REG1 ) );
   }
 
   if (mkdir( path, mode ) < 0) {
@@ -33,7 +33,7 @@
 {
   int rc;
   rc = system( str );
-  REG0 = int2fx(rc);
+  REG0 = rawint2fx(rc);
   RETURN1();
 })
 
@@ -49,12 +49,12 @@
 			 TLREF(0) ),
 	        os_time( (struct timeval *)&info.ru_stime, 
 		         TLREF(0) ),
-	        int2fx( info.ru_ixrss ),  /* integral shared memory size */
-	        int2fx( info.ru_idrss ),  /* integral unshared data size */
-	        int2fx( info.ru_inblock ),
-	        int2fx( info.ru_oublock ),
-	        int2fx( info.ru_msgsnd ),
-	        int2fx( info.ru_msgrcv ) );
+	        rawint2fx( info.ru_ixrss ),  /* integral shared memory size */
+	        rawint2fx( info.ru_idrss ),  /* integral unshared data size */
+	        rawint2fx( info.ru_inblock ),
+	        rawint2fx( info.ru_oublock ),
+	        rawint2fx( info.ru_msgsnd ),
+	        rawint2fx( info.ru_msgrcv ) );
   RETURN1();
 #else
   scheme_error( "getrusage: not implemented on this system", 0 );
@@ -67,7 +67,7 @@
 (define-unix-glue (sleep sleep_time)
 {
   if (OBJ_ISA_FIXNUM(sleep_time))
-    sleep( fx2int(sleep_time) );
+    sleep( fx2rawint(sleep_time) );
   else if (LONGFLOAT_P(sleep_time))
 #if HAVE_USLEEP
     usleep( (int)(extract_float(sleep_time) * 1e6) );
@@ -85,7 +85,7 @@
   if (pid < 0)
     os_error("fork",0);
   if (pid)
-    REG0 = int2fx(pid);
+    REG0 = rawint2fx(pid);
   else
     REG0 = FALSE_OBJ;
   RETURN1();
@@ -102,8 +102,8 @@
     }
   else
     {
-      REG0 = int2fx(pid);
-      REG1 = int2fx(stat);
+      REG0 = rawint2fx(pid);
+      REG1 = rawint2fx(stat);
     }
   RETURN(2);
 })
@@ -113,8 +113,8 @@
   int rc, stat;
 
   rc = waitpid( pid, &stat, 0 );
-  REG0 = int2fx(rc);
-  REG1 = int2fx(stat);
+  REG0 = rawint2fx(rc);
+  REG1 = rawint2fx(stat);
   RETURN(2);
 })
 
@@ -147,7 +147,7 @@
     os_error( rsel[tag], 0 );
   }
   if (truish(opt)) {
-    int k = fx2int( opt );
+    int k = fx2rawint( opt );
     switch (tag)
       {
       case 2:
@@ -161,7 +161,7 @@
       os_error( wsel[tag], 1, opt );
     }
   }
-  REG0 = int2fx(rc);
+  REG0 = rawint2fx(rc);
   RETURN1();
 })
 
@@ -268,15 +268,15 @@
   if (STRING_P(who))
     pw = getpwnam( string_text(who) );
   else if (OBJ_ISA_FIXNUM(who))
-    pw = getpwuid( fx2int(who) );
+    pw = getpwuid( fx2rawint(who) );
   else
     scheme_error( "getpw: invalid arg '~s'", 1, who );
 
   if (pw)
     REG0 = make7( vector_class,
 		  pw->pw_name ? make_string(pw->pw_name) : FALSE_OBJ,
-		  int2fx(pw->pw_uid),
-		  int2fx(pw->pw_gid),
+		  rawint2fx(pw->pw_uid),
+		  rawint2fx(pw->pw_gid),
 		  pw->pw_dir ? make_string(pw->pw_dir) : FALSE_OBJ,
 		  pw->pw_shell ? make_string(pw->pw_shell) : FALSE_OBJ,
 		  pw->pw_passwd ? make_string(pw->pw_passwd) : FALSE_OBJ,
@@ -312,7 +312,7 @@
 	    scheme_error( "exec*: ~a[~d] is ~s, not a string",
 			  3,
 			  (k==0) ? LITERAL(0) : LITERAL(1),
-			  int2fx(i),
+			  rawint2fx(i),
 			  a );
 	  }
 	  v[i] = string_text( a );
@@ -340,7 +340,7 @@
 	{
 	  free(argv);
 	  scheme_error( "exec: arg[~d] is ~s, not a string", 
-		        2, int2fx(i), a );
+		        2, rawint2fx(i), a );
 	}
       argv[i] = string_text(a);
     }
@@ -358,8 +358,8 @@
   int fildes[2];
   if (pipe( fildes ) < 0)
       os_error( "pipe", 0 );
-  REG0 = int2fx( fildes[0] );
-  REG1 = int2fx( fildes[1] );
+  REG0 = rawint2fx( fildes[0] );
+  REG1 = rawint2fx( fildes[1] );
   RETURN(2);
 })
 
@@ -369,13 +369,13 @@
   if (n < 0) {
     scheme_error( "C signal '~s' is invalid", 1, sig_name );
   }
-  REG0 = int2fx( n );
+  REG0 = rawint2fx( n );
   RETURN1();
 })
 
 (define-unix-glue (kill (pid <fixnum>) (sig <fixnum>))
 {
-  REG0 = int2fx( kill( fx2int(pid), fx2int(sig) ) );
+  REG0 = rawint2fx( kill( fx2rawint(pid), fx2rawint(sig) ) );
   RETURN1();
 })
 

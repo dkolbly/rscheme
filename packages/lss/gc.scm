@@ -9,7 +9,7 @@
   if (r == ~(UINT_WORD)0)
     REG0 = FALSE_OBJ;
   else
-    REG0 = int2fx( r );
+    REG0 = rawint2fx( r );
 
   RETURN1();
 })
@@ -19,7 +19,7 @@
   size_t n;
 
   n = lss_copy_record( dst, src, rec );
-  REG0 = int2fx( n );
+  REG0 = rawint2fx( n );
   RETURN1();
 })
 
@@ -28,7 +28,7 @@
   size_t n;
 
   n = lss_move_record( lss, vol, rec );
-  REG0 = int2fx( n );
+  REG0 = rawint2fx( n );
   RETURN1();
 })
 
@@ -50,7 +50,7 @@
   int rc;
 
   rc = lss_get_tip( lss );
-  REG0 = int2fx( rc );
+  REG0 = rawint2fx( rc );
   RETURN1();
 })
 
@@ -97,7 +97,7 @@
 
 (define-lss-glue (lss-get-vol-size (lss <lss>) (vol <raw-int>))
 {
-  REG0 = int2fx( lss_get_vol_size( lss, vol ) );
+  REG0 = rawint2fx( lss_get_vol_size( lss, vol ) );
   RETURN1();
 })
 
@@ -110,7 +110,7 @@
   if (rc < 0) {
     RETURN0();
   } else {
-    REG0 = int2fx( r );
+    REG0 = rawint2fx( r );
     RETURN1();
   }
 })

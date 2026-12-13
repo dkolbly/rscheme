@@ -99,7 +99,7 @@ int n;
     REG1 = LITERAL(1);
     APPLYF( 2, TLREFB(0) );
   } else {
-    n = sprintf( temp, "%ld", (long)fx2int(the_int) );
+    n = sprintf( temp, "%ld", (long)fx2rawint(the_int) );
     SOP_write( port, temp, n );
     RETURN0();
   }

@@ -74,7 +74,7 @@
 				(memq (cadar args) '(<henv> <hstmt> <hdbc>)))
 			   (format #t "        REG1 = REG0;\n")
 			   (format #t "        REG1 = FALSE_OBJ;\n"))
-		       (format #t "        REG0 = int2fx( rc );\n")
+		       (format #t "        REG0 = rawint2fx( rc );\n")
 		       (format #t "        APPLYF( 2, TLREFB( 0 ) );\n")
 		       (for-each (lambda (v)
 				   (format #t "#undef ~a\n" (cadr v))

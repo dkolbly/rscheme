@@ -52,14 +52,14 @@ static volatile void xs_error( XScan *xs, int code, const char *msg )
   if (xs->ptr < xs->limit) {
     scheme_error( "XML Error [~d] ~a (at +~d: #\\x~02x ~s)", 
                   5,
-                  int2fx( code ), make_string( msg ),
-                  int2fx( xs->ptr - xs->base ),
-                  int2fx( *xs->ptr ),
+                  rawint2fx( code ), make_string( msg ),
+                  rawint2fx( xs->ptr - xs->base ),
+                  rawint2fx( *xs->ptr ),
                   MAKE_ASCII_CHAR( *xs->ptr ) );
   } else {
     scheme_error( "XML Error [~d] ~a (at EOF)", 
                   2,
-                  int2fx( code ), make_string( msg ) );
+                  rawint2fx( code ), make_string( msg ) );
   }
 }
 
@@ -377,8 +377,8 @@ static int xs_EntityValue( XScan *xs, obj *v )
       if (c > run) {
         p = cons( make3( vector_class, 
                          xs->buffer,
-                         int2fx( run - xs->base ),
-                         int2fx( c - xs->base ) ),
+                         rawint2fx( run - xs->base ),
+                         rawint2fx( c - xs->base ) ),
                   NIL_OBJ );
         pair_set_cdr( tail, p );
         tail = p;
@@ -406,8 +406,8 @@ static int xs_EntityValue( XScan *xs, obj *v )
   if (c > run) {
     obj p = cons( make3( vector_class, 
                          xs->buffer,
-                         int2fx( run - xs->base ),
-                         int2fx( c - xs->base ) ),
+                         rawint2fx( run - xs->base ),
+                         rawint2fx( c - xs->base ) ),
                   NIL_OBJ );
     pair_set_cdr( tail, p );
     tail = p;
@@ -445,8 +445,8 @@ static int xs_AttValue( XScan *xs, obj *v )
       if (c > run) {
         p = cons( make3( vector_class, 
                          xs->buffer,
-                         int2fx( run - xs->base ),
-                         int2fx( c - xs->base ) ),
+                         rawint2fx( run - xs->base ),
+                         rawint2fx( c - xs->base ) ),
                   NIL_OBJ );
         pair_set_cdr( tail, p );
         tail = p;
@@ -469,8 +469,8 @@ static int xs_AttValue( XScan *xs, obj *v )
   if (c > run) {
     obj p = cons( make3( vector_class, 
                          xs->buffer,
-                         int2fx( run - xs->base ),
-                         int2fx( c - xs->base ) ),
+                         rawint2fx( run - xs->base ),
+                         rawint2fx( c - xs->base ) ),
                   NIL_OBJ );
     pair_set_cdr( tail, p );
     tail = p;
@@ -508,8 +508,8 @@ static int xs_comment( XScan *xs )
                       EMPTY_VECTOR(xs),
                       make3( vector_class,
                              xs->buffer,
-                             int2fx( start - xs->base ),
-                             int2fx( (xs->ptr-3) - xs->base ) ) );
+                             rawint2fx( start - xs->base ),
+                             rawint2fx( (xs->ptr-3) - xs->base ) ) );
   return TC_COMMENT;
 }
 
@@ -684,8 +684,8 @@ static int xs_pi( XScan *xs )
                       atom_to_symbol( &n ),
                       make3( vector_class,
                              xs->buffer,
-                             int2fx( start - xs->base ),
-                             int2fx( (xs->ptr-2) - xs->base ) ) );
+                             rawint2fx( start - xs->base ),
+                             rawint2fx( (xs->ptr-2) - xs->base ) ) );
   if (atom_is_xml( &n )) {
     return TC_XML;
   } else {
@@ -818,8 +818,8 @@ static int xs_text( XScan *xs )
         if (c > run) {
           p = cons( make3( vector_class, 
                            xs->buffer,
-                           int2fx( run - xs->base ),
-                           int2fx( c - xs->base ) ),
+                           rawint2fx( run - xs->base ),
+                           rawint2fx( c - xs->base ) ),
                     NIL_OBJ );
           pair_set_cdr( tail, p );
           tail = p;
@@ -865,9 +865,9 @@ static int xs_text( XScan *xs )
   if (c > run) {
     obj p = cons( make4( vector_class, 
                          xs->buffer,
-                         int2fx( run - xs->base ),
-                         int2fx( c - xs->base ),
-                         int2fx( space_run_end - xs->base ) ),
+                         rawint2fx( run - xs->base ),
+                         rawint2fx( c - xs->base ),
+                         rawint2fx( space_run_end - xs->base ) ),
                   NIL_OBJ );
     pair_set_cdr( tail, p );
     tail = p;

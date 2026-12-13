@@ -33,8 +33,8 @@ static void init_decompressor( struct Decompressor *d, LSS *lss, UINT_WORD rec )
     {
       scheme_error( "RStore error: page ~04x_~04x could not be loaded",
 		    2,
-		    int2fx( rec >> 16 ),
-		    int2fx( rec & 0xFFFF ) );
+		    rawint2fx( rec >> 16 ),
+		    rawint2fx( rec & 0xFFFF ) );
     }
 
   bytes = lss_access_bytes( a );
@@ -145,7 +145,7 @@ static UINT_WORD decompress_word( struct Decompressor *d )
     default:
       w = 0;
       scheme_error( "rs.db.rstore: invalid lru_model byte ~02x", 1,
-		    int2fx( b ) );
+		    rawint2fx( b ) );
       return w;
 
     case SYM_VICTIM_0:

@@ -20,7 +20,7 @@
   int a;
 
   a = (pc[0]<<24) + (pc[1]<<16) + (pc[2] << 8) + pc[3];
-  REG0 = int2fx( a );
+  REG0 = rawint2fx( a );
   RETURN1();
 })
 

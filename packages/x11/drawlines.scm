@@ -30,7 +30,7 @@
 
   info.font = (XFontStruct *)OBJ_TO_RAW_PTR( gvec_read( raw_font, SLOT(0) ) );
 
-  info.line_height = fx2int( gvec_read( layout, SLOT(2) ) );
+  info.line_height = fx2rawint( gvec_read( layout, SLOT(2) ) );
   info.line_width = RECT_W(frame) - RECT_W(margins);
   info.text = text;
   info.text_color = FX_TO_COLOR( gvec_read( layout, SLOT(4) ) );
@@ -42,7 +42,7 @@
   info.origin_x = RECT_X(frame) + ctx_origin_x;
   info.origin_y = RECT_Y(frame) + ctx_origin_y + info.line_height;
 
-  REG0 = int2fx( layout_text( &info ) );
+  REG0 = rawint2fx( layout_text( &info ) );
   RETURN1();
 })
 
@@ -63,7 +63,7 @@
 
   info.font = (XFontStruct *)OBJ_TO_RAW_PTR( gvec_read( raw_font, SLOT(0) ) );
 
-  info.line_height = fx2int( gvec_read( layout, SLOT(2) ) );
+  info.line_height = fx2rawint( gvec_read( layout, SLOT(2) ) );
   info.line_width = RECT_W(frame) - RECT_W(margins);
   info.text = text;
   info.text_color = FX_TO_COLOR( gvec_read( layout, SLOT(4) ) );
@@ -75,7 +75,7 @@
   info.origin_x = RECT_X(frame) + ctx_origin_x;
   info.origin_y = RECT_Y(frame) + ctx_origin_y + info.line_height;
 
-  REG0 = int2fx( layout_text( &info ) );
+  REG0 = rawint2fx( layout_text( &info ) );
   RETURN1();
 })
 
@@ -173,7 +173,7 @@ unsigned *widths, w_temp[300];
 			n - last_line_start );
 	base_y += line_height;
     }
-    REG0 = int2fx( base_y );
+    REG0 = rawint2fx( base_y );
     if (widths != w_temp)
 	free(widths);
     RETURN1();
@@ -229,7 +229,7 @@ obj wl;
     wl = NIL_OBJ;
     for (i=n; i>0;)
       {
-        wl = cons( int2fx( widths[--i] ), wl );
+        wl = cons( rawint2fx( widths[--i] ), wl );
       }
     REG0 = wl;
     if (widths != w_temp)
@@ -351,7 +351,7 @@ unsigned *widths, w_temp[300];
 	}
     }
 found_hit:
-    REG0 = int2fx(i);
+    REG0 = rawint2fx(i);
     if (widths != w_temp)
 	free(widths);
     RETURN1();

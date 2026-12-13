@@ -105,7 +105,7 @@ extern rs_bool CLASS_P( obj );
 	  next_obj( ircInfo, travActions, p++ );
 	}
     }
-    else if (EQ(type,int2fx(1))) /* a bvec */
+    else if (EQ(type,rawint2fx(1))) /* a bvec */
     {
       return;
     }

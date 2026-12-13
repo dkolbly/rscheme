@@ -223,7 +223,7 @@ make_function_place(int fplace_code)
 {
   return make2(function_place_class, 
 	       literals_reg,
-	       int2fx(fplace_code));
+	       rawint2fx(fplace_code));
 }
 
 _rs_volatile void
@@ -254,7 +254,7 @@ raise_exception(int type, int argc, ...)
       abort();
     }
   arg_count_reg = argc + 1;
-  REG0 = int2fx(type);
+  REG0 = rawint2fx(type);
 
   va_start(args, argc);
   for (i = 0; i < (unsigned)argc; i++)

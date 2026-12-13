@@ -35,14 +35,14 @@
            ip_off, ip_ttl, ip_proto, ip_sum, opt_off;
   obj ip_src, ip_dst, ip_opts;
 
-  ptr += fx2int( gvec_ref( ss, SLOT(1) ) );
-  lim = ptr + fx2int( gvec_ref( ss, SLOT(2) ) );
+  ptr += fx2rawint( gvec_ref( ss, SLOT(1) ) );
+  lim = ptr + fx2rawint( gvec_ref( ss, SLOT(2) ) );
 
   ip_v = (ptr[0] & 0xF0) >> 4;
   ip_hl = (ptr[0] & 0x0F);
 
   if ((lim <= ptr) || (ip_hl < 5) || ((ptr + ip_hl*4) > lim)) {
-    raise_error( make3( TLREF(2), NIL_OBJ, int2fx(7911), ss ) );
+    raise_error( make3( TLREF(2), NIL_OBJ, rawint2fx(7911), ss ) );
   }
 
   ip_tos = ptr[1];
@@ -65,23 +65,23 @@
   opt_off = &ptr[20] - ptr;
   ip_opts = make4( TLREF(3),
                    gvec_ref( ss, SLOT(0) ),
-                   int2fx( fx2int( gvec_ref( ss, SLOT(1) ) ) + opt_off ),
-                   int2fx( 4*(ip_hl - 5) ),
-                   int2fx( 4*(ip_hl - 5) ) );
+                   rawint2fx( fx2rawint( gvec_ref( ss, SLOT(1) ) ) + opt_off ),
+                   rawint2fx( 4*(ip_hl - 5) ),
+                   rawint2fx( 4*(ip_hl - 5) ) );
   REG0 = gvec_alloc( 16, TLREF(0) );
 
-  gvec_write_init( REG0, SLOT(0), int2fx( ip_v ) );
-  gvec_write_init( REG0, SLOT(1), int2fx( ip_hl ) );
-  gvec_write_init( REG0, SLOT(2), int2fx( ip_tos ) );
-  gvec_write_init( REG0, SLOT(3), int2fx( ip_len ) );
-  gvec_write_init( REG0, SLOT(4), int2fx( ip_id ) );
+  gvec_write_init( REG0, SLOT(0), rawint2fx( ip_v ) );
+  gvec_write_init( REG0, SLOT(1), rawint2fx( ip_hl ) );
+  gvec_write_init( REG0, SLOT(2), rawint2fx( ip_tos ) );
+  gvec_write_init( REG0, SLOT(3), rawint2fx( ip_len ) );
+  gvec_write_init( REG0, SLOT(4), rawint2fx( ip_id ) );
   gvec_write_init( REG0, SLOT(5), rb_to_bo( ip_RF ) );
   gvec_write_init( REG0, SLOT(6), rb_to_bo( ip_DF ) );
   gvec_write_init( REG0, SLOT(7), rb_to_bo( ip_MF ) );
-  gvec_write_init( REG0, SLOT(8), int2fx( ip_off ) );
-  gvec_write_init( REG0, SLOT(9), int2fx( ip_ttl ) );
-  gvec_write_init( REG0, SLOT(10), int2fx( ip_proto ) );
-  gvec_write_init( REG0, SLOT(11), int2fx( ip_sum ) );
+  gvec_write_init( REG0, SLOT(8), rawint2fx( ip_off ) );
+  gvec_write_init( REG0, SLOT(9), rawint2fx( ip_ttl ) );
+  gvec_write_init( REG0, SLOT(10), rawint2fx( ip_proto ) );
+  gvec_write_init( REG0, SLOT(11), rawint2fx( ip_sum ) );
   gvec_write_init( REG0, SLOT(12), ip_src );
   gvec_write_init( REG0, SLOT(13), ip_dst );
   gvec_write_init( REG0, SLOT(14), ip_opts );
@@ -96,13 +96,13 @@
   }
   cksum = 0xFFFF ^ ((cksum & 0xFFFF) + (cksum >> 16));
 
-  gvec_write_init( REG0, SLOT(15), int2fx( cksum ) );
+  gvec_write_init( REG0, SLOT(15), rawint2fx( cksum ) );
 
   REG1 = make4( TLREF(3),
                 gvec_ref( ss, SLOT(0) ),
-                int2fx( fx2int( gvec_ref( ss, SLOT(1) ) ) + 4*ip_hl ),
-                int2fx( fx2int( gvec_ref( ss, SLOT(2) ) ) - 4*ip_hl ),
-                int2fx( fx2int( gvec_ref( ss, SLOT(2) ) ) - 4*ip_hl ) );
+                rawint2fx( fx2rawint( gvec_ref( ss, SLOT(1) ) ) + 4*ip_hl ),
+                rawint2fx( fx2rawint( gvec_ref( ss, SLOT(2) ) ) - 4*ip_hl ),
+                rawint2fx( fx2rawint( gvec_ref( ss, SLOT(2) ) ) - 4*ip_hl ) );
   RETURN(2);
 })
 

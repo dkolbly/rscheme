@@ -18,8 +18,8 @@
   literals: ((& <size>))
 {
   REG0 = make2( TLREF(0),
-	        int2fx( gdImageSX(image) ),
-	        int2fx( gdImageSY(image) ) );
+	        rawint2fx( gdImageSX(image) ),
+	        rawint2fx( gdImageSY(image) ) );
   RETURN1();
 })
 
@@ -27,7 +27,7 @@
 				      (x <raw-int>) 
 				      (y <raw-int>))
 {
-  REG0 = int2fx( gdImageGetPixel( image, x, y ) );
+  REG0 = rawint2fx( gdImageGetPixel( image, x, y ) );
   RETURN1();
 })
 
@@ -41,13 +41,13 @@
     {
       i--;
       colors = cons( make3( vector_class, 
-			    int2fx( gdImageRed( image, i ) ),
-			    int2fx( gdImageGreen( image, i ) ),
-			    int2fx( gdImageBlue( image, i ) ) ),
+			    rawint2fx( gdImageRed( image, i ) ),
+			    rawint2fx( gdImageGreen( image, i ) ),
+			    rawint2fx( gdImageBlue( image, i ) ) ),
 		     colors );
     }
   REG0 = colors;
-  REG1 = int2fx( gdImageGetTransparent(image) );
+  REG1 = rawint2fx( gdImageGetTransparent(image) );
   RETURN(2);
 })
 

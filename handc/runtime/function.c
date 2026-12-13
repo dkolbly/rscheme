@@ -80,9 +80,9 @@ static char *sprocedure_name( char *buf, unsigned len, obj tmpl )
       else if (OBJ_ISA_FIXNUM(x))
 	{
 #if SPRINTF_RETURNS_INT
-	  d += sprintf( d, "%ld", (long)fx2int(x) );
+	  d += sprintf( d, "%ld", (long)fx2rawint(x) );
 #else
-	  sprintf( d, "%ld", (long)fx2int(x) );
+	  sprintf( d, "%ld", (long)fx2rawint(x) );
 	  d += strlen(d);
 #endif
 	}

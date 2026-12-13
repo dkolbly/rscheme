@@ -68,7 +68,7 @@ void rearrange_fds( obj vec )
     {
       int fd;
 
-      fd = fx2int( gvec_ref( vec, SLOT(i) ) );
+      fd = fx2rawint( gvec_ref( vec, SLOT(i) ) );
       if (fd >= 0)
 	{
 	  if (fd >= max_fd)
@@ -175,7 +175,7 @@ obj rs_fork_and_exec( obj process_obj, obj path, obj argv, obj envv, obj fdv,
       /* we are the parent */
       if (DEBUG_SUBPROCESS)
 	printf( "  subprocess id is %d\n", pid );
-      return int2fx(pid);
+      return rawint2fx(pid);
     }
 
   /* we are the child */

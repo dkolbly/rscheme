@@ -32,7 +32,7 @@ int i, rc;
 	else if (OBJ_ISA_FIXNUM(arg))
 	  {
 	    *argp++ = d;
-	    sprintf( d, "%d", fx2int(arg) );
+	    sprintf( d, "%d", fx2rawint(arg) );
 	    d += strlen(d) + 1;
 	  }
 	else if (SYMBOL_P(arg))
@@ -53,7 +53,7 @@ int i, rc;
     if (rc)
       {
 	REG0 = make_string( interp->result );
-	REG1 = int2fx( rc );
+	REG1 = rawint2fx( rc );
 	RETURN(2);
       }
     else
@@ -78,7 +78,7 @@ obj item, info = NIL_OBJ;
       {
 	const char *a = argv[--argc];
 	if (isdigit(a[0]) || a[0] == '-')
-	  item = int2fx( atoi(a) );
+	  item = rawint2fx( atoi(a) );
 	else
 	  item = make_string(a);
 	info = cons( item, info );
@@ -101,7 +101,7 @@ int rc = 0;
 	interp = Tcl_CreateInterp();
 	REG0 = RAW_PTR_TO_OBJ( interp );
       }
-    else if (arg_count_reg > 2 && EQ(REG1,int2fx(4)))
+    else if (arg_count_reg > 2 && EQ(REG1,rawint2fx(4)))
       {
 	obj info;
 
@@ -120,7 +120,7 @@ int rc = 0;
 				(Tcl_CmdInfo *)PTR_TO_DATAPTR(info) ))
 	  {
 	    REG0 = make_string( "command not found" );
-	    REG1 = int2fx(1);
+	    REG1 = rawint2fx(1);
 	    RETURN(1);
 	  }
 
@@ -140,7 +140,7 @@ int rc = 0;
 	COUNT_ARGS(2);
 	interp = (Tcl_Interp *)OBJ_TO_RAW_PTR(REG0);
 
-	if (EQ(REG1,int2fx(0)))
+	if (EQ(REG1,rawint2fx(0)))
 	  {
 	    switch_hw_regs_back_to_os();
 	    main_tk_win = Tk_CreateMainWindow( interp, NULL, "rs", "RScheme" );
@@ -168,12 +168,12 @@ int rc = 0;
 		goto tcl_error;
 	    }
 	}
-	else if (EQ(REG1,int2fx(2)))
+	else if (EQ(REG1,rawint2fx(2)))
 	{
 	    Tk_MakeWindowExist( main_tk_win );
 	    RETURN0();
 	}
-	else if (EQ(REG1,int2fx(1)))
+	else if (EQ(REG1,rawint2fx(1)))
 	  {
 	    evts = NIL_OBJ;
 	    switch_hw_regs_back_to_os();
@@ -182,7 +182,7 @@ int rc = 0;
 	    REG0 = evts;
 	    RETURN(1);
 	  }
-	else if (EQ(REG1,int2fx(3)))
+	else if (EQ(REG1,rawint2fx(3)))
 	{
 	    evts = NIL_OBJ;
 	    /* flush events */
@@ -202,6 +202,6 @@ int rc = 0;
     RETURN(1);
  tcl_error:
     REG0 = make_string( interp->result ); 
-    REG1 = int2fx(rc);
+    REG1 = rawint2fx(rc);
     RETURN(2);
 }

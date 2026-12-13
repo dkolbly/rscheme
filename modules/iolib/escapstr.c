@@ -35,7 +35,7 @@ void printablize_string( obj str, obj str_index )
 char ec, *d, *limit, temp[TEMP_LENGTH+6];
 const char *s0, *s, *slimit;
 
-    s0 = s = string_text(str) + fx2int(str_index);
+    s0 = s = string_text(str) + fx2rawint(str_index);
     slimit = string_text(str) + string_length(str);
 
     d = temp;
@@ -78,7 +78,7 @@ const char *s0, *s, *slimit;
     {
       REG0 = bvec_alloc( d - temp, string_class );
       memcpy( PTR_TO_DATAPTR(REG0), temp, d - temp );
-      REG1 = FX_ADD(str_index,int2fx(s-s0));
+      REG1 = FX_ADD(str_index,rawint2fx(s-s0));
     }
     else if (EQ(str_index,ZERO) && ((d - temp) == SIZEOF_PTR(str)))
     {

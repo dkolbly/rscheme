@@ -73,7 +73,7 @@ int i, rc;
 	else if (OBJ_ISA_FIXNUM(arg))
 	  {
 	    *argp++ = d;
-	    sprintf( d, "%d", fx2int(arg) );
+	    sprintf( d, "%d", fx2rawint(arg) );
 	    d += strlen(d) + 1;
 	  }
 	else if (SYMBOL_P(arg))

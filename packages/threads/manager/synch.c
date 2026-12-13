@@ -17,7 +17,7 @@ void mark_thread_suspended( obj th )
   else if (EQ( susp_count, ZERO ))
     {
       /* newly suspended */
-      gvec_write_non_ptr( th, THREAD_STATE, int2fx( TSTATE_SUSPEND ) );
+      gvec_write_non_ptr( th, THREAD_STATE, rawint2fx( TSTATE_SUSPEND ) );
     }
 
   susp_count = ADD1( susp_count );
@@ -70,7 +70,7 @@ void mark_thread_resumed( obj th )
 	     the timer hasn't gone off (see comments in `class.scm')
 	   */
 	  assert( still_in_q );
-	  gvec_set( th, THREAD_STATE, int2fx( TSTATE_SLEEPING ) );
+	  gvec_set( th, THREAD_STATE, rawint2fx( TSTATE_SLEEPING ) );
 	}
       else
 	{
@@ -143,7 +143,7 @@ static void requeue( obj thr, obj blocked_on )
 	  gvec_write_non_ptr( mbox, MAILBOX_HAS_DATA_Q, FALSE_OBJ );
 	  dequeue_push_back( mbox, thr );
 	  /* now, we're blocked again */
-	  gvec_set( thr, THREAD_STATE, int2fx( TSTATE_BLOCKED ) );
+	  gvec_set( thr, THREAD_STATE, rawint2fx( TSTATE_BLOCKED ) );
 	}
     }
   else
@@ -210,7 +210,7 @@ static int future_waiters_list_delq( obj proc, obj item )
 
 void kthread_unqueue_suspend( obj t )
 {
-  enum thread_state s = fx2int( gvec_ref( t, THREAD_STATE ) );
+  enum thread_state s = fx2rawint( gvec_ref( t, THREAD_STATE ) );
   obj blkd_on = gvec_ref( t, THREAD_BLOCKED_ON );
   int did_rm = 0;
 
@@ -220,7 +220,7 @@ void kthread_unqueue_suspend( obj t )
      *  in a waiting queue, though.
      */
     if (s == TSTATE_WAITING) {
-      obj q = thread_queue[ fx2int( gvec_ref( t, THREAD_PRIORITY ) ) ];
+      obj q = thread_queue[ fx2rawint( gvec_ref( t, THREAD_PRIORITY ) ) ];
       int n = dequeue_delq( q, t );
       assert( n == 1 );
       did_rm = 1;
@@ -308,7 +308,7 @@ void kthread_unqueue_suspend( obj t )
   }
   UNBLOCK_THREAD( t );
 
-  gvec_write_non_ptr( t, THREAD_STATE, int2fx( TSTATE_SUSPEND ) );
+  gvec_write_non_ptr( t, THREAD_STATE, rawint2fx( TSTATE_SUSPEND ) );
   gvec_write_non_ptr( t, 
                       THREAD_SUSPEND_COUNT,
                       SUB1( gvec_read( t, THREAD_SUSPEND_COUNT ) ) );
@@ -367,7 +367,7 @@ try_again_from_top:
     if (DEBUG_THREAD_MBOX)
       printf( " mailbox{%#lx}: delivering item{%#lx} (%ld left waiting)\n",
               VAL(mbox), VAL(item),
-              fx2int( dequeue_count(mbox) ));
+              fx2rawint( dequeue_count(mbox) ));
     send_item_to_thread( mbox, top, item );
     return 0;
   } else {

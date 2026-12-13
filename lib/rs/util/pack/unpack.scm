@@ -13,7 +13,7 @@
   obj buf_reg = buf;
   int r;
 
-  n = fx2int( gvec_ref( desc, SLOT(1) ) );
+  n = fx2rawint( gvec_ref( desc, SLOT(1) ) );
   x = buf_offset;
 
   if ((n + x) > SIZEOF_PTR( buf ))
@@ -32,7 +32,7 @@
   for (i = SLOT(0); i < n; i += SLOT(1) )
     {
       obj v;
-      switch (fx2int( gvec_ref( desc_reg, i + SLOT(2) ) ))
+      switch (fx2rawint( gvec_ref( desc_reg, i + SLOT(2) ) ))
 	{
 	  case 0: v = bvec_unpackn_u8( buf_reg, x ); x += 1; break;
 	  case 1: v = bvec_unpackn_s8( buf_reg, x ); x += 1; break;

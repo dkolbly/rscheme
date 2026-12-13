@@ -49,7 +49,7 @@ static void sig_add( struct sig_queue *q, struct RSSIG_info *sig );
 static void osglue_error( const char *fn, int rc )
 {
     scheme_error( "OS glue error in ~s: rc ~d",
-    		  2, make_string(fn), int2fx(rc) );
+    		  2, make_string(fn), rawint2fx(rc) );
 }
 
 

@@ -41,8 +41,8 @@
       t.sec = 0;
     } else {
       get_sys_time( &t );
-      t.usec += (fx2int( ms ) % 1000) * 1000;
-      t.sec += fx2int( ms ) / 1000;
+      t.usec += (fx2rawint( ms ) % 1000) * 1000;
+      t.sec += fx2rawint( ms ) / 1000;
       if (t.usec > 1000000) {
         t.usec -= 1000000;
         t.sec++;

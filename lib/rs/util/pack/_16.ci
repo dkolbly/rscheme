@@ -15,10 +15,10 @@ void FNAME(pack,s16)( obj bvec, UINT_WORD offset, obj value )
 
 obj FNAME(unpack,u16)( obj bvec, UINT_WORD offset )
 {
-  return int2fx( CNV(BVEC_SLOT(UINT_16)) );
+  return rawint2fx( CNV(BVEC_SLOT(UINT_16)) );
 }
 
 obj FNAME(unpack,s16)( obj bvec, UINT_WORD offset )
 {
-  return int2fx( CNV(BVEC_SLOT(INT_16)) );
+  return rawint2fx( CNV(BVEC_SLOT(INT_16)) );
 }

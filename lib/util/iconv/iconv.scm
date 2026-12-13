@@ -65,12 +65,12 @@
   n = iconv( i, &sp, &sn, &dp, &dn );
   if ((((int)n) < 0) && (errno != E2BIG)) {
     obj prop = NIL_OBJ;
-    raise_error( make2( TLREF(0), prop, int2fx(errno) ) );
+    raise_error( make2( TLREF(0), prop, rawint2fx(errno) ) );
   }
 
-  REG0 = int2fx( n );
-  REG1 = int2fx( sn );
-  REG2 = int2fx( dn );
+  REG0 = rawint2fx( n );
+  REG1 = rawint2fx( sn );
+  REG2 = rawint2fx( dn );
   RETURN(3);
 })
 

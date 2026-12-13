@@ -25,9 +25,9 @@ struct ScannedPtr {
  *  an indirect page number and an entry number within that page
  */
 
-#define MAKE_INDIR_CODE(page,entry) int2fx( ((page) << 6) + entry )
+#define MAKE_INDIR_CODE(page,entry) rawint2fx( ((page) << 6) + entry )
 #define INDIR_CODE_PAGE(code) (VAL(code) >> 8)
-#define INDIR_CODE_ENTRY(code) (fx2int(code) & 63)
+#define INDIR_CODE_ENTRY(code) (fx2rawint(code) & 63)
 
 #define MAX_PAGE_PTRS  (MM_PAGE_SIZE/sizeof(obj))
 

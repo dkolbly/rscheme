@@ -258,8 +258,8 @@ obj make_bvec_in_area( obj in_area, obj the_class, UINT_WORD size, UINT_8 fill )
 
 /* recognize bvecs & gvecs, and classes of them */
 
-#define CLASS_GVEC_P(c) (EQ(gvec_read((c),SLOT(1)),int2fx(0)))
-#define CLASS_BVEC_P(c) (EQ(gvec_read((c),SLOT(1)),int2fx(1)))
+#define CLASS_GVEC_P(c) (EQ(gvec_read((c),SLOT(1)),rawint2fx(0)))
+#define CLASS_BVEC_P(c) (EQ(gvec_read((c),SLOT(1)),rawint2fx(1)))
 
 #define GVEC_P(x) (OBJ_ISA_PTR(x) && CLASS_GVEC_P(CLASSOF_PTR(x)))
 #define BVEC_P(x) (OBJ_ISA_PTR(x) && CLASS_BVEC_P(CLASSOF_PTR(x)))

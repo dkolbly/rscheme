@@ -358,25 +358,25 @@
      (assign-code '(save 0 label) ((label (ref-label l) <uint-16>))
 	"{ unsigned i;"
 	"  PUSH_PARTCONT(bci_1,1);"
-	"  SET_PARTCONT_REG(0,int2fx(label)); }"))
+	"  SET_PARTCONT_REG(0,rawint2fx(label)); }"))
     ((1)
      (assign-code '(save 1 label) ((label (ref-label l) <uint-16>))
 	"{ "
 	"  PUSH_PARTCONT(bci_1,2);"
-	"  SET_PARTCONT_REG(0,int2fx(label));"
+	"  SET_PARTCONT_REG(0,rawint2fx(label));"
 	"  SET_PARTCONT_REG(1,REG0); }"))
     ((2)
      (assign-code '(save 2 label) ((label (ref-label l) <uint-16>))
 	"{ "
 	"  PUSH_PARTCONT(bci_1,3);"
-	"  SET_PARTCONT_REG(0,int2fx(label));"
+	"  SET_PARTCONT_REG(0,rawint2fx(label));"
 	"  SET_PARTCONT_REG(1,REG0);"
 	"  SET_PARTCONT_REG(2,REG1); }"))
     ((3)
      (assign-code '(save 3 label) ((label (ref-label l) <uint-16>))
 	"{ "
 	"  PUSH_PARTCONT(bci_1,4);"
-	"  SET_PARTCONT_REG(0,int2fx(label));"
+	"  SET_PARTCONT_REG(0,rawint2fx(label));"
 	"  SET_PARTCONT_REG(1,REG0);"
 	"  SET_PARTCONT_REG(2,REG1);"
 	"  SET_PARTCONT_REG(3,REG2); }"))
@@ -384,7 +384,7 @@
      (assign-code '(save 4 label) ((label (ref-label l) <uint-16>))
 	"{ "
 	"  PUSH_PARTCONT(bci_1,5);"
-	"  SET_PARTCONT_REG(0,int2fx(label));"
+	"  SET_PARTCONT_REG(0,rawint2fx(label));"
 	"  SET_PARTCONT_REG(1,REG0);"
 	"  SET_PARTCONT_REG(2,REG1);"
 	"  SET_PARTCONT_REG(3,REG2);"
@@ -393,7 +393,7 @@
      (assign-code '(save 5 label) ((label (ref-label l) <uint-16>))
 	"{ "
 	"  PUSH_PARTCONT(bci_1,6);"
-	"  SET_PARTCONT_REG(0,int2fx(label));"
+	"  SET_PARTCONT_REG(0,rawint2fx(label));"
 	"  SET_PARTCONT_REG(1,REG0);"
 	"  SET_PARTCONT_REG(2,REG1);"
 	"  SET_PARTCONT_REG(3,REG2);"
@@ -405,7 +405,7 @@
                                          (label (ref-label l) <uint-16>))
             "{ unsigned i;"
             "  PUSH_PARTCONT(bci_1,(num+1));"
-            "  SET_PARTCONT_REG(0,int2fx(label));"
+            "  SET_PARTCONT_REG(0,rawint2fx(label));"
             "  for (i=0; i<num; i++)"
             "  {"
             "    SET_PARTCONT_REG(i+1,reg_ref(i));"
@@ -414,7 +414,7 @@
                                          (label (ref-label l) <uint-16>))
             "{ unsigned i;"
             "  PUSH_PARTCONT(bci_1,(num+1));"
-            "  SET_PARTCONT_REG(0,int2fx(label));"
+            "  SET_PARTCONT_REG(0,rawint2fx(label));"
             "  for (i=0; i<num; i++)"
             "  {"
             "    SET_PARTCONT_REG(i+1,reg_ref(i));"
@@ -655,17 +655,17 @@
   (if (and (>= n 0) (< n 256))
       (case n
 	((0)  (assign-code '(fixnum 0) () "PUSH(ZERO);"))
-	((1)  (assign-code '(fixnum 1) () "PUSH(int2fx(1));"))
+	((1)  (assign-code '(fixnum 1) () "PUSH(rawint2fx(1));"))
 	(else (assign-code '(fixnum/UINT_8 n) (n)
-			   "PUSH(int2fx(n));")))
+			   "PUSH(rawint2fx(n));")))
       (if (and (< n 0) (> n -257))
 	  (assign-code '(fixnum/-UINT_8 n) ((n (+ n 256)))
-	     "PUSH(int2fx(n-256));")
+	     "PUSH(rawint2fx(n-256));")
 	  (if (and (>= n -32768) (< n 32768))
 	      (assign-code '(fixnum/INT_16 n) ((n n <int-16>))
-		  "PUSH(int2fx(n));")
+		  "PUSH(rawint2fx(n));")
 	      (assign-code '(fixnum/INT_32 n) ((n n <int-32>))
-		  "PUSH(int2fx(n));")))))
+		  "PUSH(rawint2fx(n));")))))
 
 (bytecode (raw-bool r)
   (if r

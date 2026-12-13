@@ -167,8 +167,8 @@ unsigned i, n;
     }
   else
     {
-      int ht1 = fx2int( gvec_ref( CLASSOF_PTR(source), SLOT(1) ) );
-      int ht2 = fx2int( gvec_ref( new_class, SLOT(1) ) );
+      int ht1 = fx2rawint( gvec_ref( CLASSOF_PTR(source), SLOT(1) ) );
+      int ht2 = fx2rawint( gvec_ref( new_class, SLOT(1) ) );
       UINT_WORD i, len = SIZEOF_PTR(source);
 
       if (ht1 != ht2)
@@ -264,6 +264,6 @@ unsigned i, n;
 
 (define-glue (relocate-objects tbl)
 {
-  REG0 = int2fx( rs_relocate_objects(tbl) );
+  REG0 = rawint2fx( rs_relocate_objects(tbl) );
   RETURN1();
 })

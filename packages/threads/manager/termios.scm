@@ -233,7 +233,7 @@
 	  tiop[1].c_cflag |= tmask;
 	  break;
 	case 'C':
-	  tiop[0].c_cc[tval] = fx2int( val );
+	  tiop[0].c_cc[tval] = fx2rawint( val );
 	  tiop[1].c_cc[tval] = ~0;
 	  break;
 	}

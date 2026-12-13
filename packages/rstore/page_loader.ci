@@ -490,11 +490,11 @@ static obj dnscan( struct Reading *rx, int keep )
       page_entry = rx->pro[ VAL(x) >> 16 ];
       offset = VAL(x) & 0xFFFF;
 
-      flags = fx2int( gvec_ref( page_entry, SLOT(1) ) );
+      flags = fx2rawint( gvec_ref( page_entry, SLOT(1) ) );
       if (flags & 2)
         {
           /* indirect */
-          x = int2fx( (fx2int( gvec_ref( page_entry, SLOT(0) ) ) << 6)
+          x = rawint2fx( (fx2rawint( gvec_ref( page_entry, SLOT(0) ) ) << 6)
                       + INDIR_CODE_ENTRY( x ) );
         }
       else
@@ -505,7 +505,7 @@ static obj dnscan( struct Reading *rx, int keep )
 
       if (keep)
         {
-          rx->keep_lst = cons( cons( page_entry, int2fx( offset ) ),
+          rx->keep_lst = cons( cons( page_entry, rawint2fx( offset ) ),
                                rx->keep_lst );
         }
       return x;
@@ -533,7 +533,7 @@ static enum SwizzleMode swizmode_for_scanned_object( struct Reading *rx,
       scheme_error( "could not find swizzle mode ~s", 1, key );
     }
   assert( FIXNUM_P( sm ) );
-  return fx2int( sm );
+  return fx2rawint( sm );
 }
 
 static void scan_pob( struct Reading *rx, 
@@ -682,8 +682,8 @@ static obj scan_first_page( struct Reading *rx )
       break;
     }
       
-  return cons( cons( int2fx( o_size ), 
-                     int2fx( swizmode ) ),
+  return cons( cons( rawint2fx( o_size ), 
+                     rawint2fx( swizmode ) ),
                rx->keep_lst );
 }
 
@@ -723,10 +723,10 @@ static obj scan_page_count( struct Reading *rx )
   memsize = decompress_word( &rx->decom );
   if (memsize < MM_PAGE_SIZE) {
     /* it's a page of small objects... count one page */
-    return int2fx(1);
+    return rawint2fx(1);
   } else {
     /* it's a large object... count the number of pages */
-    return int2fx( (memsize + MM_PAGE_SIZE-1) / MM_PAGE_SIZE );
+    return rawint2fx( (memsize + MM_PAGE_SIZE-1) / MM_PAGE_SIZE );
   }
 }
 
@@ -749,7 +749,7 @@ static obj scan_normal_page( struct Reading *rx, obj check )
     {
       if (!PAIR_P( check ))
         return NIL_OBJ;  /* nothing to check... */
-      next_offset = fx2int( pair_car( check ) ) - PHH_ADJUST;
+      next_offset = fx2rawint( pair_car( check ) ) - PHH_ADJUST;
       /*
        * cannot be zero, because of the FirstPageHdr (16 bytes)
        */
@@ -803,7 +803,7 @@ static obj scan_normal_page( struct Reading *rx, obj check )
           if (!((pstore_flags == PFLAGS_FREE_OBJ)
                 || (pstore_flags == PFLAGS_FREE_OBJ_LAST)))
             {
-              lst = cons( int2fx( VAL(PHH_TO_PTR(offset)) ), lst );
+              lst = cons( rawint2fx( VAL(PHH_TO_PTR(offset)) ), lst );
             }
         }
       else if (next_offset == offset)
@@ -853,7 +853,7 @@ static obj scan_normal_page( struct Reading *rx, obj check )
 #endif
                   break;
                 }
-              next_offset = fx2int( pair_car( check ) ) - PHH_ADJUST;
+              next_offset = fx2rawint( pair_car( check ) ) - PHH_ADJUST;
 #ifdef VERBOSE_SCAN
               printf( "** scan_normal_page: next_offset = +%04x\n", next_offset );
 #endif
@@ -919,7 +919,7 @@ obj THIS_PAGE_SCANNER( LSS *lss,
 
     case RSTORE_SCAN_PAGECOUNT:
       assert( IS_PAGE_TYPE_ID_FIRST( pre ) );
-      value = int2fx( PAGE_TYPE_ID_NPAGES( pre ) );
+      value = rawint2fx( PAGE_TYPE_ID_NPAGES( pre ) );
       goto done;
 
     case RSTORE_SCAN_PAGETABLE:
@@ -947,8 +947,8 @@ obj THIS_PAGE_SCANNER( LSS *lss,
       flags = decompress_word( &rx.decom );
 
       rx.pro[i] = make3( vector_class, 
-                         int2fx( base_page ),
-                         int2fx( flags ), 
+                         rawint2fx( base_page ),
+                         rawint2fx( flags ), 
                          FALSE_OBJ );
 #ifdef VERBOSE_SCAN
       printf( "  page ref[%u] %#x (%s %s %d)\n",
@@ -1000,8 +1000,8 @@ obj THIS_PAGE_SCANNER( LSS *lss,
       int len, swizm;
 
       rx.mscan_swiz_modes = FALSE_OBJ;
-      len = fx2int( pair_car( arg ) );
-      swizm = fx2int( pair_cdr( arg ) );
+      len = fx2rawint( pair_car( arg ) );
+      swizm = fx2rawint( pair_cdr( arg ) );
       value = scan_interior_page( &rx, len, swizm );
       value = cons( pglist, value );
     }

@@ -136,11 +136,11 @@ obj parse_format_string( obj str )
 			     negative_flag ? TRUE_OBJ : FALSE_OBJ,
 			     pre_dot_lead_zero ? TRUE_OBJ : FALSE_OBJ,
 			     (pre_dot_num < 0) ? FALSE_OBJ 
-			     : int2fx(pre_dot_num),
+			     : rawint2fx(pre_dot_num),
 			     (post_dot_digits < 0) ? FALSE_OBJ 
-			     : int2fx(post_dot_digits),
+			     : rawint2fx(post_dot_digits),
 			     (post_dot_num < 0) ? FALSE_OBJ 
-			     : int2fx(post_dot_num),
+			     : rawint2fx(post_dot_num),
 			     braced );
 	    }
 	  next = cons( entry, NIL_OBJ );

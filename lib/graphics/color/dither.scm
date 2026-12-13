@@ -63,9 +63,9 @@
 
 (define-glue (nearest-color-and-pixel colors r g b left)
 {
-  double r_value = fx2int(r) / (float)fx2int(left);
-  double g_value = fx2int(g) / (float)fx2int(left);
-  double b_value = fx2int(b) / (float)fx2int(left);
+  double r_value = fx2rawint(r) / (float)fx2rawint(left);
+  double g_value = fx2rawint(g) / (float)fx2rawint(left);
+  double b_value = fx2rawint(b) / (float)fx2rawint(left);
   int i, n;
   obj best = FALSE_OBJ;
   double best_dist = 0.0;
@@ -76,9 +76,9 @@
     {
       obj p = gvec_ref( colors, i );
       obj c = pair_car( p );
-      double d_r = 0.28 * (r_value - fx2int( gvec_ref( c, SLOT(0) ) ));
-      double d_g = 0.59 * (g_value - fx2int( gvec_ref( c, SLOT(1) ) ));
-      double d_b = 0.11 * (b_value - fx2int( gvec_ref( c, SLOT(2) ) ));
+      double d_r = 0.28 * (r_value - fx2rawint( gvec_ref( c, SLOT(0) ) ));
+      double d_g = 0.59 * (g_value - fx2rawint( gvec_ref( c, SLOT(1) ) ));
+      double d_b = 0.11 * (b_value - fx2rawint( gvec_ref( c, SLOT(2) ) ));
       double dist = (d_r * d_r) + (d_g * d_g) + (d_b * d_b);
       if (i == 0 || (dist < best_dist))
         {

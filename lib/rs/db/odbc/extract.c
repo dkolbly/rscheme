@@ -77,7 +77,7 @@ obj run_odbc_extraction_plan( HSTMT hstmt, obj plan )
 	    /*printf( "long(%ld) @ %ld = %ld\n", 
 		    len_list[1], len_list[0],
 		    *(long *)data_ptr ); */
-	    val = int2fx( *(long *)data_ptr );
+	    val = rawint2fx( *(long *)data_ptr );
 	    len_list += 2;
 	    break;
 	  }

@@ -58,7 +58,7 @@ obj SOP_flush( obj port, int closeq )
   char *endptr;
   const char *src;
   
-  len = fx2int( gvec_read( port, SOP_INDEX ) );
+  len = fx2rawint( gvec_read( port, SOP_INDEX ) );
   overflow = gvec_read( port, SOP_OVERFLOW );
   
   while (!EQ( overflow, NIL_OBJ ))
@@ -72,7 +72,7 @@ obj SOP_flush( obj port, int closeq )
   *endptr = 0;
   
   src = (const char *)PTR_TO_DATAPTR( gvec_read( port, SOP_BUFFER ) );
-  len = fx2int( gvec_read( port, SOP_INDEX ) );
+  len = fx2rawint( gvec_read( port, SOP_INDEX ) );
   overflow = gvec_read( port, SOP_OVERFLOW );
   
   while (1)
@@ -106,7 +106,7 @@ void SOP_write( obj port, const char *src, UINT_WORD len )
   assert( OBJ_ISA_FIXNUM( fxpos ) );
 
   max = SIZEOF_PTR( buf );
-  pos = fx2int( fxpos );
+  pos = fx2rawint( fxpos );
 
   ptr = (char *)PTR_TO_DATAPTR( buf );
 
@@ -147,5 +147,5 @@ void SOP_write( obj port, const char *src, UINT_WORD len )
   memcpy( ptr + pos, src, len );
   pos += len;
 
-  gvec_write_non_ptr( port, SOP_INDEX, int2fx( pos ) );
+  gvec_write_non_ptr( port, SOP_INDEX, rawint2fx( pos ) );
 }

@@ -14,14 +14,14 @@ static obj make_substring( obj orig,
 {
   obj orig_str = gvec_ref( orig, SLOT(0) );
   unsigned char *orig_base = (unsigned char *)PTR_TO_DATAPTR( orig_str );
-  unsigned orig_offset = fx2int( gvec_ref( orig, SLOT(1) ) );
+  unsigned orig_offset = fx2rawint( gvec_ref( orig, SLOT(1) ) );
   unsigned char *orig_ptr = orig_base + orig_offset;
  
   return make4( CLASSOF_PTR( orig ),
                 orig_str,
-                int2fx( ptr - orig_base ),
-                int2fx( limit - ptr ),
-                int2fx( limit - ptr ) );
+                rawint2fx( ptr - orig_base ),
+                rawint2fx( limit - ptr ),
+                rawint2fx( limit - ptr ) );
 }
 
 static volatile void bail1( obj err_class,
@@ -33,7 +33,7 @@ static volatile void bail1( obj err_class,
 {
   raise_error( make4( err_class, 
                       NIL_OBJ, 
-                      int2fx(code), 
+                      rawint2fx(code), 
                       make_substring( raw_src, ptr, limit ),
                       extra ) );
 }
@@ -59,11 +59,11 @@ static obj ber_parse_oid( unsigned char *ptr,
   UINT_WORD hash = 0x1234567;
   
   subid = ptr[0] / 40;
-  dequeue_push_back( q, int2fx( subid ) );
+  dequeue_push_back( q, rawint2fx( subid ) );
   hash = OID_HASH_MIX( hash, subid );
 
   subid = ptr[0] % 40;
-  dequeue_push_back( q, int2fx( subid ) );
+  dequeue_push_back( q, rawint2fx( subid ) );
   hash = OID_HASH_MIX( hash, subid );
 
   ptr++;
@@ -113,21 +113,21 @@ static obj ber_parse_int( unsigned char *ptr,
     if (tmp & 0x80) {
       tmp |= (-1 & ~0xFF);
     }
-    return int2fx( tmp );
+    return rawint2fx( tmp );
     
   case 2:
     tmp = (ptr[0] << 8) | ptr[1];
     if (tmp & 0x8000) {
       tmp |= (-1 ^ 0xFFFF);
     }
-    return int2fx( tmp );
+    return rawint2fx( tmp );
     
   case 3:
     tmp = (ptr[0] << 16) | (ptr[1] << 8) | ptr[2];
     if (tmp & 0x800000) {
       tmp |= (-1 ^ 0xFFFFFF);
     }
-    return int2fx( tmp );
+    return rawint2fx( tmp );
     
   case 4:
     tmp = (ptr[0] << 24) | (ptr[1] << 16) | (ptr[2] << 8) | ptr[3];
@@ -240,7 +240,7 @@ obj ber_parse_rec( unsigned char *src_base,
    }
 
   if (src_ptr + len > src_limit) {
-    bail1( errc, 7309, raw_src, src_ptr, src_limit, int2fx(len) );
+    bail1( errc, 7309, raw_src, src_ptr, src_limit, rawint2fx(len) );
   }
 
   switch (tag) {
@@ -251,7 +251,7 @@ obj ber_parse_rec( unsigned char *src_base,
   case 0x03:    /* BIT STRING */
     *psrc_ptr = src_ptr + len;
     return make2( ASN_BITSTRING_CLASS( specials ),
-                  int2fx( src_ptr[0] ),
+                  rawint2fx( src_ptr[0] ),
                   make_substring( raw_src, src_ptr+1, src_ptr + len ) );
 
   case 0x04:   /* OCTET STRING */
@@ -302,7 +302,7 @@ obj ber_parse_rec( unsigned char *src_base,
   default:
     *psrc_ptr = src_ptr + len;
     return make2( unkc,
-                  int2fx( tag ),
+                  rawint2fx( tag ),
                   make_substring( raw_src, src_ptr, src_ptr + len ) );
   }
   return FALSE_OBJ;

@@ -137,7 +137,7 @@
       {
         USE_RECORD( MT_CALLS );
         REG0 = OBJ(VAL( r->tmpl ) - POINTER_TAG + FIXNUM_TAG);
-        REG1 = int2fx( r->argc );
+        REG1 = rawint2fx( r->argc );
         arg_count_reg = 2;
       }
       proc_n = 2;
@@ -148,7 +148,7 @@
         USE_RECORD( CAL_REALTIME );
         REG0 = rsprof_tstamp_to_obj( r->tstamp, TLREFB(0) );
         REG1 = os_time( &r->systime, TLREFB(0) );
-        REG2 = int2fx( r->recnum );
+        REG2 = rawint2fx( r->recnum );
         arg_count_reg = 3;
       }
       proc_n = 19;
@@ -196,9 +196,9 @@
       proc_n = 20;
       {
         USE_RECORD( PROF_MARK );
-        REG0 = int2fx( r->code );
-        REG1 = int2fx( r->data1 );
-        REG2 = int2fx( r->data2 );
+        REG0 = rawint2fx( r->code );
+        REG1 = rawint2fx( r->data1 );
+        REG2 = rawint2fx( r->data2 );
         arg_count_reg = 3;
       }
       break;
@@ -207,7 +207,7 @@
       proc_n = 21;
       {
         USE_RECORD( TIMEPOINT );
-        REG0 = int2fx( r->id );
+        REG0 = rawint2fx( r->id );
         REG1 = rsprof_tstamp_to_obj( r->tstamp, TLREFB(0) );
         arg_count_reg = 2;
       }
@@ -263,7 +263,7 @@
         USE_RECORD( OBJ_ALLOCED );
         REG0 = OBJ(VAL(r->item) - POINTER_TAG + FIXNUM_TAG);
         REG1 = OBJ(VAL(r->item_class) - POINTER_TAG + FIXNUM_TAG);
-        REG2 = int2fx( r->bytes );
+        REG2 = rawint2fx( r->bytes );
         arg_count_reg = 3;
       }
       break;

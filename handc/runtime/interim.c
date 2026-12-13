@@ -57,7 +57,7 @@ obj make_float( IEEE_64 x )
 IEEE_64 get_float( obj arg, const char *fn, const char *arg_name )
 {
     if (OBJ_ISA_FIXNUM(arg))
-	return fx2int(arg);
+	return fx2rawint(arg);
     else if (LONGFLOAT_P(arg))
 	return extract_float(arg);
     scheme_error( "~a: Invalid argument `~a' ~s", 

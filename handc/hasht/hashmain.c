@@ -36,7 +36,7 @@ void hashtable_clear( obj table )
 
 UINT_WORD hashtable_size( obj table )
 {
-  return fx2int( gvec_ref( table, HASHTABLE_COUNT ) );
+  return fx2rawint( gvec_ref( table, HASHTABLE_COUNT ) );
 }
 
 obj make_bucket( obj bucket_class, int bucket_bits )
@@ -45,7 +45,7 @@ obj make_bucket( obj bucket_class, int bucket_bits )
 
   assert( CLASS_P(bucket_class) );
   x = gvec_alloc( (3 * BUCKET_CAPACITY) + 2, bucket_class );
-  gvec_write_fresh_non_ptr( x, SLOT(0), int2fx( bucket_bits ) );
+  gvec_write_fresh_non_ptr( x, SLOT(0), rawint2fx( bucket_bits ) );
   return x;
 }
 
@@ -95,7 +95,7 @@ void hashtable_foreach( obj table, void *info,
       bucket = gvec_read( vec, j );
       if (!EQ(bucket,FALSE_OBJ))
 	{
-	  int n = fx2int( gvec_read( bucket, BUCKET_BITS ) );
+	  int n = fx2rawint( gvec_read( bucket, BUCKET_BITS ) );
 	  mask = (~(SLOT(1)-1)) << n;
 	    
 	  if (!(j & mask))
@@ -130,7 +130,7 @@ obj hashtable_chains( obj table )
       bucket = gvec_read( vec, j );
       if (!EQ(bucket,FALSE_OBJ))
 	{
-	  int n = fx2int( gvec_read( bucket, BUCKET_BITS ) );
+	  int n = fx2rawint( gvec_read( bucket, BUCKET_BITS ) );
 	  mask = (~(SLOT(1)-1)) << n;
 	    
 	  if (!(j & mask))

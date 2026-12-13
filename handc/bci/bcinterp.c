@@ -92,9 +92,9 @@ static obj get_bytecode_correlation( void )
 	if (n != 0)
 	  {
 	    obj entry = make3( vector_class, 
-			       int2fx(n), 
-			       int2fx(prev), 
-			       int2fx(op) );
+			       rawint2fx(n), 
+			       rawint2fx(prev), 
+			       rawint2fx(op) );
 	    dequeue_push_back( q, entry );
 	  }
       }
@@ -122,7 +122,7 @@ int bci_trace_flag = INIT_VAL;
 #undef assert_type
 
 #define BCI_PLACE make3( vector_class, \
-			 literals_reg, int2fx(pc-base), FALSE_OBJ )
+			 literals_reg, rawint2fx(pc-base), FALSE_OBJ )
 #define assert_type(expr) STMT( if (!(expr)) raise_exception(6,1,BCI_PLACE); )
 
 
@@ -139,7 +139,7 @@ static obj bc_bvec_hash( obj bvec, INT_32 offset, INT_32 len,
 {
   if ((len < 0) || (offset < 0) || ((offset + len) > SIZEOF_PTR(bvec)))
     scheme_error( "bvec_hash: range error: (bvec-hash ~s ~d ~d)",
-		  3, bvec, int2fx(offset), int2fx(len) );
+		  3, bvec, rawint2fx(offset), rawint2fx(len) );
   return bvec_hash( bvec, offset, len );
 }
 
@@ -148,7 +148,7 @@ static obj bc_bvec_ci_hash( obj bvec, INT_32 offset, INT_32 len,
 {
   if ((len < 0) || (offset < 0) || ((offset + len) > SIZEOF_PTR(bvec)))
     scheme_error( "bvec_ci_hash: range error: (bvec-ci-hash ~s ~d ~d)",
-		  3, bvec, int2fx(offset), int2fx(len) );
+		  3, bvec, rawint2fx(offset), rawint2fx(len) );
   return bvec_ci_hash( bvec, offset, len );
 }
 
@@ -167,8 +167,8 @@ static void bc_bvec_copy(obj dst, INT_32 dst_offset,
       || ((src_offset + len) > SIZEOF_PTR(src))
       || (len < 0))
     scheme_error( "bvec_copy: range error: (bvec-copy ~s ~d ~s ~d ~d)",
-		  5, dst, int2fx(dst_offset), src, int2fx(src_offset),
-		  int2fx(len) );
+		  5, dst, rawint2fx(dst_offset), src, rawint2fx(src_offset),
+		  rawint2fx(len) );
   bvec_copy( dst, dst_offset, src, src_offset, len );
 }
 
@@ -255,7 +255,7 @@ void install_bc_extension( struct bcx_descr *extn )
 		    5,
 		    make_string( extn->owner->name ),
 		    make_string( extn->name ),
-		    int2fx(i),
+		    rawint2fx(i),
 		    make_string( loaded_extensions[i]->owner->name ),
 		    make_string( loaded_extensions[i]->name ) );
     }
@@ -293,10 +293,10 @@ static char *(est_t[]) = { "<none>", "<obj>", "<raw-float>", "<raw-str>", "<raw-
 	      est_t[need] );
       scheme_error(
 	    "bcieval stack error: type = ~d, expected ~d (~x ~x) pc=~d", 
-		   5, int2fx(is), int2fx(need), 
+		   5, rawint2fx(is), rawint2fx(need), 
 		   (v->raw_int_val) & ~3,
-		   int2fx((v->raw_int_val) & 3),
-		   int2fx(pc - base) );
+		   rawint2fx((v->raw_int_val) & 3),
+		   rawint2fx(pc - base) );
     }
 }
 #endif
@@ -375,7 +375,7 @@ unsigned i, n;
 #undef BJUMP
 #define BJUMP(n,label) if (rssig_ready) \
                         { shift_for_reg_0(n); \
-			  REG0 = int2fx(label); \
+			  REG0 = rawint2fx(label); \
 			  arg_count_reg = (n)+1; \
 			  return (jump_addr)bci_2; \
 			} else {  \
@@ -515,7 +515,7 @@ int parallel_type_stack[500];
        {
 	 /* signal an ILLEGAL INSN error */
 	 scheme_error( "illegal bytecode `~d' (PC ~d)",
-		      2, int2fx( pc[-1] ), int2fx( pc - base ) );
+		      2, rawint2fx( pc[-1] ), rawint2fx( pc - base ) );
 	 BCI_BREAK;
        }
 
@@ -564,8 +564,8 @@ int parallel_type_stack[500];
 	   {
 	     scheme_error( "extension primop `~d' not available (PC ~d)",
 			  2,
-			  int2fx( pc[-1] ),
-			  int2fx( pc - base ) );
+			  rawint2fx( pc[-1] ),
+			  rawint2fx( pc - base ) );
 	   }
 	 BCI_BREAK;
        }
@@ -583,7 +583,7 @@ int parallel_type_stack[500];
 
 MONOTONE(bci_2)
 {
-  unsigned pc = fx2int(REG0);
+  unsigned pc = fx2rawint(REG0);
 
 /*  printf( "unshifting %d, contn at pc %u...\n", arg_count_reg, pc );*/
   arg_count_reg = unshift_for_reg_0( arg_count_reg );
@@ -596,7 +596,7 @@ MONOTONE(bci_1)
 {
   unsigned bci_pc;
 
-    bci_pc = fx2int(PARTCONT_REG(0));
+    bci_pc = fx2rawint(PARTCONT_REG(0));
 
 #ifdef DEBUG_BYTECODES
     if (DEBUG_BYTECODES)

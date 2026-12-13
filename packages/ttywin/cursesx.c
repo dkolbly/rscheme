@@ -68,7 +68,7 @@ case 52: NARGS(5); screen = subwin( (WINDOW *)VAL(ARG(0,obj)),
 				    ARG(1,raw_int), ARG(2,raw_int),
 				    ARG(3,raw_int), ARG(4,raw_int) ); break;
  default:
-  scheme_error( "curses: illegal extension opcode '~d'", 1, int2fx(pc[-1]) );
+  scheme_error( "curses: illegal extension opcode '~d'", 1, rawint2fx(pc[-1]) );
 }
  *arg_lim = arg_p + 1; /* always returns a value */
  return pc;

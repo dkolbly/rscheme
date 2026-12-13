@@ -119,7 +119,7 @@ obj parse_refs( obj class_table,
 	  if ((dst - dst_start) != num_refs)
 	    {
 	      scheme_error("parse-refs: failed to parse ~d refs (parsed ~d)",
-			   2, int2fx( num_refs ), int2fx(dst-dst_start) );
+			   2, rawint2fx( num_refs ), rawint2fx(dst-dst_start) );
 	    }
 	  return result;
 
@@ -166,7 +166,7 @@ obj *dst = *dstp;
 		}
 	      if (!*expect_part)
 		scheme_error( "module ~a has no part with tag ~d",
-			      2, make_string(m->name), int2fx(part_tag) );
+			      2, make_string(m->name), rawint2fx(part_tag) );
 	    }
 	  part = *expect_part++;
 	  flag = GET_8(src);
@@ -315,7 +315,7 @@ static obj mk_fd_anchor( obj fd_anchor_class,
 		 	 obj m_name, UINT_WORD part_num, UINT_8 fn_num )
 {
     return make4( fd_anchor_class,
-    		  m_name, int2fx(part_num), int2fx(fn_num),
+    		  m_name, rawint2fx(part_num), rawint2fx(fn_num),
 		  NIL_OBJ );
 }
 
@@ -323,7 +323,7 @@ static obj mk_cp_anchor( obj cp_anchor_class,
 		         obj fd_anchor, UINT_16 monotone_num )
 {
     return make2( cp_anchor_class,
-    		  fd_anchor, int2fx(monotone_num) );
+    		  fd_anchor, rawint2fx(monotone_num) );
 }
 
 

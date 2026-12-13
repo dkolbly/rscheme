@@ -313,7 +313,7 @@ static obj reusing_alloc( PAllocArea *area,
    */
 
   scheme_error( "broken freelist starting at page ~d", 1,
-                int2fx( on_page ) );
+                rawint2fx( on_page ) );
   vec[need_sizeclass] = 0;
   return ZERO;
 }
@@ -586,8 +586,8 @@ static int remove_page_from_free_list_or_next( struct PAllocArea *area,
    */
   scheme_error( "broken freelist; no last_on_page for page: 0x~08x sizeclass: ~d",
                 2,
-                int2fx( *on_page ),
-                int2fx( sizeclass ) );
+                rawint2fx( *on_page ),
+                rawint2fx( sizeclass ) );
   return -1;
 }
 
@@ -638,8 +638,8 @@ static void remove_page_from_free_list( struct PAllocArea *area,
   }
   scheme_error( "broken freelist; page 0x~08x not on freelist for sizeclass ~d",
                 2,
-                int2fx( page_to_remove ),
-                int2fx( sizeclass ) );
+                rawint2fx( page_to_remove ),
+                rawint2fx( sizeclass ) );
 }
 
 

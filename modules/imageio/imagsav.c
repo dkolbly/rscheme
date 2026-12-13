@@ -316,7 +316,7 @@ struct image_header *ihdr;
     flush( &ctx.buf );
     /* printf( "%u total bytes\n", ctx.buf.total_len ); */
     return make3( vector_class,
-    		  int2fx(ctx.buf.total_len), 
+    		  rawint2fx(ctx.buf.total_len), 
 		  ctx.buf.first_cell, 
 		  ctx.illegal_refs );
 }
@@ -347,7 +347,7 @@ struct buffer_chain buf;
     }
     flush( &buf );
     return make2( vector_class,
-    		  int2fx(buf.total_len), 
+    		  rawint2fx(buf.total_len), 
 		  buf.first_cell );
 }
 

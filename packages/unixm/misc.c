@@ -22,7 +22,7 @@ int rscheme_file_mode_to_os( int mode )
     }
   else
     {
-      scheme_error( "file-mode->os: mode ~d is invalid", 1, int2fx(mode) );
+      scheme_error( "file-mode->os: mode ~d is invalid", 1, rawint2fx(mode) );
     }
 
   if (mode & 4)        i_mode |= O_APPEND;

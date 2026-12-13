@@ -26,14 +26,14 @@ obj basic_plus( obj x, obj y )
       /*  trying to do: obj basic_plus( <fixnum>, <fixnum> )
        *  using: int_plus( <raw-int>, <raw-int> )
        */
-      CALC(INT_32, fx2int, fx2int, int_plus, noconv);
+      CALC(INT_32, fx2rawint, fx2rawint, int_plus, noconv);
     }
     else if (LONGFLOAT_P(y))
     {
       /*  trying to do: obj basic_plus( <fixnum>, <double-float> )
        *  using: fl_plus( <raw-float>, <raw-float> )
        */
-      CALC(IEEE_64, fx2int, extract_float, fl_plus, noconv);
+      CALC(IEEE_64, fx2rawint, extract_float, fl_plus, noconv);
     }
     else if (LONG_INT_P(y))
     {
@@ -77,7 +77,7 @@ obj basic_plus( obj x, obj y )
       /*  trying to do: obj basic_plus( <double-float>, <fixnum> )
        *  using: fl_plus( <raw-float>, <raw-float> )
        */
-      CALC(IEEE_64, extract_float, fx2int, fl_plus, noconv);
+      CALC(IEEE_64, extract_float, fx2rawint, fl_plus, noconv);
     }
     else if (LONGFLOAT_P(y))
     {
@@ -341,14 +341,14 @@ obj basic_minus( obj x, obj y )
       /*  trying to do: obj basic_minus( <fixnum>, <fixnum> )
        *  using: int_minus( <raw-int>, <raw-int> )
        */
-      CALC(INT_32, fx2int, fx2int, int_minus, noconv);
+      CALC(INT_32, fx2rawint, fx2rawint, int_minus, noconv);
     }
     else if (LONGFLOAT_P(y))
     {
       /*  trying to do: obj basic_minus( <fixnum>, <double-float> )
        *  using: fl_minus( <raw-float>, <raw-float> )
        */
-      CALC(IEEE_64, fx2int, extract_float, fl_minus, noconv);
+      CALC(IEEE_64, fx2rawint, extract_float, fl_minus, noconv);
     }
     else if (LONG_INT_P(y))
     {
@@ -392,7 +392,7 @@ obj basic_minus( obj x, obj y )
       /*  trying to do: obj basic_minus( <double-float>, <fixnum> )
        *  using: fl_minus( <raw-float>, <raw-float> )
        */
-      CALC(IEEE_64, extract_float, fx2int, fl_minus, noconv);
+      CALC(IEEE_64, extract_float, fx2rawint, fl_minus, noconv);
     }
     else if (LONGFLOAT_P(y))
     {
@@ -656,14 +656,14 @@ obj basic_mul( obj x, obj y )
       /*  trying to do: obj basic_mul( <fixnum>, <fixnum> )
        *  using: int_mul( <raw-int>, <raw-int> )
        */
-      CALC(INT_32, fx2int, fx2int, int_mul, noconv);
+      CALC(INT_32, fx2rawint, fx2rawint, int_mul, noconv);
     }
     else if (LONGFLOAT_P(y))
     {
       /*  trying to do: obj basic_mul( <fixnum>, <double-float> )
        *  using: fl_mul( <raw-float>, <raw-float> )
        */
-      CALC(IEEE_64, fx2int, extract_float, fl_mul, noconv);
+      CALC(IEEE_64, fx2rawint, extract_float, fl_mul, noconv);
     }
     else if (LONG_INT_P(y))
     {
@@ -707,7 +707,7 @@ obj basic_mul( obj x, obj y )
       /*  trying to do: obj basic_mul( <double-float>, <fixnum> )
        *  using: fl_mul( <raw-float>, <raw-float> )
        */
-      CALC(IEEE_64, extract_float, fx2int, fl_mul, noconv);
+      CALC(IEEE_64, extract_float, fx2rawint, fl_mul, noconv);
     }
     else if (LONGFLOAT_P(y))
     {
@@ -979,7 +979,7 @@ obj basic_div( obj x, obj y )
       /*  trying to do: obj basic_div( <fixnum>, <double-float> )
        *  using: fl_div( <raw-float>, <raw-float> )
        */
-      CALC(IEEE_64, fx2int, extract_float, fl_div, noconv);
+      CALC(IEEE_64, fx2rawint, extract_float, fl_div, noconv);
     }
     else if (LONG_INT_P(y))
     {
@@ -1023,7 +1023,7 @@ obj basic_div( obj x, obj y )
       /*  trying to do: obj basic_div( <double-float>, <fixnum> )
        *  using: fl_div( <raw-float>, <raw-float> )
        */
-      CALC(IEEE_64, extract_float, fx2int, fl_div, noconv);
+      CALC(IEEE_64, extract_float, fx2rawint, fl_div, noconv);
     }
     else if (LONGFLOAT_P(y))
     {
@@ -1287,14 +1287,14 @@ int basic_cmp( obj x, obj y )
       /*  trying to do: int basic_cmp( <fixnum>, <fixnum> )
        *  using: int_cmp( <raw-int>, <raw-int> )
        */
-      CALC(INT_32, fx2int, fx2int, int_cmp, noconv);
+      CALC(INT_32, fx2rawint, fx2rawint, int_cmp, noconv);
     }
     else if (LONGFLOAT_P(y))
     {
       /*  trying to do: int basic_cmp( <fixnum>, <double-float> )
        *  using: fl_cmp( <raw-float>, <raw-float> )
        */
-      CALC(IEEE_64, fx2int, extract_float, fl_cmp, noconv);
+      CALC(IEEE_64, fx2rawint, extract_float, fl_cmp, noconv);
     }
     else if (LONG_INT_P(y))
     {
@@ -1338,7 +1338,7 @@ int basic_cmp( obj x, obj y )
       /*  trying to do: int basic_cmp( <double-float>, <fixnum> )
        *  using: fl_cmp( <raw-float>, <raw-float> )
        */
-      CALC(IEEE_64, extract_float, fx2int, fl_cmp, noconv);
+      CALC(IEEE_64, extract_float, fx2rawint, fl_cmp, noconv);
     }
     else if (LONGFLOAT_P(y))
     {
@@ -1603,7 +1603,7 @@ obj basic_quotient( obj x, obj y )
       /*  trying to do: obj basic_quotient( <fixnum>, <fixnum> )
        *  using: int_quotient( <fixnum>, <fixnum> )
        */
-       CALC(INT_32, fx2int, fx2int, int_quotient, noconv);
+       CALC(INT_32, fx2rawint, fx2rawint, int_quotient, noconv);
     }
     else if (LONGFLOAT_P(y))
     {
@@ -1869,7 +1869,7 @@ obj basic_remainder( obj x, obj y )
       /*  trying to do: obj basic_div( <fixnum>, <fixnum> )
        *  using: int_remainder( <fixnum>, <fixnum> )
        */
-       CALC(INT_32, fx2int, fx2int, int_remainder, noconv);
+       CALC(INT_32, fx2rawint, fx2rawint, int_remainder, noconv);
     }
     else if (LONGFLOAT_P(y))
     {
@@ -2134,7 +2134,7 @@ obj basic_modulo( obj x, obj y )
       /*  trying to do: obj basic_div( <fixnum>, <fixnum> )
        *  using: int_modulo( <fixnum>, <fixnum> )
        */
-       CALC(INT_32, fx2int, fx2int, int_modulo, noconv);
+       CALC(INT_32, fx2rawint, fx2rawint, int_modulo, noconv);
     }
     else if (LONGFLOAT_P(y))
     {
@@ -2703,7 +2703,7 @@ obj basic_lshr( obj x, int y)
 {
   if (FIXNUM_P(x))
   {
-      return int_lshr(fx2int(x), y);
+      return int_lshr(fx2rawint(x), y);
   }
   else if (LONG_INT_P(x))
   {
@@ -2724,7 +2724,7 @@ obj basic_ashr( obj x, int y)
 {
   if (FIXNUM_P(x))
   {
-      return int_ashr(fx2int(x), y);
+      return int_ashr(fx2rawint(x), y);
   }
   else if (LONG_INT_P(x))
   {
@@ -2745,7 +2745,7 @@ obj basic_ashl( obj x, int y)
 {
   if (FIXNUM_P(x))
   {
-      return int_ashl(fx2int(x), y);
+      return int_ashl(fx2rawint(x), y);
   }
   else if (LONG_INT_P(x))
   {
@@ -2766,7 +2766,7 @@ obj basic_lshl( obj x, int y)
 {
   if (FIXNUM_P(x))
   {
-      return int_lshl(fx2int(x), y);
+      return int_lshl(fx2rawint(x), y);
   }
   else if (LONG_INT_P(x))
   {

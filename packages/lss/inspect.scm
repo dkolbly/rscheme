@@ -22,7 +22,7 @@
   struct LSSRecordInfo info;
 
   lss_get_record_info( lss, rec, &info );
-  REG0 = cons( int2fx( info.volume ), int2fx( info.offset ) );
+  REG0 = cons( rawint2fx( info.volume ), rawint2fx( info.offset ) );
   RETURN1();
 })
 
@@ -39,10 +39,10 @@
   UINT_WORD *qr, froml, tol;
   int n;
 
-  froml = (fx2int( pair_car( from ) ) << 28) 
-        + (fx2int( pair_cdr( from ) ) >> 4);
-  tol = (fx2int( pair_car( to ) ) << 28) 
-      + (fx2int( pair_cdr( to ) ) >> 4);
+  froml = (fx2rawint( pair_car( from ) ) << 28) 
+        + (fx2rawint( pair_cdr( from ) ) >> 4);
+  tol = (fx2rawint( pair_car( to ) ) << 28) 
+      + (fx2rawint( pair_cdr( to ) ) >> 4);
 
   n = lss_record_query( lss, froml, tol, &qr );
   if (n < 0) {
@@ -54,7 +54,7 @@
     int i;
 
     for (i=0; i<n; i++) {
-      gvec_write_fresh_non_ptr( v, SLOT(i), int2fx( qr[i] ) );
+      gvec_write_fresh_non_ptr( v, SLOT(i), rawint2fx( qr[i] ) );
     }
     free( qr );
     REG0 = v;

@@ -22,7 +22,7 @@
 (define-glue (raw-rational->double-float a)
 {
 #if !FULL_NUMERIC_TOWER
-    scheme_error( "rational.scm:raw-rational->double-float:~s: function stubbed out", 1, int2fx(__LINE__) ); 
+    scheme_error( "rational.scm:raw-rational->double-float:~s: function stubbed out", 1, rawint2fx(__LINE__) ); 
     REG0 = ZERO;
     RETURN1();
 #else

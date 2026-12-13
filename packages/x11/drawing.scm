@@ -61,7 +61,7 @@ int h = RECT_H(frame);
   while (1)
     {
       edge = *info++;
-      c = fx2int( gvec_read( colors, SLOT(*info++ - '0') ) );
+      c = fx2rawint( gvec_read( colors, SLOT(*info++ - '0') ) );
       if (c != prev)
       {
 	XSetForeground( ctx_dsp, ctx_gc, c );
@@ -224,7 +224,7 @@ GC the_gc;
     n = 10;
 
   for (i=0; i<n; i++)
-    dash_list[i] = fx2int( gvec_read( dashes, SLOT(i) ) );
+    dash_list[i] = fx2rawint( gvec_read( dashes, SLOT(i) ) );
   
   XSetDashes( ctx_dsp, ctx_gc, dash_offset, dash_list, n );
   RETURN0();
