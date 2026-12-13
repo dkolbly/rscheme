@@ -46,15 +46,15 @@
 			      (offset <raw-int>)
 			      (len <raw-int>))
 {
-   REG0 = int2fx( XTextWidth( font, str + offset, len ) );
+   REG0 = rawint2fx( XTextWidth( font, str + offset, len ) );
    RETURN1();
 })
 
 (define-X-glue (font-info (font <X-font>))
 {
-  REG0 = int2fx( font->min_char_or_byte2 );
-  REG1 = int2fx( font->max_char_or_byte2 );
+  REG0 = rawint2fx( font->min_char_or_byte2 );
+  REG1 = rawint2fx( font->max_char_or_byte2 );
   REG2 = font->all_chars_exist ? TRUE_OBJ : FALSE_OBJ;
-  REG3 = int2fx( font->default_char );
+  REG3 = rawint2fx( font->default_char );
   RETURN(4);
 })

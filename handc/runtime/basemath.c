@@ -22,16 +22,16 @@
 
 static _rs_inline obj int_quotient(INT_32 a, INT_32 b )
 {
-  return int2fx(a/b);
+  return rawint2fx(a/b);
 }
 static _rs_inline obj int_remainder(INT_32 a, INT_32 b )
 {
-  return int2fx(REMDR(a,b));
+  return rawint2fx(REMDR(a,b));
 }
 
 static _rs_inline obj int_modulo(INT_32 a, INT_32 b )
 {
-  return int2fx(MOD(a,b));
+  return rawint2fx(MOD(a,b));
 }
 
 
@@ -55,7 +55,7 @@ void init_math2( void )
   max_machine_int = make_long_int( int_32_to_int_64( ~x ) );
 }
 
-#define STUBBED_OUT(r)  scheme_error( "basemath.c:~d: function stubbed out", 1, int2fx(__LINE__) ); return r
+#define STUBBED_OUT(r)  scheme_error( "basemath.c:~d: function stubbed out", 1, rawint2fx(__LINE__) ); return r
 
 obj rational_to_string_obj( obj a, unsigned radix )
 {
@@ -96,7 +96,7 @@ obj float_truncate( IEEE_64 longfloat )
 {
   if ((longfloat >= -536870912.0) && (longfloat <= 536870911.0)) {
     int t = (int)longfloat;
-    return int2fx( t );
+    return rawint2fx( t );
   } else if ((longfloat >= -9.22337e+18) && (longfloat <= 9.22337e+18)) {
     return int_64_compact( float_to_int_64( longfloat ) );
   } else {
@@ -135,8 +135,8 @@ static void mp_free( void *ptr, size_t n )
   /* do nothing -- data will get GC'd */
 }
 
-#define OBJ_TO_MPZ(mp, a) { (mp)[0]._mp_alloc = fx2int(gvec_ref((a), SLOT(0)));\
-			    (mp)[0]._mp_size = fx2int(gvec_ref((a), SLOT(1)));\
+#define OBJ_TO_MPZ(mp, a) { (mp)[0]._mp_alloc = fx2rawint(gvec_ref((a), SLOT(0)));\
+			    (mp)[0]._mp_size = fx2rawint(gvec_ref((a), SLOT(1)));\
 			    (mp)[0]._mp_d = PTR_TO_DATAPTR(gvec_ref((a), SLOT(2)));}
 #define OBJ_TO_MPQ(mpq, a) { obj tmp;\
 			     tmp = gvec_ref((a), SLOT(0)); OBJ_TO_MPZ(mpq_numref(mpq), tmp);\
@@ -145,8 +145,8 @@ static void mp_free( void *ptr, size_t n )
 static obj mpz_to_bignum( mpz_t n )
 {
   return make3( bignum_class, 
-		int2fx( n[0]._mp_alloc ),
-		int2fx( n[0]._mp_size ),
+		rawint2fx( n[0]._mp_alloc ),
+		rawint2fx( n[0]._mp_size ),
 		DATAPTR_TO_PTR( n[0]._mp_d ) );
 }
 
@@ -180,12 +180,12 @@ static _rs_inline obj int_32_to_bignum_u(INT_32 a)
 
 static _rs_inline obj fx_to_bignum( obj x )
 {
-  return int_32_to_bignum(fx2int(x));
+  return int_32_to_bignum(fx2rawint(x));
 }
 
 static _rs_inline obj fx_to_bignum_u( obj x )
 {
-  return int_32_to_bignum_u(fx2int(x));
+  return int_32_to_bignum_u(fx2rawint(x));
 }
 
 
@@ -238,7 +238,7 @@ static _rs_inline obj bignum_to_float(obj x)
   mpz_t a;
 
   if( FIXNUM_P(x) ) {
-    return make_float( (float) fx2int(x)  );
+    return make_float( (float) fx2rawint(x)  );
   } else if(BIGNUM_P(x)) {
     OBJ_TO_MPZ(a, x);
     return make_float(mpz_get_d(a));
@@ -295,7 +295,7 @@ static obj int64_to_bignum_u(INT_64 a)
 
 static obj bignum_to_rational( obj b )
 {
-  return make2( mp_rational_class, b, fx_to_bignum( int2fx(1) ) );
+  return make2( mp_rational_class, b, fx_to_bignum( rawint2fx(1) ) );
 }
 
 static obj fx_to_rational( obj fx )
@@ -311,7 +311,7 @@ IEEE_64 rational_to_raw_float(obj r)
 }
 
 
-#define STUBBED_OUT(r)  scheme_error( "basemath.c:~d: function stubbed out", 1, int2fx(__LINE__) ); return r
+#define STUBBED_OUT(r)  scheme_error( "basemath.c:~d: function stubbed out", 1, rawint2fx(__LINE__) ); return r
 
 
 /************************ INT_32 OPERATIONS ************************/
@@ -328,7 +328,7 @@ static _rs_inline obj int_plus( INT_32 a, INT_32 b )
       INT_64 c2 = int_64_add( a2, b2 );
       return int_64_compact( c2 );
     }
-  return int2fx( c );
+  return rawint2fx( c );
 }
 
 static _rs_inline obj int_minus( INT_32 a, INT_32 b )
@@ -340,7 +340,7 @@ static _rs_inline obj int_minus( INT_32 a, INT_32 b )
       INT_64 b2 = int_32_to_int_64(b);
       return int_64_compact( int_64_sub( a2, b2 ) );
     }
-  return int2fx( a-b );
+  return rawint2fx( a-b );
 }
 
 static _rs_inline obj int_mul( INT_32 a, INT_32 b )
@@ -369,14 +369,14 @@ static _rs_inline obj int_mul( INT_32 a, INT_32 b )
     {
       if (p_lo < HIGHBIT)
 	{
-	  return int2fx( p_lo );
+	  return rawint2fx( p_lo );
 	}
     }
   else if (p_hi == -1)
     {
       if (p_lo >= -HIGHBIT)
 	{
-	  return int2fx( p_lo );
+	  return rawint2fx( p_lo );
 	}
     }
   a2 = int_32_to_int_64(a);
@@ -412,12 +412,12 @@ static _rs_inline int search_one32(long a)
 
 static _rs_inline obj int_ashr(INT_32 a, INT_32 b)
 {
-  return int2fx(a >> b);
+  return rawint2fx(a >> b);
 }
 
 static _rs_inline obj int_lshr(INT_32 a, INT_32 b)
 {
-  return int2fx(((unsigned long)a) >> b);
+  return rawint2fx(((unsigned long)a) >> b);
 }
 
 static obj int_ashl(INT_32 a, INT_32 b)
@@ -425,12 +425,12 @@ static obj int_ashl(INT_32 a, INT_32 b)
   int am;
 
   if(!a)
-    return int2fx(0);
+    return rawint2fx(0);
   if(b > 62 || (am = (b + search_one32(a))) > 62)
     return bignum_shl(int_32_to_bignum(a), b);
   if(am > 29)
     return int_64_compact(int_64_shl(int_32_to_int_64(a), b));
-  return int2fx(a<<b);
+  return rawint2fx(a<<b);
 }
 
 static obj int_lshl(INT_32 a, INT_32 b)
@@ -438,12 +438,12 @@ static obj int_lshl(INT_32 a, INT_32 b)
   int am;
 
   if(!a)
-    return int2fx(0);
+    return rawint2fx(0);
   if(b > 63 || (am = (b + search_one32(a))) > 63)
     return bignum_shl(int_32_to_bignum_u(a), b);
   if(am > 30)
     return int_64_compact(int_64_shl(int_32_to_int_64(a), b));
-  return int2fx(a<<b);
+  return rawint2fx(a<<b);
 }
 
 /************************ INT_64 OPERATIONS ************************/
@@ -1185,7 +1185,7 @@ obj float_truncate( IEEE_64 longfloat )
   if ((longfloat >= -536870912.0) && (longfloat <= 536870911.0))
     {
       int t = (int)longfloat;
-      return int2fx( t );
+      return rawint2fx( t );
     }
   else if ((longfloat >= -9.22337e+18) && (longfloat <= 9.22337e+18))
     {
@@ -1213,11 +1213,11 @@ int basic_raw_int_conv_p( obj a )
   return 0;
 }
 
-int basic_raw_int_conv( obj a )
+INT_WORD basic_raw_int_conv( obj a )
 {
   if (FIXNUM_P( a ))
     {
-      return fx2int( a );
+      return fx2rawint( a );
     }
 
   if (LONG_INT_P( a ))
@@ -1296,7 +1296,7 @@ UINT_WORD basic_raw_uint_conv( obj a )
     if (FX_LT( a, ZERO )) {
       scheme_error( "fixnum value ~s is negative, not a valid UINT_WORD", 1, a );
     }
-    return fx2int( a );
+    return fx2rawint( a );
   } else if (LONG_INT_P( a )) {
     INT_64 *p = (INT_64 *)PTR_TO_DATAPTR( a );
     if ((p->digits[0] == 0) && (p->digits[1] == 0)) {
@@ -1344,7 +1344,7 @@ char *fixnum_to_string( char *buffer, obj value, unsigned radix )
   long v;
 
   *--buffer = 0;
-  v = fx2int(value);
+  v = fx2rawint(value);
   if (v < 0)
     {
       neg = 1;

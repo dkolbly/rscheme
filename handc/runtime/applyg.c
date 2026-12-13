@@ -70,7 +70,7 @@ obj rs_gf_find_method( obj gf, obj rcvr )
 #endif /* GF_DEBUG */
 
   c = object_class(rcvr);
-  h = FX_AND(gvec_ref(c, CLASS_HASH_CODE),int2fx(3*2));
+  h = FX_AND(gvec_ref(c, CLASS_HASH_CODE),rawint2fx(3*2));
   
   k_ix = GF_CACHE_0_K + FXWORDS_TO_RIBYTES(h);
   v_ix = k_ix + SLOT(1);
@@ -112,7 +112,7 @@ obj rs_gf_find_method( obj gf, obj rcvr )
 
 	  if (truish( gvec_ref( gf, k_ix ) ))
 	    fprintf( foo, "  primary[%d] => %s\n", 
-		     fx2int(h),
+		     fx2rawint(h),
 		     symbol_text( class_name( gvec_ref( gf, k_ix ) ) ) );
 	  if (truish(k))
 	    fprintf( foo, "  victim => %s\n",

@@ -18,7 +18,7 @@
     }
   else
     {
-      REG0 = int2fx( c.pixel );
+      REG0 = rawint2fx( c.pixel );
     }
   RETURN1();
 })
@@ -44,7 +44,7 @@
   else 
     {
       for (i=0; i<num_colors; i++)
-	gvec_write_fresh( color_vec, SLOT(i), int2fx(colors[i]) );
+	gvec_write_fresh( color_vec, SLOT(i), rawint2fx(colors[i]) );
       REG0 = color_vec;
     }
   RETURN1();
@@ -71,12 +71,12 @@
 {
   color_t c;
   c = WhitePixel( display, DISPLAY_SCREEN(raw_display) );
-  REG0 = int2fx( c );
+  REG0 = rawint2fx( c );
   RETURN1();
 })
 
 (define-X-glue (black-pixel (display <X-display>))
 {
-  REG0 = int2fx( BlackPixel( display, DISPLAY_SCREEN(raw_display) ) );
+  REG0 = rawint2fx( BlackPixel( display, DISPLAY_SCREEN(raw_display) ) );
   RETURN1();
 })

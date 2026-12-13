@@ -17,7 +17,7 @@
 {
   REG0 = string_to_fixnum( string_text(str), 
 			   string_length(str),
-			   fx2int(radix) );
+			   fx2rawint(radix) );
   RETURN1();
 })
 
@@ -25,7 +25,7 @@
 {
   REG0 = string_to_float( string_text(str), 
 			  string_length(str),
-			  fx2int(radix) );
+			  fx2rawint(radix) );
   RETURN1();
 })
 
@@ -36,7 +36,7 @@
 
   ok = string_to_int_64( string_text(str), 
 			 string_length(str),
-			 fx2int(radix),
+			 fx2rawint(radix),
 			 &v );
   REG0 = ok ? make_long_int(v) : FALSE_OBJ;
   RETURN1();
@@ -49,7 +49,7 @@
     RETURN1();
 #else
   REG0 = string_to_bignum_obj( string_text(str), 
-			       fx2int(radix));
+			       fx2rawint(radix));
   RETURN1();
 #endif
 })
@@ -61,7 +61,7 @@
     RETURN1();
 #else
   REG0 = string_to_rational_obj( string_text(str), 
-				 fx2int(radix));
+				 fx2rawint(radix));
   RETURN1();
 #endif
 })

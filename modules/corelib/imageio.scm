@@ -39,7 +39,7 @@ int v;
       COUNT_ARGS(3);
 
     REG0 = load_image_file( string_text(path), link, options, &v );
-    REG1 = int2fx(v);
+    REG1 = rawint2fx(v);
     RETURN(2);
 })
 
@@ -56,7 +56,7 @@ UINT_WORD n;
         n = FILE_HDR_OFFSET;
     fwrite( PTR_TO_DATAPTR(hdr), 1, n, f );
     fclose(f);
-    REG0 = int2fx( n );
+    REG0 = rawint2fx( n );
     RETURN1();
 #undef FILE_HDR_OFFSET
 })
@@ -72,7 +72,7 @@ long n;
     REG0 = bvec_alloc( FILE_HDR_OFFSET+1, string_class );
     n = fread( PTR_TO_DATAPTR(REG0), 1, FILE_HDR_OFFSET, f );
     fclose(f);
-    REG2 = int2fx(n);
+    REG2 = rawint2fx(n);
     RETURN(2);
 #undef FILE_HDR_OFFSET
 })

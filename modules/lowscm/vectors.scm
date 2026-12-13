@@ -198,7 +198,7 @@ obj old0;
 	totlen = FX_ADD( totlen, RIBYTES_TO_FXWORDS(SIZEOF_PTR(v)) );
       else
 	scheme_error( "vector-append: arg ~d is not a vector: ~s",
-		      2, int2fx(i), v );
+		      2, rawint2fx(i), v );
     }
   r = alloc( FXWORDS_TO_RIBYTES(totlen), vector_class );
   k = 0;

@@ -106,7 +106,7 @@ char temp[40];
     REG1 = LITERAL(2);
     APPLYF( 2, TLREFB(1) );
   } else {
-    sprintf( temp, "%ld", (long)fx2int(the_int) );
+    sprintf( temp, "%ld", (long)fx2rawint(the_int) );
     if (!BSOP_write( port, temp, strlen(temp) ))
       APPLY(1,TLREF(0));
     else

@@ -82,7 +82,7 @@ INT_64 float_to_int_64( IEEE_64 a );   /* trunc */
 #define float_to_int_64(x)    ((INT_64)(x))
 #endif
 
-#define fx2int64(x)  int_32_to_int_64(fx2int(x))
+#define fx2int64(x)  int_32_to_int_64(fx2rawint(x))
 
 obj int_64_compact( INT_64 a );
 

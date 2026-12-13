@@ -42,7 +42,7 @@ void rstore_error_handler( LSS *lss, void *info, int code, char *msg )
   scheme_error( "lss error: ~a (~d)\nin ~s",
 	        3,
 	        make_string(msg),
-	        int2fx(code), 
+	        rawint2fx(code), 
 	        ((RStore *)info)->owner );
 }
 
@@ -51,7 +51,7 @@ void plain_lss_error_handler( LSS *lss, void *info, int code, char *msg )
   scheme_error( "lss error: ~a (~d)",
 	        2,
 	        make_string(msg),
-	        int2fx(code) );
+	        rawint2fx(code) );
 }
 
 struct swiz_mode_handler *get_swiz_mode_handler( RStore *sto,
@@ -65,7 +65,7 @@ struct swiz_mode_handler *get_swiz_mode_handler( RStore *sto,
 	return *p;
     }
   scheme_error( "image mode ~d not handled by ~s", 
-		2, int2fx(mode), sto->owner );
+		2, rawint2fx(mode), sto->owner );
   return NULL;
 }
 
@@ -80,7 +80,7 @@ void rstore_add_swiz_mode_handler( RStore *sto, struct swiz_mode_handler *h )
 	  if ((*p)->handles == h->handles)
 	    {
 	      scheme_error( "swizzle mode ~d already handled", 
-			    1, int2fx( h->handles ) );
+			    1, rawint2fx( h->handles ) );
 	    }
 	}
       if (p >= (sto->swiz_mode_handlers + 10))
@@ -90,7 +90,7 @@ void rstore_add_swiz_mode_handler( RStore *sto, struct swiz_mode_handler *h )
     }
   else
     scheme_error( "swizzle mode ~d not valid for app swizzler",
-		  1, int2fx( h->handles ) );
+		  1, rawint2fx( h->handles ) );
 }
 
 static rs_bool mminit = NO;
@@ -130,18 +130,18 @@ obj meta_root_info( LSS *lss )
   
   if (strcmp( ci.tag, "RStore-3.0" ) == 0)
     {
-      m = int2fx( LRU_RICH_MODEL );
+      m = rawint2fx( LRU_RICH_MODEL );
     }
   else if (strcmp( ci.tag, "TKG-RStore-1.0" ) == 0)
     {
-      m = int2fx( OLD_RICH_MODEL );
+      m = rawint2fx( OLD_RICH_MODEL );
     }
   else
     {
       return FALSE_OBJ;
     }
-  return cons( m, cons( int2fx( ci.default_area.base_page_num ),
-                        int2fx( ci.default_area.offset ) ) );
+  return cons( m, cons( rawint2fx( ci.default_area.base_page_num ),
+                        rawint2fx( ci.default_area.offset ) ) );
 }
 
 static void init_existing( RStore *store, struct RStoreCommitInfo *ci )
@@ -278,7 +278,7 @@ int rstore_write_barrier( void *info,
     pg = FIRST_PAGE_HDR_OF( lvalue );
     sto = pg->area->owner;
     assert( card < 0x1FFFFFFF );
-    k = int2fx( card );
+    k = rawint2fx( card );
     h = obj_hash( k );
 
     /*printf( "  card hash: #[%08x]\n", VAL(h) );*/
@@ -288,7 +288,7 @@ int rstore_write_barrier( void *info,
     if (EQ( v, FALSE_OBJ )) {
       v = ZERO;
     }
-    mask = int2fx( 1<<bit_on_card );
+    mask = rawint2fx( 1<<bit_on_card );
 
     assert( !EQ( mask, ZERO ) );
 
@@ -1342,7 +1342,7 @@ enum SwizzleMode mode_for_object( struct PHeapHdr *hdr )
   obj imode = gvec_read( hdr->rs_header.pob_class, SLOT(2) );
   enum SwizzleMode m;
 
-  m = OBJ_ISA_FIXNUM(imode) ? fx2int(imode) : SWIZ_MODE_GVEC;
+  m = OBJ_ISA_FIXNUM(imode) ? fx2rawint(imode) : SWIZ_MODE_GVEC;
   switch (m)
     {
     case SWIZ_MODE_GVEC:
@@ -1675,7 +1675,7 @@ static int clean1live( void *info, struct PHeapHdr *ptr )
 
     ptr->gc_flag_bits &= ~IRC_MASK_MARKEDQ;
     r->num_cleaned++;
-    r->accum = cons( int2fx( offset ), r->accum );
+    r->accum = cons( rawint2fx( offset ), r->accum );
   } else {
     RS_LVerbose( 463, 3123, "NOTLIVE [%08lx] (+%04x)", ptr, offset );
   }
@@ -1989,7 +1989,7 @@ static obj rstore_reclaim( RStore *ps,
   obj n = ZERO;
 
   while (!EQ( offset_list, NIL_OBJ )) {
-    offset = fx2int( pair_car( offset_list ) );
+    offset = fx2rawint( pair_car( offset_list ) );
 
     lr.first = (flags & 1) ? 1 : 0;
     lr.indirect = (flags & 2) ? 1 : 0;
@@ -2135,7 +2135,7 @@ obj rstore_gc_work( RStore *ps, int mode, obj arg )
                    p->ref.has_livetbl );
       
       if (p->ref.has_livetbl) {
-        obj page_ref_info = int2fx( (p->ref.nth_page << 2)
+        obj page_ref_info = rawint2fx( (p->ref.nth_page << 2)
                                     + (p->ref.indirect ? 2 : 0)
                                     + (p->ref.first ? 1 : 0) );
         rc = cons( page_ref_info, rstore_clean_livetbl( ps, p ) );
@@ -2151,7 +2151,7 @@ obj rstore_gc_work( RStore *ps, int mode, obj arg )
       assert( VECTOR_P( arg ) );
       rstore_reclaim( ps,
                       basic_raw_uint( gvec_ref( arg, SLOT(0) ) ),
-                      fx2int( gvec_ref( arg, SLOT(1) ) ),
+                      fx2rawint( gvec_ref( arg, SLOT(1) ) ),
                       gvec_ref( arg, SLOT(2) ),
                       mode-6 );
     }
@@ -2204,12 +2204,12 @@ obj rstore_gc_work( RStore *ps, int mode, obj arg )
                    ps->num_pages_w_gray,
                    num_livetbl );
       rc = make6( vector_class,
-                  int2fx( num_real ),
-                  int2fx( num_indir ),
-                  int2fx( num_load ),
-                  int2fx( num_dirty ),
-                  int2fx( num_hgray ),
-                  int2fx( num_livetbl ) );
+                  rawint2fx( num_real ),
+                  rawint2fx( num_indir ),
+                  rawint2fx( num_load ),
+                  rawint2fx( num_dirty ),
+                  rawint2fx( num_hgray ),
+                  rawint2fx( num_livetbl ) );
     }
   break;
 
@@ -2242,13 +2242,13 @@ obj rstore_gc_work( RStore *ps, int mode, obj arg )
     {
       rc = make8( vector_class,
                   lookup_symbol( phase_str[ ps->pgc_phase ] ),
-                  int2fx( ps->new_flag_bits ),
+                  rawint2fx( ps->new_flag_bits ),
                   (ps->is_lazy_cleaning ? TRUE_OBJ : FALSE_OBJ),
                   (ps->is_eager_cleaning ? TRUE_OBJ : FALSE_OBJ),
                   (ps->is_persistent_traversal ? TRUE_OBJ : FALSE_OBJ),
                   (ps->is_twb_enabled ? TRUE_OBJ : FALSE_OBJ),
                   (ps->is_pwb_enabled ? TRUE_OBJ : FALSE_OBJ),
-                  int2fx( ps->num_pages_w_gray ) );
+                  rawint2fx( ps->num_pages_w_gray ) );
     }
   break;
   }

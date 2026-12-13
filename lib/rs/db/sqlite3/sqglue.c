@@ -5,7 +5,7 @@
 int rs_to_sq3( sqlite3_stmt *s, int i, int copy_p, obj sv )
 {
   if (FIXNUM_P( sv )) {
-    return sqlite3_bind_int( s, i, fx2int( sv ) );
+    return sqlite3_bind_int( s, i, fx2rawint( sv ) );
   } else if (LONGFLOAT_P( sv )) {
     return sqlite3_bind_double( s, i, extract_float( sv ) );
   } else if (LONG_INT_P( sv )) {
@@ -41,7 +41,7 @@ int rs_to_sq3( sqlite3_stmt *s, int i, int copy_p, obj sv )
 
     /* the only retyping cases we allow are to treat a bvec as TEXT
        and a string as a BLOB */
-    switch (fx2int( type_as )) {
+    switch (fx2rawint( type_as )) {
     case 0:
       /* treat a bvec argument as TEXT */
       if (BVEC_P( data_is )) {

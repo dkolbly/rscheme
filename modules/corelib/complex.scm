@@ -16,7 +16,7 @@
 (define-safe-glue (make-rectangular (re <number>) (im <number>))
 {
 #if !FULL_NUMERIC_TOWER
-    scheme_error( "complex.scm:make-rectanglar:~s: function stubbed out", 1, int2fx(__LINE__) ); 
+    scheme_error( "complex.scm:make-rectanglar:~s: function stubbed out", 1, rawint2fx(__LINE__) ); 
     REG0 = ZERO;
     RETURN1();
 #else

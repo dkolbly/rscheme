@@ -97,7 +97,7 @@ UINT_8 *bc_stdio_extension( UINT_8 *pc, RS_bc_datum **args )
       bot -= 2;
       fprintf( FX_AS_FILE(bot[0].obj_val), 
 	       "%ld", 
-	       (long)fx2int( bot[1].obj_val ) );
+	       (long)fx2rawint( bot[1].obj_val ) );
       bot[0].raw_int_val = 0;
       bot++;
       break;

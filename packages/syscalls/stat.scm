@@ -116,14 +116,14 @@
 
 (define-syscall-glue (stat-mode (stat <stat-buf>))
 {
-  REG0 = int2fx( stat->st_mode );
+  REG0 = rawint2fx( stat->st_mode );
   RETURN1();
 })
 
 (define-syscall-glue (stat-owner (stat <stat-buf>))
 {
-  REG0 = int2fx( stat->st_uid );
-  REG1 = int2fx( stat->st_gid );
+  REG0 = rawint2fx( stat->st_uid );
+  REG1 = rawint2fx( stat->st_gid );
   RETURN(2);
 })
 
@@ -159,10 +159,10 @@
   inode = stat->st_ino;
   device = stat->st_dev;
   REG0 = make4( vector_class, 
-	        int2fx( device >> 16 ),
-	        int2fx( device & 0xFFFF ),
-	        int2fx( inode >> 16 ),
-	        int2fx( inode & 0xFFFF ) );
+	        rawint2fx( device >> 16 ),
+	        rawint2fx( device & 0xFFFF ),
+	        rawint2fx( inode >> 16 ),
+	        rawint2fx( inode & 0xFFFF ) );
   RETURN1();
 })
 

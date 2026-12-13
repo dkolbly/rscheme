@@ -77,7 +77,7 @@ static void bill_time_to_thread( obj t )
 	      now );
   if (rsprof_active) {
     rsprof_prof_mark( 8,        /* 8 = switch off thread: billing amount */
-                      fx2int( gvec_ref( current_thread, THREAD_NUMBER ) ), 
+                      fx2rawint( gvec_ref( current_thread, THREAD_NUMBER ) ), 
                       diff_time_us( thread_start, now ) );
   }
   thread_start = now;
@@ -98,7 +98,7 @@ static jump_addr dispatch_to_thread( obj t )
   gvec_write_non_ptr( t, THREAD_DYNAMIC_STATE, UNINITIALIZED_OBJ);
 
   /* update the thread state */
-  gvec_write_non_ptr( t, THREAD_STATE, int2fx(TSTATE_RUNNING) );
+  gvec_write_non_ptr( t, THREAD_STATE, rawint2fx(TSTATE_RUNNING) );
 
   os_set_sigenable( YES );
   get_sys_time( &thread_start );
@@ -107,7 +107,7 @@ static jump_addr dispatch_to_thread( obj t )
   if (ms <= 0)
     ms = 1;
 
-  rsprof_prof_mark( 5, fx2int( gvec_ref( t, THREAD_NUMBER ) ), ms );
+  rsprof_prof_mark( 5, fx2rawint( gvec_ref( t, THREAD_NUMBER ) ), ms );
 
   if (DEBUG_THREAD_SWITCH)
     printf( " [%s] running thread for %d ms...\n", thread_name(t), ms );
@@ -208,7 +208,7 @@ again:
 
 void mark_thread_ready( obj thr )
 {
-  obj q = thread_queue[ fx2int( gvec_ref(thr,THREAD_PRIORITY) ) ];
+  obj q = thread_queue[ fx2rawint( gvec_ref(thr,THREAD_PRIORITY) ) ];
   
   /* must not be blocked on anything */
   assert( EQ( gvec_ref( thr, THREAD_BLOCKED_ON ), ZERO ) );
@@ -221,7 +221,7 @@ void mark_thread_ready( obj thr )
   
   if (DEBUG_THREAD_SWITCH)
     printf( " [%s] thread is now waiting to run\n", thread_name(thr) );
-  gvec_write_non_ptr( thr, THREAD_STATE, int2fx(TSTATE_WAITING) );
+  gvec_write_non_ptr( thr, THREAD_STATE, rawint2fx(TSTATE_WAITING) );
   dequeue_push_back( q, thr );
 }
 
@@ -250,7 +250,7 @@ void mark_thread_ready_1( obj thr, obj item )
 static jump_addr kswitch_thread( obj waiting_on, enum thread_state new_status )
 {
   save_thread_vars();
-  gvec_write_non_ptr( current_thread, THREAD_STATE, int2fx(new_status) );
+  gvec_write_non_ptr( current_thread, THREAD_STATE, rawint2fx(new_status) );
   gvec_write( current_thread, THREAD_BLOCKED_ON, waiting_on );
 
   /* only update the stack if the thread isn't complete
@@ -291,8 +291,8 @@ void check_thread( obj t )
    */
 
   obj blkd_on = gvec_ref( t, THREAD_BLOCKED_ON );
-  int s_count = fx2int( gvec_ref( t, THREAD_SUSPEND_COUNT ) );
-  enum thread_state s = fx2int( gvec_ref( t, THREAD_STATE ) );
+  int s_count = fx2rawint( gvec_ref( t, THREAD_SUSPEND_COUNT ) );
+  enum thread_state s = fx2rawint( gvec_ref( t, THREAD_STATE ) );
 
   switch (s) {
   case TSTATE_SUSPEND:

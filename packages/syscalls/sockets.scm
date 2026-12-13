@@ -3,9 +3,9 @@
     literals: ('address-family/unix 'address-family/internet)
 {
     if (EQ(family,LITERAL(0)))
-	REG0 = int2fx( PF_UNIX );
+	REG0 = rawint2fx( PF_UNIX );
     else if (EQ(family,LITERAL(1)))
-	REG0 = int2fx( PF_INET );
+	REG0 = rawint2fx( PF_INET );
     else
 	REG0 = FALSE_OBJ;
     RETURN1();
@@ -17,11 +17,11 @@
 	     'socket-type/raw)
 {
     if (EQ(type,LITERAL(0)))
-	REG0 = int2fx( SOCK_STREAM );
+	REG0 = rawint2fx( SOCK_STREAM );
     else if (EQ(type,LITERAL(1)))
-	REG0 = int2fx( SOCK_DGRAM );
+	REG0 = rawint2fx( SOCK_DGRAM );
     else if (EQ(type,LITERAL(2)))
-	REG0 = int2fx( SOCK_RAW );
+	REG0 = rawint2fx( SOCK_RAW );
     else
 	REG0 = FALSE_OBJ;
     RETURN1();
@@ -34,7 +34,7 @@
 int fd;
 
     fd = socket( proto_family, sock_type, protocol );
-    REG0 = (fd < 0) ? FALSE_OBJ : int2fx(fd);
+    REG0 = (fd < 0) ? FALSE_OBJ : rawint2fx(fd);
     RETURN1();
 })
 
@@ -141,7 +141,7 @@ int n, fd;
     }
     else
     {
-	REG0 = int2fx(fd);
+	REG0 = rawint2fx(fd);
 	REG1 = make_string( inet_ntoa( addr.sin_addr ) );
 	RETURN(2);
     }
@@ -190,16 +190,16 @@ int rc;
 	  fd = pair_car(list);
 	  list = pair_cdr(list);
 	  if (!OBJ_ISA_FIXNUM(fd) 
-              || fx2int(fd) < 0 
-              || fx2int(fd) >= FD_SETSIZE) {
+              || fx2rawint(fd) < 0 
+              || fx2rawint(fd) >= FD_SETSIZE) {
             scheme_error( "make-fd-set: ~s in ~a is invalid",
                           2, fd, LITERAL(i) );
           }
-          if (FD_ISSET( fx2int(fd), p )) {
+          if (FD_ISSET( fx2rawint(fd), p )) {
             scheme_error( "make-fd-set: ~s appears twice in ~a",
                           2, fd, LITERAL(i) );
           }
-	  FD_SET( fx2int(fd), p );
+	  FD_SET( fx2rawint(fd), p );
 	}
       if (!EQ(list,NIL_OBJ)) {
         scheme_error( "make-fd-set: ~a is invalid at: ~s", 
@@ -220,8 +220,8 @@ int rc;
 
   if (OBJ_ISA_FIXNUM(delay_ms))
     {
-      t.tv_sec = fx2int(delay_ms)/1000;
-      t.tv_usec = (fx2int(delay_ms) % 1000)*1000;
+      t.tv_sec = fx2rawint(delay_ms)/1000;
+      t.tv_usec = (fx2rawint(delay_ms) % 1000)*1000;
       tp = &t;
     }
   else
@@ -253,7 +253,7 @@ int rc;
 	    {
 	      if (FD_ISSET(fd,&temp[i]))
 		{
-		  result = cons( int2fx(fd), result );
+		  result = cons( rawint2fx(fd), result );
 		}
 	    }
 	  reg_set(i,result);
@@ -293,7 +293,7 @@ int rc;
   if (n < 0)
     REG0 = FALSE_OBJ;
   else
-    REG0 = int2fx(n);
+    REG0 = rawint2fx(n);
   RETURN(2);
 })
 
@@ -315,7 +315,7 @@ int rc;
   if (n < 0)
     REG0 = FALSE_OBJ;
   else
-    REG0 = int2fx(n);
+    REG0 = rawint2fx(n);
   RETURN1();
 })
 

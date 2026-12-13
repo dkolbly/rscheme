@@ -43,7 +43,7 @@ obj immob_class( obj thing )
 
 unsigned class_image_mode( obj a_class )
 {
-    return fx2int( gvec_read( a_class, SLOT(2) ) );
+    return fx2rawint( gvec_read( a_class, SLOT(2) ) );
 }
 
 rs_bool class_is_gvec( obj a_class )

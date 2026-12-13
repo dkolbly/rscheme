@@ -137,7 +137,7 @@
   rc = SQLRowCount( hstmt, &n );
 }
 {
-  REG0 = int2fx( n );
+  REG0 = rawint2fx( n );
   RETURN1();
 })
 
@@ -147,7 +147,7 @@
   rc = SQLNumResultCols( hstmt, &n );
 }
 {
-  REG0 = int2fx( n );
+  REG0 = rawint2fx( n );
   RETURN1();
 })
 
@@ -166,12 +166,12 @@
 (define-odbc-glue (sql-c-type (typesym <symbol>))
   literals: ('#(char long short float double default))
 {
-  static obj ctvec[6] = { int2fx( SQL_C_CHAR ),
-			  int2fx( SQL_C_LONG ),
-			  int2fx( SQL_C_SHORT ),
-			  int2fx( SQL_C_FLOAT ),
-			  int2fx( SQL_C_DOUBLE ),
-			  int2fx( SQL_C_DEFAULT ) };
+  static obj ctvec[6] = { rawint2fx( SQL_C_CHAR ),
+			  rawint2fx( SQL_C_LONG ),
+			  rawint2fx( SQL_C_SHORT ),
+			  rawint2fx( SQL_C_FLOAT ),
+			  rawint2fx( SQL_C_DOUBLE ),
+			  rawint2fx( SQL_C_DEFAULT ) };
   obj vec = LITERAL(0);
   int i;
   for (i=0; i<6; i++)
@@ -222,11 +222,11 @@ done:
       case SQL_VARCHAR:   type_sym_ix = SLOT(9); break;
     }
   REG0 = make6( COLUMN_CLASS,
-		int2fx( icol ),
+		rawint2fx( icol ),
 		make_string( col_name ),
 		gvec_ref( TYPE_SYM_VEC, type_sym_ix ),
-		int2fx( col_scale ),
-		int2fx( col_def ),
+		rawint2fx( col_scale ),
+		rawint2fx( col_def ),
 		col_nulls ? TRUE_OBJ : FALSE_OBJ );
   RETURN1();
 })
@@ -255,7 +255,7 @@ done:
   rc = SQLBindCol( hstmt, icol, c_type, at, length, len_at );
 }
 {
-  REG0 = int2fx( offset + length );
+  REG0 = rawint2fx( offset + length );
   RETURN1();
 })
 

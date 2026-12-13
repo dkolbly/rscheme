@@ -119,7 +119,7 @@
      raise_error( make2( TLREF(11), NIL_OBJ, k ) );
    ok: /* onward */;
    }
-  REG0 = int2fx(m);
+  REG0 = rawint2fx(m);
   RETURN1();
 })
 

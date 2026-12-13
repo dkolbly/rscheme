@@ -1,13 +1,13 @@
 #include <gmp.h>
 #include "morebignum.h"
 
-#define OBJ_TO_MPZ(mp, a) { (mp)[0]._mp_alloc = fx2int(gvec_ref((a), SLOT(0)));\
-			    (mp)[0]._mp_size = fx2int(gvec_ref((a), SLOT(1)));\
+#define OBJ_TO_MPZ(mp, a) { (mp)[0]._mp_alloc = fx2rawint(gvec_ref((a), SLOT(0)));\
+			    (mp)[0]._mp_size = fx2rawint(gvec_ref((a), SLOT(1)));\
 			    (mp)[0]._mp_d = PTR_TO_DATAPTR(gvec_ref((a), SLOT(2)));}
 
 #define MPZ_TO_OBJ(n) make3( bignum_class,                      \
-                             int2fx( n[0]._mp_alloc ),          \
-	             	     int2fx( n[0]._mp_size ),           \
+                             rawint2fx( n[0]._mp_alloc ),          \
+	             	     rawint2fx( n[0]._mp_size ),           \
 	             	     DATAPTR_TO_PTR( n[0]._mp_d ) );
 
 rs_bool rs_bignum_prob_primeq( obj n )

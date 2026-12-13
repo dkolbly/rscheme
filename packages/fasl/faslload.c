@@ -68,7 +68,7 @@ static void fixup_fnd( struct FASL_UnswizzledFnDescr *xd )
       scheme_error( "module ~s is missing part ~d",
                     2,
                     make_string( xm->name ),
-                    int2fx( xp->part_tag ) );
+                    rawint2fx( xp->part_tag ) );
     }
   for (i=0; p->functions[i]; i++)
     {

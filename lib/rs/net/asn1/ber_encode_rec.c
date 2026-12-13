@@ -114,7 +114,7 @@ static inline UINT_WORD extract_uint_32( obj x )
     if (FX_LT( x, ZERO )) {
       scheme_error( "integer out of range: ~s", 1, x );
     }
-    return fx2int( x );
+    return fx2rawint( x );
   } else {
     return extract_uint_32_big( x );
   }
@@ -122,7 +122,7 @@ static inline UINT_WORD extract_uint_32( obj x )
 
 static volatile void subid_oor( unsigned i, obj val )
 {
-  scheme_error( "oid subid[~d] out of range: ~s", 2, int2fx(i), val );
+  scheme_error( "oid subid[~d] out of range: ~s", 2, rawint2fx(i), val );
 }
 
 unsigned ber_encode_oid( obj port, obj vec, obj *phash )
@@ -195,7 +195,7 @@ unsigned ber_encode_fx( obj port, obj data )
 {
   unsigned char *p, buf[32];
   unsigned len;
-  int x = fx2int( data );
+  int x = fx2rawint( data );
 
   p = &buf[0];
 

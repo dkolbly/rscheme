@@ -55,7 +55,7 @@
 
 (define-safe-glue (thread-suspend (thread <thread>))
 {
-  if (!EQ(gvec_ref(thread,THREAD_STATE),int2fx(TSTATE_COMPLETE)))
+  if (!EQ(gvec_ref(thread,THREAD_STATE),rawint2fx(TSTATE_COMPLETE)))
   {
     mark_thread_suspended( thread );
   }
@@ -66,7 +66,7 @@
 
 (define-safe-glue (thread-resume (thread <thread>))
 {
-  if (EQ(gvec_ref(thread,THREAD_STATE),int2fx(TSTATE_COMPLETE)))
+  if (EQ(gvec_ref(thread,THREAD_STATE),rawint2fx(TSTATE_COMPLETE)))
   {
     scheme_error( "thread-resume: cannot resume completed thread ~s", 
                   1, thread );
@@ -114,7 +114,7 @@
 (define-safe-glue (thread-join (t <thread>))
   literals: ((& interpret-join-result))
 {
-  if (EQ(gvec_ref(t,THREAD_STATE),int2fx(TSTATE_COMPLETE))) {
+  if (EQ(gvec_ref(t,THREAD_STATE),rawint2fx(TSTATE_COMPLETE))) {
     REG1 = t;
     REG0 = gvec_ref( t, THREAD_STACK );
     APPLYG( 2, TLREFB(0) );
@@ -174,7 +174,7 @@
 {
   obj t = thr;
 
-  if (EQ( gvec_ref( t, THREAD_STATE ), int2fx( TSTATE_COMPLETE ))) {
+  if (EQ( gvec_ref( t, THREAD_STATE ), rawint2fx( TSTATE_COMPLETE ))) {
     /* The thread has already completed */
     RETURN0();
   } else {
@@ -196,7 +196,7 @@
          */
 
       kthread_unqueue_suspend( t );
-      gvec_set( t, THREAD_STATE, int2fx( TSTATE_COMPLETE ) );
+      gvec_set( t, THREAD_STATE, rawint2fx( TSTATE_COMPLETE ) );
       RETURN0();
     }
   }
@@ -212,7 +212,7 @@
   /* eq? case handled by Scheme wrapper */
   assert( !EQ( t, current_thread ) );   
   
-  if (((enum thread_state)fx2int( gvec_ref( t, THREAD_STATE ) )) 
+  if (((enum thread_state)fx2rawint( gvec_ref( t, THREAD_STATE ) )) 
       == TSTATE_COMPLETE) {
     REG0 = FALSE_OBJ;
     RETURN1();

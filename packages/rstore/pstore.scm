@@ -304,11 +304,11 @@
 
   lss_get_lss_commit_info( ps_store->lss, &ci );
 
-  REG0 = int2fx( ci.commit_version );
+  REG0 = rawint2fx( ci.commit_version );
   REG1 = make_time_sec( ci.commit_time, TLREF(0) );
   REG2 = make_time_sec( ci.create_time, TLREF(0) );
-  REG3 = int2fx( ci.prev_commit_at >> 16 );
-  REG4 = int2fx( ci.prev_commit_at & 0xFFFF );
+  REG3 = rawint2fx( ci.prev_commit_at >> 16 );
+  REG4 = rawint2fx( ci.prev_commit_at & 0xFFFF );
   RETURN(5);
 })
 
@@ -316,7 +316,7 @@
 {
   off_t spare_cr = ps_store->lss->spare_commit_at;
 
-  REG0 = cons( int2fx( spare_cr >> 16 ), int2fx( spare_cr & 0xFFFF ) );
+  REG0 = cons( rawint2fx( spare_cr >> 16 ), rawint2fx( spare_cr & 0xFFFF ) );
   RETURN1();
 })
 
@@ -363,7 +363,7 @@
 
 (define-rstore-glue (num-dirty-pages (ps <persistent-store>))
 {
-  REG0 = int2fx( rstore_count_dirty( ps ) );
+  REG0 = rawint2fx( rstore_count_dirty( ps ) );
   RETURN1();
 })
 
@@ -375,7 +375,7 @@
 
 (define-rstore-glue (rollback-dirty-pages (ps <persistent-store>))
 {
-  REG0 = int2fx( rstore_rollback_dirty( ps ) );
+  REG0 = rawint2fx( rstore_rollback_dirty( ps ) );
   RETURN1();
 })
 
@@ -618,11 +618,11 @@
 (define-rstore-glue (persistent->parts (pa <persistent-addr>))
 {
   REG0 = rstore_get_scheme_object( pa->owner );
-  REG1 = int2fx( pa->vec[0].base_page_num );
-  REG2 = int2fx( (pa->vec[0].first ? 1 : 0)
+  REG1 = rawint2fx( pa->vec[0].base_page_num );
+  REG2 = rawint2fx( (pa->vec[0].first ? 1 : 0)
                  + (pa->vec[0].indirect ? 2 : 0)
                  + (pa->vec[0].nth_page << 2) );
-  REG3 = int2fx( pa->vec[0].offset );
+  REG3 = rawint2fx( pa->vec[0].offset );
   RETURN(4);
 })
 
@@ -739,9 +739,9 @@
 {
   if (OBJ_ISA_PTR( item )) {
     unsigned f = rstore_gc_flagbits( item );
-    REG0 = int2fx( f & 1 );
-    REG1 = int2fx( (f >> 1) & 7 );
-    REG2 = int2fx( (f >> 8) & 15 );
+    REG0 = rawint2fx( f & 1 );
+    REG1 = rawint2fx( (f >> 1) & 7 );
+    REG2 = rawint2fx( (f >> 8) & 15 );
     RETURN(3);
   } else {
     RETURN0();

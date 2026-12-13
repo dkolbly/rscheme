@@ -103,7 +103,7 @@ static obj make_object_table( void )
 {
   return make4( vector_class,
                 gvec_alloc( (1<<10), vector_class ),
-                int2fx( 10 ),
+                rawint2fx( 10 ),
                 ZERO,
                 vector_class );
 }
@@ -503,7 +503,7 @@ void flush_src_queue( struct IRC_Heap *dheap )
         
       scan_obj_slots( (obj *)PTR_TO_DATAPTR(thing),
                       SIZEOF_PTR(thing) );
-    } else if (EQ(heap_type,int2fx(5))) {
+    } else if (EQ(heap_type,rawint2fx(5))) {
       /* heap type 5 is mixvec(2) == 2 gvec slots, the rest bvec */
       unsigned i;
       if (fasl_verbose >= 4) {
@@ -513,7 +513,7 @@ void flush_src_queue( struct IRC_Heap *dheap )
 
       scan_obj_slots( (obj *)PTR_TO_DATAPTR(thing),
                       SLOT(2) );
-    } else if (EQ(heap_type,int2fx(4))) {
+    } else if (EQ(heap_type,rawint2fx(4))) {
       /* heap type 4 is weak(1) == 1 weak slot, rest plain gvec */
       if (fasl_verbose >= 4) {
         printf( "  weak(1) (%lu bytes)\n", 
@@ -590,7 +590,7 @@ void translate_dst( void )
 {
   unsigned i, dcount;
 
-  dcount = fx2int( dequeue_count( all_dst ) );
+  dcount = fx2rawint( dequeue_count( all_dst ) );
   printf( "%u objects copied (translation table: %lu)\n", 
           dcount, (unsigned long)hashtable_size( translation_map ) );
 
@@ -602,7 +602,7 @@ void translate_dst( void )
   */
 
   for (i=0; i<dcount; i++) {
-    obj thing = dequeue_ref( all_dst, int2fx( i ) );
+    obj thing = dequeue_ref( all_dst, rawint2fx( i ) );
     POBHeader *pob;
     obj heap_type;
     
@@ -628,7 +628,7 @@ void translate_dst( void )
                 (unsigned long)(SIZEOF_PTR(thing)/SLOT(1)) );
 	      
       translate_obj_slots( body, SIZEOF_PTR(thing) );
-    } else if (EQ(heap_type, int2fx(5))) {
+    } else if (EQ(heap_type, rawint2fx(5))) {
       obj *body = PTR_TO_DATAPTR(thing);
 
       if (fasl_verbose >= 4)
@@ -636,7 +636,7 @@ void translate_dst( void )
                 (unsigned long)SIZEOF_PTR(thing) );
 	      
       translate_obj_slots( body, SLOT(2) );
-    } else if (EQ(heap_type, int2fx(4))) {
+    } else if (EQ(heap_type, rawint2fx(4))) {
       /* first slot is weak, the rest is a gvec */
               
       obj *body = PTR_TO_DATAPTR(thing);

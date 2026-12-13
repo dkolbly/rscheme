@@ -73,7 +73,7 @@ int temp;
       }
     else if (OBJ_ISA_FIXNUM(key))
       {
-        temp = fx2int(key);
+        temp = fx2rawint(key);
         k.data = &temp;
         k.size = sizeof(int);
       }
@@ -111,7 +111,7 @@ int temp, rc;
       }
     else if (OBJ_ISA_FIXNUM(key))
       {
-        temp = fx2int(key);
+        temp = fx2rawint(key);
         k.data = &temp;
         k.size = sizeof(int);
       }
@@ -144,7 +144,7 @@ int rc, temp;
       }
     else if (OBJ_ISA_FIXNUM(key))
       {
-        temp = fx2int(key);
+        temp = fx2rawint(key);
         k.data = &temp;
         k.size = sizeof(int);
       }
@@ -217,7 +217,7 @@ static int flag_conv[] = { R_FIRST, R_NEXT, R_LAST, R_PREV };
 
 (define-db-glue (db-key->int (str <string>))
 {
-    REG0 = int2fx( *(int *)PTR_TO_DATAPTR(str) );
+    REG0 = rawint2fx( *(int *)PTR_TO_DATAPTR(str) );
     RETURN1();
 })
 

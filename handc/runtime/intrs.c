@@ -239,11 +239,11 @@ obj proc;
 	  int stat = nxt.data.child_exited.status;
 #endif
 #endif
-	  REG0 = int2fx( nxt.data.child_exited.process_id );
+	  REG0 = rawint2fx( nxt.data.child_exited.process_id );
 	  if (WIFSIGNALED(stat))
 	    {
 	      REG1 = lookup_symbol( "signalled" );
-	      REG2 = int2fx( WTERMSIG(stat) );
+	      REG2 = rawint2fx( WTERMSIG(stat) );
 	    }
 	  else
 	    {
@@ -252,7 +252,7 @@ obj proc;
 	       */
 	      assert( WIFEXITED(stat) );
 	      REG1 = lookup_symbol( "exited" );
-	      REG2 = int2fx( WEXITSTATUS(stat) );
+	      REG2 = rawint2fx( WEXITSTATUS(stat) );
 	    }
 	  n = 3;
 	}

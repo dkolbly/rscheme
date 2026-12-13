@@ -44,10 +44,10 @@
                      "(unsigned char *)PTR_TO_DATAPTR(gvec_ref(~a,SLOT(0)))"
                      "~a_base")
                     ("unsigned ~a"
-                     "fx2int(gvec_ref(~a,SLOT(1)))"
+                     "fx2rawint(gvec_ref(~a,SLOT(1)))"
                      "~a_offset")
                     ("unsigned ~a"
-                     "fx2int(gvec_ref(~a,SLOT(2)))"
+                     "fx2rawint(gvec_ref(~a,SLOT(2)))"
                      "~a_length"))
      ,@body))
 
@@ -188,27 +188,27 @@
 
 (define-asn-glue (ber-encode-header accum (tag <raw-int>) (len <raw-int>))
 {
-  REG0 = int2fx( ber_encode_header( accum, tag, len ) );
+  REG0 = rawint2fx( ber_encode_header( accum, tag, len ) );
   RETURN1();
 })
 
 (define-asn-glue (ber-encode-fixnum accum (data <fixnum>))
 {
-  REG0 = int2fx( ber_encode_fx( accum, data ) );
+  REG0 = rawint2fx( ber_encode_fx( accum, data ) );
   RETURN1();
 })
 
 (define-asn-glue (ber-encode-oid accum (data <vector>))
 {
   obj h;
-  REG0 = int2fx( ber_encode_oid( accum, data, &h ) );
+  REG0 = rawint2fx( ber_encode_oid( accum, data, &h ) );
   REG1 = h;
   RETURN(2);
 })
 
 (define-asn-glue (ber-encode-string accum (s <string>))
 {
-  REG0 = int2fx( ber_encode_str( accum, s ) );
+  REG0 = rawint2fx( ber_encode_str( accum, s ) );
   RETURN1();
 })
 
@@ -264,9 +264,9 @@
   if (p < lim) {
     REG1 = make4( CLASSOF_PTR( orig ),
                   gvec_ref( orig, SLOT(0) ),
-                  int2fx( p - src_base ),
-                  int2fx( lim - p ),
-                  int2fx( lim - p ) );
+                  rawint2fx( p - src_base ),
+                  rawint2fx( lim - p ),
+                  rawint2fx( lim - p ) );
     RETURN(2);
   } else {
     RETURN1();

@@ -13,28 +13,28 @@ extern "C" {
 
 typedef unsigned long color_t;
 
-#define DISPLAY_SCREEN(d) (fx2int(gvec_read((d),SLOT(3))))
+#define DISPLAY_SCREEN(d) (fx2rawint(gvec_read((d),SLOT(3))))
 #define DISPLAY_COLORMAP(d) FX_TO_XID(gvec_read((d),SLOT(4)))
 
 #define OBJ_TO_DISPLAY(x) ((Display *)OBJ_TO_RAW_PTR(x))
 
-#define FX_TO_XID(fx) ((XID)(fx2int(fx)))
-#define XID_TO_FX(xid)  int2fx((int)(xid))
+#define FX_TO_XID(fx) ((XID)(fx2rawint(fx)))
+#define XID_TO_FX(xid)  rawint2fx((int)(xid))
 
 #define FX_TO_GC(fx) ((GC)(OBJ_TO_RAW_PTR(fx)))
 
-#define RECT_X(r)  (fx2int(gvec_read((r),SLOT(0))))
-#define RECT_Y(r)  (fx2int(gvec_read((r),SLOT(1))))
-#define RECT_W(r)  (fx2int(gvec_read((r),SLOT(2))))
-#define RECT_H(r)  (fx2int(gvec_read((r),SLOT(3))))
+#define RECT_X(r)  (fx2rawint(gvec_read((r),SLOT(0))))
+#define RECT_Y(r)  (fx2rawint(gvec_read((r),SLOT(1))))
+#define RECT_W(r)  (fx2rawint(gvec_read((r),SLOT(2))))
+#define RECT_H(r)  (fx2rawint(gvec_read((r),SLOT(3))))
 
-#define POINT_X(p) (fx2int(gvec_read((p),SLOT(0))))
-#define POINT_Y(p) (fx2int(gvec_read((p),SLOT(1))))
+#define POINT_X(p) (fx2rawint(gvec_read((p),SLOT(0))))
+#define POINT_Y(p) (fx2rawint(gvec_read((p),SLOT(1))))
 
-#define SIZE_W(s)  (fx2int(gvec_read((s),SLOT(0))))
-#define SIZE_H(s)  (fx2int(gvec_read((s),SLOT(1))))
+#define SIZE_W(s)  (fx2rawint(gvec_read((s),SLOT(0))))
+#define SIZE_H(s)  (fx2rawint(gvec_read((s),SLOT(1))))
 
-#define FX_TO_COLOR(fx) fx2int(fx)
+#define FX_TO_COLOR(fx) fx2rawint(fx)
 
 /* manually kept up-to-date, for now... */
 

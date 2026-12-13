@@ -20,10 +20,10 @@
       scheme_error( "pack: incommensurate argv ~s for ~s", 
                     2, argv, desc );
     }
-  if (x + fx2int( gvec_ref( desc, SLOT(1) ) ) > n)
+  if (x + fx2rawint( gvec_ref( desc, SLOT(1) ) ) > n)
     {
       scheme_error( "pack: not enough room in ~s (starting from ~s) for ~s",
-		    3, buf, int2fx( x ), desc );
+		    3, buf, rawint2fx( x ), desc );
     }
 
   n = SIZEOF_PTR( argv );
@@ -32,7 +32,7 @@
       obj a = gvec_ref( argv, i );
       unsigned m;
 
-      switch (fx2int( gvec_ref( desc, i + SLOT(2) ) ))
+      switch (fx2rawint( gvec_ref( desc, i + SLOT(2) ) ))
 	{
 	  case 0: bvec_packn_u8( buf, x, a ); x += 1; break;
 	  case 1: bvec_packn_s8( buf, x, a ); x += 1; break;

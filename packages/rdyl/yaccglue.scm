@@ -6,7 +6,7 @@
 
   did_read_eof = 0;
   REG0 = try_to_parse( raw_str, &left );
-  REG1 = int2fx(left);
+  REG1 = rawint2fx(left);
   REG2 = rb_to_bo( did_read_eof );
   RETURN(3);
 })

@@ -127,7 +127,7 @@ else			{ return KWD_ELSE; }
 			    return TOK_STRING; }
 #\"[^\"\n]*\"		{ yytext[yyleng-1] = 0; 
 			  yylval.o = SYM(yytext+2); return TOK_SYMBOL; }
-[0-9]+			{ yylval.o = int2fx(atoi(yytext)); return TOK_NUMBER; }
+[0-9]+			{ yylval.o = rawint2fx(atoi(yytext)); return TOK_NUMBER; }
 :: 			{ return TYPE_IS; }
 :=			{ yylval.o = SYM("set!"); return OP_ASSIGN; }
 ==			{ yylval.o = SYM(yytext); return OP_EQ; }
@@ -139,9 +139,9 @@ else			{ return KWD_ELSE; }
 #\(			{ return BEGIN_LIST; }
 #t			{ yylval.o = TRUE_OBJ; return TOK_BOOL; }
 #f			{ yylval.o = FALSE_OBJ; return TOK_BOOL; }
-#x[0-9A-Fa-f]+		{ yylval.o = int2fx(atox(yytext+2)); return TOK_NUMBER; }
-#o[0-7]+		{ yylval.o = int2fx(atoo(yytext+2)); return TOK_NUMBER; }
-#b[01]+			{ yylval.o = int2fx(atob(yytext+2)); return TOK_NUMBER; }
+#x[0-9A-Fa-f]+		{ yylval.o = rawint2fx(atox(yytext+2)); return TOK_NUMBER; }
+#o[0-7]+		{ yylval.o = rawint2fx(atoo(yytext+2)); return TOK_NUMBER; }
+#b[01]+			{ yylval.o = rawint2fx(atob(yytext+2)); return TOK_NUMBER; }
 {op}			{ yylval.o = OP(yytext); return yytext[0]; }
 {id1}{id2}*:		{ yylval.o = SYM(yytext); return TOK_KEYWORD; }
 {id1}{id2}*		{ yylval.o = SYM(yytext); return TOK_ID; }

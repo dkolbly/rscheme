@@ -163,7 +163,7 @@ obj vmake_os_error( const char *fn, int num_args, va_list va )
 
   return make4( os_error_class, 
                 props,
-                int2fx(e), 
+                rawint2fx(e), 
                 make_string( fn ),
                 argv );
 }
@@ -620,7 +620,7 @@ void set_sigqueue_size( int n )
   END_CRITICAL();
 
   if (!new_q)
-    scheme_error( "could not malloc ~d-element sigqueue", 1, int2fx(n) );
+    scheme_error( "could not malloc ~d-element sigqueue", 1, rawint2fx(n) );
 
   max_sig = n;
 }

@@ -51,11 +51,11 @@
 	  gvec_write_non_ptr( REG0, SLOT(1), 
 			      XID_TO_FX( DefaultRootWindow(dsp) ) );
 	  gvec_write_non_ptr( REG0, SLOT(2), UNINITIALIZED_OBJ );
-	  gvec_write_non_ptr( REG0, SLOT(3), int2fx(screen) );
+	  gvec_write_non_ptr( REG0, SLOT(3), rawint2fx(screen) );
 	  gvec_write_non_ptr( REG0, SLOT(4), 
 			      XID_TO_FX(DefaultColormap(dsp,screen)) );
 	  gvec_write_non_ptr( REG0, SLOT(5),
-			      int2fx(DefaultDepth(dsp,screen)) );
+			      rawint2fx(DefaultDepth(dsp,screen)) );
 	  APPLY(1,TLREF(1));
 	}
       else
@@ -200,7 +200,7 @@
 				RECT_Y(frame),
 				RECT_W(frame),
 				RECT_H(frame),
-				fx2int(borderw),
+				fx2rawint(borderw),
 				FX_TO_COLOR(bg),
 				FX_TO_COLOR(fg) );
 
@@ -237,10 +237,10 @@
 		    &root, &x, &y, &w, &h, 
 		    &bw, &d ))
     {
-      REG0 = make4( TLREF(0), int2fx(x), int2fx(y), int2fx(w), int2fx(h) );
-      REG1 = int2fx(d);
+      REG0 = make4( TLREF(0), rawint2fx(x), rawint2fx(y), rawint2fx(w), rawint2fx(h) );
+      REG1 = rawint2fx(d);
       REG3 = XID_TO_FX(root);
-      REG2 = int2fx(bw);
+      REG2 = rawint2fx(bw);
     }
   else
     {
@@ -255,7 +255,7 @@
 (define-X-glue (window-op (window <X-window>)) :template
 {
   USE_FUNCTION_ENVT();
-  switch (fx2int(envt_reg))
+  switch (fx2rawint(envt_reg))
     {
     case 0: 
       XMapRaised( window_dsp, window_xid );
@@ -271,8 +271,8 @@
 
 	the_display = gvec_read( raw_window, SLOT(2) );
 	objecttable_remove( gvec_read(the_display, SLOT(2)),
-			    rehash_fixnum( int2fx(window_xid) ),
-			    int2fx(window_xid) );
+			    rehash_fixnum( rawint2fx(window_xid) ),
+			    rawint2fx(window_xid) );
 	XDestroyWindow( window_dsp, window_xid );
       }
       break;
@@ -356,7 +356,7 @@ XEvent *event;
     else 
       REG0 = FALSE_OBJ;
     if (EQ(REG0,FALSE_OBJ))
-      REG0 = int2fx( event->xany.type );
+      REG0 = rawint2fx( event->xany.type );
   }
 
   if (dsp)
@@ -381,8 +381,8 @@ XEvent *event;
 	}
     ok:
       REG2 = objecttable_lookup( gvec_read( REG1, SLOT(2) ),
-				 rehash_fixnum( int2fx(win) ),
-				 int2fx(win) );
+				 rehash_fixnum( rawint2fx(win) ),
+				 rawint2fx(win) );
     }
   else
     {
@@ -397,8 +397,8 @@ XEvent *event;
   obj the_display = gvec_read( raw_window, SLOT(2) );
 
   objecttable_remove( gvec_read(the_display, SLOT(2)),
-		      rehash_fixnum( int2fx(window_win) ),
-		      int2fx(window_win) );
+		      rehash_fixnum( rawint2fx(window_win) ),
+		      rawint2fx(window_win) );
   XDestroyWindow( window_dsp, window_win );
   RETURN0();
 })
@@ -408,7 +408,7 @@ XEvent *event;
 {
   Display *dsp = OBJ_TO_DISPLAY(gvec_read(display,SLOT(0)));
 
-  switch (fx2int(fn_id))
+  switch (fx2rawint(fn_id))
     {
     case 0:
       XSync( dsp, 0 );

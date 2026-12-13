@@ -63,7 +63,7 @@ void *pg;
 failed:
   scheme_error( "mm_alloc: couldn't alloc ~d pages (~a)",
 		2,
-		int2fx((bytes + MM_PAGE_MASK) / MM_PAGE_SIZE),
+		rawint2fx((bytes + MM_PAGE_MASK) / MM_PAGE_SIZE),
 		make_string( strerror(errno) ) );
   return NULL;
 }
@@ -88,9 +88,9 @@ void mm_set_prot( void *base, size_t bytes, enum mm_mode new_mode )
     {
       scheme_error( "mm_set_prot: at #x~04x_~04x for ~d bytes, to ~a: ~a",
 		    5,
-		    int2fx( ((UINT_WORD)base)>>16 ),
-		    int2fx( ((UINT_WORD)base)&0xFFFF ),
-		    int2fx( bytes ),
+		    rawint2fx( ((UINT_WORD)base)>>16 ),
+		    rawint2fx( ((UINT_WORD)base)&0xFFFF ),
+		    rawint2fx( bytes ),
 		    make_string( protname[new_mode] ),
 		    make_string( strerror(errno) ) );
     }

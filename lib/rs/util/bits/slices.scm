@@ -111,7 +111,7 @@
                       insns))
           (if (not setter?)
               (if (<= w 28)
-                  (format p "        REG0 = int2fx( a );\n")
+                  (format p "        REG0 = rawint2fx( a );\n")
                   (format p "        goto long_stuff;\n")))
           (if (or setter? (<= w 28))
               (format p "        goto ok;\n")))
@@ -130,7 +130,7 @@
         (begin
           (format p " long_stuff:\n")
           (format p "    if (a < (1<<29)) {\n")
-          (format p "        REG0 = int2fx( a );\n")
+          (format p "        REG0 = rawint2fx( a );\n")
           (format p "    } else {\n")
           (format p "        REG0 = int_64_compact( int_32_to_int_64( a ) );\n")
           (format p "    }\n")))

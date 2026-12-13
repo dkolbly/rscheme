@@ -21,7 +21,7 @@
      type-handler: (<color>
 		    (primitive "OBJ_ISA_FIXNUM" <fixnum>)
 		    ("color_t ~a"
-		     "(color_t)fx2int(~a)"))
+		     "(color_t)fx2rawint(~a)"))
      ;;
      type-handler: (<X-display> 
 		    (direct-instance? <X-display>)
@@ -47,12 +47,12 @@
 		    display/0
 		    win/1
 		    ("GC ~a" "FX_TO_GC( gvec_read(~a,SLOT(2)) )" "~a_gc")
-		    ("int ~a" "fx2int( gvec_read(~a,SLOT(3)) )" "~a_origin_x")
-		    ("int ~a" "fx2int( gvec_read(~a,SLOT(4)) )" "~a_origin_y"))
+		    ("int ~a" "fx2rawint( gvec_read(~a,SLOT(3)) )" "~a_origin_x")
+		    ("int ~a" "fx2rawint( gvec_read(~a,SLOT(4)) )" "~a_origin_y"))
      ;;
      type-handler: (<X-atom>
 		    (direct-instance? <X-atom>)
-		    ("Atom ~a" "(Atom)fx2int( gvec_read( ~a, SLOT(0) ) )"))
+		    ("Atom ~a" "(Atom)fx2rawint( gvec_read( ~a, SLOT(0) ) )"))
      ;;
      type-handler: (<X-event>
 		    (direct-instance? <X-event>)

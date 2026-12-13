@@ -183,7 +183,7 @@
         break;  /* skip whitespace */
 
       default:
-        scheme_error( "bexec: bad opcode 0x~02x", 1, int2fx( p[i] ) );
+        scheme_error( "bexec: bad opcode 0x~02x", 1, rawint2fx( p[i] ) );
         break;
 
       case '0': case '1': case '2':
@@ -202,10 +202,10 @@
         r = p[++i];
         f = p[++i];
         if ((r < 1) || (r > 8)) {
-          scheme_error( "bexec: SET rank ~d out of range 1..8", 1, int2fx(r) );
+          scheme_error( "bexec: SET rank ~d out of range 1..8", 1, rawint2fx(r) );
         }
         if ((f < 1) || (f > 8)) {
-          scheme_error( "bexec: SET file ~d out of range 1..8", 1, int2fx(f) );
+          scheme_error( "bexec: SET file ~d out of range 1..8", 1, rawint2fx(f) );
         }
         *sp |= ((unsigned long long)(0x80 >> (f-1))) << ((r-1)*8);
         printf( "set(%c,%d) => %016llx\n", "?abcdefgh"[f], r, *sp );

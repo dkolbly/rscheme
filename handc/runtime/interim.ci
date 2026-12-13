@@ -186,11 +186,11 @@ CI_DECL rs_bool FUNCTION_P( obj thing )
 #include <rscheme/chektype.ci>
 #endif
 
-CI_DECL INT_32 basic_raw_int( obj a )
+CI_DECL INT_WORD basic_raw_int( obj a )
 {
   if (FIXNUM_P( a ))
     {
-      return fx2int( a );
+      return fx2rawint( a );
     }
   else
     {
@@ -202,7 +202,7 @@ CI_DECL IEEE_64 basic_raw_float( obj a )
 {
   if (FIXNUM_P( a ))
     {
-      return fx2int( a );
+      return fx2rawint( a );
     }
   else if (LONGFLOAT_P( a ))
     {
@@ -217,7 +217,7 @@ CI_DECL IEEE_64 basic_raw_float( obj a )
 CIH_DECL obj uint_32_compact( UINT_WORD a )
 {
   if (a < 0x20000000) {
-    return int2fx( a );
+    return rawint2fx( a );
   } else {
     return uint_32_big( a );
   }
@@ -226,7 +226,7 @@ CIH_DECL obj uint_32_compact( UINT_WORD a )
 CIH_DECL UINT_WORD basic_raw_uint( obj a )
 {
   if (FIXNUM_P(a) && FX_GE(a,ZERO)) {
-    return fx2int( a );
+    return fx2rawint( a );
   } else {
     return basic_raw_uint_conv( a );
   }

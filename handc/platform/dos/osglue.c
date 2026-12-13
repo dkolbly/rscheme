@@ -40,7 +40,7 @@ static struct sig_queue the_sig_queue;
 static void osglue_error( const char *fn, int rc )
 {
     scheme_error( "OS glue error in ~s: rc ~d",
-    		  2, make_string(fn), int2fx(rc) );
+    		  2, make_string(fn), rawint2fx(rc) );
 }
 
 
@@ -170,7 +170,7 @@ static obj sig_flush( struct sig_queue *q )
 	}
       while (n > 0)
 	{
-	  lst = cons( int2fx( q->sig_queue[--n] ), lst );
+	  lst = cons( rawint2fx( q->sig_queue[--n] ), lst );
 	}
       q->num_sig = 0;
       *(q->ready) = NO;

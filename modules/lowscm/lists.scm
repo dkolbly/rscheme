@@ -27,7 +27,7 @@
   obj n = ZERO;
   obj l = lst;
 
-  while (PAIR_P( l ) && FX_LT( n, int2fx( 1000 )))
+  while (PAIR_P( l ) && FX_LT( n, rawint2fx( 1000 )))
     {
       l = pair_cdr( l );
       n = ADD1( n );

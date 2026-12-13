@@ -55,7 +55,7 @@
     } else if (rc == -1) {
       scheme_error( "DES_set_key_checked: parity error: ~s", 1, key );
     } else {
-      scheme_error( "DES_set_key_checked: error ~d", 1, int2fx( rc ) );
+      scheme_error( "DES_set_key_checked: error ~d", 1, rawint2fx( rc ) );
     }
   }
   REG0 = ks;

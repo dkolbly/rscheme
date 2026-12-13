@@ -43,7 +43,7 @@ UINT_WORD mask, j, n;
         bucket = gvec_read( src_vec, j );
 	if (!EQ(bucket,FALSE_OBJ))
 	{
-	  int n = fx2int( gvec_read( bucket, BUCKET_BITS ) );
+	  int n = fx2rawint( gvec_read( bucket, BUCKET_BITS ) );
 
 	  mask = (~(SLOT(1)-1)) << n;
 	    

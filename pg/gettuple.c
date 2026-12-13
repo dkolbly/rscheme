@@ -69,10 +69,10 @@ obj rspg_extract_tuple( PGresult *result,
 	      memcpy( PTR_TO_DATAPTR(val), p, len );
 	      break;
 	    case 2:  /* int4 */
-	      val = int2fx( *(int *)p );
+	      val = rawint2fx( *(int *)p );
 	      break;
 	    case 3:  /* oid */
-	      val = int2fx( *(Oid *)p );
+	      val = rawint2fx( *(Oid *)p );
 	      break;
 	    case 5:  /* varchar */
 	      len = strlen(p); /* blech... a better way? */

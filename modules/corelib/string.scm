@@ -37,7 +37,7 @@
 	    "not a <fixnum>" "not an <ascii-char>")
 {
 char c;
-UINT_WORD n = fx2int(num);
+UINT_WORD n = fx2rawint(num);
 
     if (arg_count_reg == 1)
 	c = ' ';
@@ -49,7 +49,7 @@ UINT_WORD n = fx2int(num);
 	    REG2 = ch;
 	    REG3 = LITERAL(3);
 	    REG0 = TLREF(0);
-	    REG1 = int2fx(1);
+	    REG1 = rawint2fx(1);
 	    APPLY(4,TLREF(1));
 	  }
 	c = GET_IMMEDIATE_VALUE(ch);
@@ -59,15 +59,15 @@ UINT_WORD n = fx2int(num);
 	REG2 = num;
 	REG3 = LITERAL(2);
 	REG0 = TLREF(0);
-	REG1 = int2fx(0);
+	REG1 = rawint2fx(0);
 	APPLY(4,TLREF(1));
       }
-    if (fx2int(num) < 0)
+    if (fx2rawint(num) < 0)
       {
 	scheme_error( "make-string: length ~s < 0 is invalid", 1, num );
       }
 
-    REG0 = bvec_alloc( fx2int(num)+1, string_class );
+    REG0 = bvec_alloc( fx2rawint(num)+1, string_class );
     memset( PTR_TO_DATAPTR(REG0), c, n );
     RETURN1();
 })
@@ -97,28 +97,28 @@ obj new_str;
 
     if (arg_count_reg != 2 && arg_count_reg != 3)
 	scheme_error( "substring: expected 2 or 3 args, got ~d",
-			1, int2fx(arg_count_reg) );
+			1, rawint2fx(arg_count_reg) );
     if (!STRING_P(str))
 	scheme_error( "substring: str not a string: ~s", 1, str );
     if (!OBJ_ISA_FIXNUM(start))
 	scheme_error( "substring: start not a fixnum: ~s", 1, start );
 	
     len = SIZEOF_PTR(str) - 1;
-    i = fx2int(start);
+    i = fx2rawint(start);
     if (arg_count_reg == 2)
         j = len;
     else
     {
 	if (!OBJ_ISA_FIXNUM(end))
 	    scheme_error( "substring: end not a fixnum: ~s", 1, end );
-	j = fx2int(end);
+	j = fx2rawint(end);
     }
     if (i < 0 || i > len)
 	scheme_error( "start ~d out of range 0..~d", 
-			2, start, int2fx(len) );
+			2, start, rawint2fx(len) );
     if (j < i || j > len)
 	scheme_error( "end ~d out of range ~d..~d", 
-			3, end, start, int2fx(len) );
+			3, end, start, rawint2fx(len) );
     
     new_len = j - i;
     new_str = bvec_alloc( new_len + 1, string_class );
@@ -144,7 +144,7 @@ INT_32 skipn = 0;
     if (arg_count_reg == 3)
       {
 	if (OBJ_ISA_FIXNUM(skip))
-	    skipn = fx2int(skip);
+	    skipn = fx2rawint(skip);
 	else 
 	    scheme_error( "string-search: skip ~s not a fixnum", 1, skip );
       }
@@ -236,7 +236,7 @@ obj str, ch;
 	ch = reg_ref(i);
         if (!OBJ_ISA_ASCII_CHAR(ch))
 	   scheme_error( "string: arg[~d] is ~s, not an <ascii-char>",
-			 2, int2fx(i), ch );
+			 2, rawint2fx(i), ch );
 	*p++ = GET_IMMEDIATE_VALUE(ch);
     }
     REG0 = str;
@@ -257,14 +257,14 @@ unsigned char *p;
     for (i=REG0; PAIR_P(i); i=pair_cdr(i))
     {
 	if (!OBJ_ISA_ASCII_CHAR(pair_car(i)))
-	    scheme_error( string_text(LITERAL(1)), 2, int2fx(n), pair_car(i) );
+	    scheme_error( string_text(LITERAL(1)), 2, rawint2fx(n), pair_car(i) );
 	if (n > 1000000)
 	    scheme_error( string_text(LITERAL(2)), 0 );
 	n++;
     }
     if (!NULL_P(i))
       {
-	scheme_error( string_text(LITERAL(0)), 1, int2fx(n) );
+	scheme_error( string_text(LITERAL(0)), 1, rawint2fx(n) );
       }
     new_str = bvec_alloc( n+1, string_class );
     p = (unsigned char *)PTR_TO_DATAPTR(new_str);

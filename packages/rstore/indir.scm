@@ -2,7 +2,7 @@
 (define-rstore-glue (alloc-indirect-pages (ps <persistent-store>)
 					  (n <raw-int>))
 {
-  REG0 = int2fx( alloc_indir_pages( ps, n ) );
+  REG0 = rawint2fx( alloc_indir_pages( ps, n ) );
   RETURN1();
 })
 
@@ -63,8 +63,8 @@
   lss_access( ps_store->lss, rec_num, &a );
 
   memcpy( hdr, a.addr, sizeof hdr );
-  REG1 = int2fx( hdr[0] );
-  REG2 = int2fx( hdr[1] );
+  REG1 = rawint2fx( hdr[0] );
+  REG2 = rawint2fx( hdr[1] );
   REG0 = alloc( a.bytes - sizeof hdr + 1, TLREF(0) );
   memcpy( PTR_TO_DATAPTR(REG0), 
 	  ((char *)a.addr) + sizeof hdr, 

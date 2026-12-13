@@ -35,7 +35,7 @@
       dest += n;
     }
   REG0 = raw_dest_str;
-  REG1 = int2fx( dest - (UINT_8 *)dest_str );
+  REG1 = rawint2fx( dest - (UINT_8 *)dest_str );
   RETURN(2);
 })
 
@@ -131,7 +131,7 @@
 		   gvec_read( symbol_dict, SLOT(0) ),
 		   &misses );
   REG0 = result;
-  REG1 = int2fx( s - (UINT_8*)src );
+  REG1 = rawint2fx( s - (UINT_8*)src );
   if (EQ(misses,NIL_OBJ))
     RETURN(2);
   else

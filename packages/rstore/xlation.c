@@ -143,8 +143,8 @@ obj translate_LR( RStore *in_store, struct LocationRef lr )
 	    {
 	      scheme_error( "translate_ptr(~d[~d]): illegal",
 			    2, 
-			    int2fx( lr.base_page_num ),
-			    int2fx( lr.offset ) );
+			    rawint2fx( lr.base_page_num ),
+			    rawint2fx( lr.offset ) );
 	    }
 	  return ((obj *)vmpr->mem_address)[ lr.offset ];
 	}
@@ -169,9 +169,9 @@ obj translate_LR( RStore *in_store, struct LocationRef lr )
 	{
 	  scheme_error( "translate_ptr(~x.~04x+~x): illegal",
 		        3,
-		       int2fx( lr.base_page_num >> 16 ),
-		       int2fx( lr.base_page_num & 0xFFFF ),
-		       int2fx( lr.offset ) );
+		       rawint2fx( lr.base_page_num >> 16 ),
+		       rawint2fx( lr.base_page_num & 0xFFFF ),
+		       rawint2fx( lr.offset ) );
 
 	}
       return OBJ( (UINT_WORD)vmpr->mem_address + lr.offset );

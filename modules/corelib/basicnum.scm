@@ -1,7 +1,7 @@
 (define-glue (raw-longint->double-float a)
 {
 #if !FULL_NUMERIC_TOWER
-    scheme_error( "bignum.scm:raw-longint->double-float:~s: function stubbed out", 1, int2fx(__LINE__) ); 
+    scheme_error( "bignum.scm:raw-longint->double-float:~s: function stubbed out", 1, rawint2fx(__LINE__) ); 
     REG0 = FALSE_OBJ;
     RETURN1();
 #else
@@ -14,7 +14,7 @@
 (define-glue (raw-bignum->double-float a)
 {
 #if !FULL_NUMERIC_TOWER
-    scheme_error( "basicnum.scm:raw-bignum->double-float:~s: function stubbed out", 1, int2fx(__LINE__) ); 
+    scheme_error( "basicnum.scm:raw-bignum->double-float:~s: function stubbed out", 1, rawint2fx(__LINE__) ); 
     REG0 = ZERO;
     RETURN1();
 #else

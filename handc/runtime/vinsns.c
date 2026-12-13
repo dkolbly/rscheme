@@ -110,7 +110,7 @@ jump_addr f;
 void apply_error( obj thing )
 {
     scheme_error( "Apply to a non-closure: ~s with ~d args",
-		    2, thing, int2fx(arg_count_reg) );
+		    2, thing, rawint2fx(arg_count_reg) );
 }
 
 /*
@@ -349,8 +349,8 @@ void wrong_num_args( const char *fn, unsigned num_required )
     scheme_error( "Function ~a called with ~d args, required exactly ~d",
     		  3,
 		  make_string( fn ),
-		  int2fx(arg_count_reg),
-		  int2fx(num_required) );
+		  rawint2fx(arg_count_reg),
+		  rawint2fx(num_required) );
 }
 
 void wrong_num_args_range( const char *fn, 
@@ -359,9 +359,9 @@ void wrong_num_args_range( const char *fn,
     scheme_error( "Function ~a called with ~d args, expected ~d to ~d",
     		  4,
 		  make_string( fn ),
-		  int2fx(arg_count_reg),
-		  int2fx(mn),
-		  int2fx(mx) );
+		  rawint2fx(arg_count_reg),
+		  rawint2fx(mn),
+		  rawint2fx(mx) );
 }
 
 
@@ -370,8 +370,8 @@ void too_few_args( const char *fn, unsigned min_required )
     scheme_error( "Function ~a called with ~d args, required at least ~d",
     		  3,
 		  make_string( fn ),
-		  int2fx(arg_count_reg),
-		  int2fx(min_required) );
+		  rawint2fx(arg_count_reg),
+		  rawint2fx(min_required) );
 }
 
 void collectn( unsigned first_reg )

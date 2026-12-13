@@ -60,7 +60,7 @@ obj make_long_int( INT_64 a )
 obj int_64_compact( INT_64 a )
 {
   if (int_64_fit_in_30_q(a))
-    return int2fx( int_64_to_int_32(a) );
+    return rawint2fx( int_64_to_int_32(a) );
   else
     {
       obj longint = make_bvec( long_int_class, sizeof(INT_64) );

@@ -83,19 +83,19 @@
   if (arg_count_reg > 1)
     {
       if (OBJ_ISA_FIXNUM(offset))
-	str_start = fx2int( offset );
+	str_start = fx2rawint( offset );
       else
 	scheme_error( "regex-interp ~s: offset `~s' not a fixnum",
 		      2, LEXREF0(0), offset );
 
       if (str_start > str_limit)
 	scheme_error( "regex-interp ~s: offset ~d > string length ~d",
-		     3, LEXREF0(0), int2fx(str_start), int2fx(str_limit) );
+		     3, LEXREF0(0), rawint2fx(str_start), rawint2fx(str_limit) );
 
       if (arg_count_reg == 3)
 	{
 	  if (OBJ_ISA_FIXNUM(len))
-	    str_limit = str_start + fx2int(len);
+	    str_limit = str_start + fx2rawint(len);
 	  else
 	    scheme_error( "regex-interp ~s: length `~s' not a fixnum",
 		      2, LEXREF0(0), len );
@@ -103,15 +103,15 @@
 	    scheme_error( "regex-interp ~s: end ~d > string length ~d",
 			 3, 
 			 LEXREF0(0),
-			 int2fx(str_limit), 
-			 int2fx(string_length(str)) );
+			 rawint2fx(str_limit), 
+			 rawint2fx(string_length(str)) );
 	}
       else if (arg_count_reg != 2)
 	scheme_error( "regex-interp ~s: wrong number args (~d, expected 1-3)",
-		     2, LEXREF0(0), int2fx(arg_count_reg) );
+		     2, LEXREF0(0), rawint2fx(arg_count_reg) );
     }
   
-  num_regs = fx2int( LEXREF0(2) );
+  num_regs = fx2rawint( LEXREF0(2) );
 
   for (i=0; i<num_regs; i++)
        save_array[i] = NULL;
@@ -158,8 +158,8 @@
       obj b;
 
       /* map substring over remainder */
-      REG0 = int2fx( p - str_data );
-      REG1 = int2fx( result - str_data );
+      REG0 = rawint2fx( p - str_data );
+      REG1 = rawint2fx( result - str_data );
 
       z = save_array + 2;
       num_regs = num_regs/2 + 1;
@@ -197,7 +197,7 @@
       } else {
         for (i=0; i<num_regs; i++) {
 	  if (save_array[i]) {
-	    reg_set( i, int2fx( save_array[i] - str_data ) );
+	    reg_set( i, rawint2fx( save_array[i] - str_data ) );
 	  } else {
 	    reg_set( i, FALSE_OBJ );
           }
@@ -229,7 +229,7 @@
   str_limit = string_length(str);
   str_start = 0;
   
-  num_regs = fx2int( LEXREF0(2) );
+  num_regs = fx2rawint( LEXREF0(2) );
 
   rxmach_save_array = save_array;
   rxmach_bound = bound_array;

@@ -34,7 +34,7 @@
     {
       const char *r = PQoidStatus( res );
       if (*r)
-         REG0 = int2fx( atoi(r) );
+         REG0 = rawint2fx( atoi(r) );
       else
          REG0 = FALSE_OBJ;
       PQclear( res );
@@ -67,8 +67,8 @@
       REG0 = RAW_PTR_TO_OBJ(res);
       SAVE_CONT1(done_with_proc);
       REG0 = make1( TLREF(0), REG0 );
-      REG1 = int2fx( PQntuples(res) );
-      REG2 = int2fx( PQnfields(res) );
+      REG1 = rawint2fx( PQntuples(res) );
+      REG2 = rawint2fx( PQnfields(res) );
       APPLY(3,proc);
     }
 }

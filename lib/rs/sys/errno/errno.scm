@@ -8,7 +8,7 @@
   last = first;
 
 #define ERROR_SYMBOL(n)  \
-        do { entry = cons( cons( lookup_symbol( # n ), int2fx( n ) ), \
+        do { entry = cons( cons( lookup_symbol( # n ), rawint2fx( n ) ), \
                            NIL_OBJ );\
              pair_set_cdr( last, entry ); \
              last = entry; } while (0)

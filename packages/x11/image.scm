@@ -64,7 +64,7 @@
       for (ix=0, x = RECT_X(fill); ix<w; ix++, x++)
 	{
 	  code = *s++;
-	  f( image, x, y, fx2int( gvec_read( colors, SLOT(code) ) ) );
+	  f( image, x, y, fx2rawint( gvec_read( colors, SLOT(code) ) ) );
 	}
     }
   RETURN0();
@@ -99,7 +99,7 @@
 				   (x <raw-int>)
 				   (y <raw-int>))
 {
-   REG0 = int2fx( XGetPixel( image, x, y ) );
+   REG0 = rawint2fx( XGetPixel( image, x, y ) );
    RETURN1();
 })
 

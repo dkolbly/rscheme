@@ -104,6 +104,6 @@ obj meta_scan_page( int type, LSS *lss, unsigned page, int mode, obj arg )
       return old_model_scan_page( lss, page, mode, arg );
     }
   scheme_error( "pstore-scan-page: unrecognized model type %d",
-                1, int2fx(type) );
+                1, rawint2fx(type) );
   return FALSE_OBJ;
 }

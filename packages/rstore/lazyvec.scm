@@ -111,15 +111,15 @@
   unsigned n;
 
   if (arg_count_reg == 2)
-    n = fx2int(ix);
+    n = fx2rawint(ix);
   else
     n = 0;
 
   if ((char *)&pv->vec[n+1] - (char *)pv > SIZEOF_PTR(pp))
     scheme_error( "persistent-vector-ref: index ~d out of range 0..~d",
 		  2, 
-		  int2fx(n),
-		  int2fx( (struct LocationRef *)
+		  rawint2fx(n),
+		  rawint2fx( (struct LocationRef *)
 			     ((char *)pv + SIZEOF_PTR(pp)) - &pv->vec[0] ) );
 
   if (pv->vec[n].offset == 0)
@@ -147,7 +147,7 @@
 {
   struct PAddrVec *pv;
   obj pp;
-  int i, n = fx2int(len);
+  int i, n = fx2rawint(len);
 
   pp = area->allocfn( (AllocArea *)area, 
 		      TLREF(0), 
@@ -176,7 +176,7 @@
 
   COUNT_ARGS(3);
   
-  n = fx2int(x);
+  n = fx2rawint(x);
 
   if (OBJ_ISA_PTR(tr))
     {

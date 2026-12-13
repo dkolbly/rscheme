@@ -23,7 +23,7 @@
   properties: ((other-h-files "morebignum.h")
                (other-c-files "morebignum.c"))
 {
-  REG0 = rs_mod2exp( n, fx2int(exp) );
+  REG0 = rs_mod2exp( n, fx2rawint(exp) );
   RETURN1();
 })
 

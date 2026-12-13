@@ -13,8 +13,8 @@
 (define-safe-glue (crack-mux-header (s <string>))
 {
   unsigned long hdr = *(unsigned long *)PTR_TO_DATAPTR(s);
-  REG0 = int2fx( (hdr >> 24) & 0xFF );
-  REG1 = int2fx( hdr & 0x3FFFF );
+  REG0 = rawint2fx( (hdr >> 24) & 0xFF );
+  REG1 = rawint2fx( hdr & 0x3FFFF );
   RETURN(2);
 })
 

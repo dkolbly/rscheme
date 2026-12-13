@@ -337,10 +337,10 @@
 
   p = (UINT_WORD *)PTR_TO_DATAPTR( reg );
   s = (UINT_8 *)PTR_TO_DATAPTR( src );
-  s += fx2int( src_off );
+  s += fx2rawint( src_off );
 
   crc = *p;
-  for (i = fx2int( src_len ); i>0; i--)
+  for (i = fx2rawint( src_len ); i>0; i--)
     {
       /*printf( "crc=%08x... s=%d, X=%d\n", crc, s[0], (crc ^ s[0]) & 0xFF );*/
       crc = crc_table[ (crc ^ *s++) & 0xFF ] ^ (crc >> 8);

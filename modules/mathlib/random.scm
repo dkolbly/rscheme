@@ -30,7 +30,7 @@
   s = VAL(rehash_fixnum(seed));
 
   REG0 = result = alloc( SLOT(12), TLREF(0) );
-  gvec_write_init_non_ptr( result, SLOT(0), int2fx(1) );
+  gvec_write_init_non_ptr( result, SLOT(0), rawint2fx(1) );
   for (i=0; i<11; i++)
     {
       gvec_write_init_non_ptr( result, 
@@ -52,12 +52,12 @@
     {
       if (!OBJ_ISA_FIXNUM(range))
 	scheme_error( "next-random: range arg ~s invalid", 1, range );
-      else if (fx2int(range) < 1)
+      else if (fx2rawint(range) < 1)
 	scheme_error( "next-random: range arg ~d out of range", 1, range );
     }
   else if (arg_count_reg != 1)
     scheme_error( "next-random: ~d args, expected 1 or 2", 
-		  1, int2fx(arg_count_reg) );
+		  1, rawint2fx(arg_count_reg) );
 
   if (!OBJ_ISA_PTR_OF_CLASS(state,TLREF(0)))
     {
@@ -69,7 +69,7 @@
 
   next_index = ADD1(index);
   if (FXWORDS_TO_RIBYTES(next_index) >= SIZEOF_PTR(state))
-    next_index = int2fx(1);
+    next_index = rawint2fx(1);
   z = FX_ADD( gvec_read( state, FXWORDS_TO_RIBYTES(index) ),
 	      gvec_read( state, FXWORDS_TO_RIBYTES(next_index) ) );
   z = OBJ(VAL(z) & 0x7FFFFFFF);

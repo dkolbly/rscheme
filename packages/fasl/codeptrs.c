@@ -254,13 +254,13 @@ void gen_code_ptrs( struct FASL_Header *hdr, obj templates_queue )
   obj fnd;
   unsigned i, tcount;
 
-  tcount = fx2int( dequeue_count( templates_queue ) );
+  tcount = fx2rawint( dequeue_count( templates_queue ) );
   printf( "%u templates\n", tcount );
 
   /* Pass I.  Index all of the code pointers */
 
   for (i=0; i<tcount; i++) {
-    obj thing = dequeue_ref( templates_queue, int2fx( i ) );
+    obj thing = dequeue_ref( templates_queue, rawint2fx( i ) );
 	  
     if (fasl_verbose >= 3) {
       printf( "recording code pointer in: %p\n", *p );
@@ -278,7 +278,7 @@ void gen_code_ptrs( struct FASL_Header *hdr, obj templates_queue )
   /* Pass III. Fix up the saved code pointers */
 
   for (i=0; i<tcount; i++) {
-    obj thing = dequeue_ref( templates_queue, int2fx( i ) );
+    obj thing = dequeue_ref( templates_queue, rawint2fx( i ) );
 
     fnd = gvec_read( thing, SLOT(1) );
     update_code_ptr( hdr,

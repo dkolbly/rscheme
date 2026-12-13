@@ -34,14 +34,14 @@
   int n = PQfnumber( result, name );
   if (n < 0)
     scheme_error( "rs.db.pg: field ~s not in result", 1, raw_name );
-  REG0 = int2fx(n);
+  REG0 = rawint2fx(n);
   RETURN1();
 })
 
 (define-pg-glue (pg-field-type (result <pg-result>)
 				   (field_num <raw-int>))
 {
-  REG0 = int2fx( PQftype( result, field_num ) );
+  REG0 = rawint2fx( PQftype( result, field_num ) );
   RETURN1();
 })
 
@@ -49,7 +49,7 @@
 				   (field_num <raw-int>))
 {
   int size = PQfsize( result, field_num );
-  REG0 = (size < 0) ? FALSE_OBJ : int2fx(size);
+  REG0 = (size < 0) ? FALSE_OBJ : rawint2fx(size);
   RETURN1();
 })
 

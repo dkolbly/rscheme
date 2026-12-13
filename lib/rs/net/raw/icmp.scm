@@ -88,7 +88,7 @@
     ptr += 2;
   }
   sum = 0xFFFF ^ (((sum & 0xFFFF) + (sum >> 16)));
-  REG0 = int2fx( sum );
+  REG0 = rawint2fx( sum );
   RETURN1();
 })
 

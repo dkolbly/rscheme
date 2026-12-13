@@ -53,7 +53,7 @@ obj *p, *limit;
 	    p++;
 	}
     }
-    else if (EQ(type,int2fx(5))) /* an <allocation-area> */
+    else if (EQ(type,rawint2fx(5))) /* an <allocation-area> */
     {
       p = (obj *)PTR_TO_DATAPTR(item);
       if (OBJ_ISA_PTR(p[0]))
@@ -61,7 +61,7 @@ obj *p, *limit;
       if (OBJ_ISA_PTR(p[1]))
 	gc_next_object( p+1, PTR_TO_GCPTR(p[1]) );
     }
-    else if (EQ(type,int2fx(4))) /* a slot[0]-is-weak object */
+    else if (EQ(type,rawint2fx(4))) /* a slot[0]-is-weak object */
     {
       /* printf( "weak pointers in: %#x\n", VAL(item) ); */
         p = (obj *)PTR_TO_DATAPTR(item);

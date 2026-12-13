@@ -44,7 +44,7 @@
     }
   REG0 = make_string( m->name );
   REG1 = lst;
-  REG2 = int2fx( m->num_roots );
+  REG2 = rawint2fx( m->num_roots );
   REG3 = m->loaded_from ? make_string( m->loaded_from ) : FALSE_OBJ;
   RETURN(4);
 })
@@ -52,7 +52,7 @@
 (define-glue (c-module-root-ref c_module ko)
 {
   struct module_descr *m = (struct module_descr *)OBJ_TO_RAW_PTR(c_module);
-  int k = fx2int(ko);
+  int k = fx2rawint(ko);
 
   if ((k < 0) || (k >= m->num_roots)) {
     scheme_error( "bad root index ~s", 1, ko );
@@ -64,7 +64,7 @@
 (define-glue (c-module-root-set! c_module ko item)
 {
   struct module_descr *m = (struct module_descr *)OBJ_TO_RAW_PTR(c_module);
-  int k = fx2int(ko);
+  int k = fx2rawint(ko);
   obj old;
 
   if ((k < 0) || (k >= m->num_roots)) {
@@ -87,7 +87,7 @@
       lst = cons( RAW_PTR_TO_OBJ(*f), lst );
     }
   REG0 = make_string( p->name );
-  REG1 = int2fx( p->tag );
+  REG1 = rawint2fx( p->tag );
   REG2 = lst;
   REG3 = RAW_PTR_TO_OBJ( p->in_module );
   REG4 = p->sccsid ? make_string( p->sccsid ) : FALSE_OBJ;
@@ -132,7 +132,7 @@
 {
   struct part_descr *p;
 
-  p = find_part( (struct module_descr *)OBJ_TO_RAW_PTR(module), fx2int(part) );
+  p = find_part( (struct module_descr *)OBJ_TO_RAW_PTR(module), fx2rawint(part) );
   REG0 = p ? RAW_PTR_TO_OBJ(p) : FALSE_OBJ;
   RETURN1();
 })
@@ -142,7 +142,7 @@
   struct function_descr *f;
   struct part_descr *p = (struct part_descr *)OBJ_TO_RAW_PTR(part);
 
-  f = p->functions[ fx2int(fn_num) ];
+  f = p->functions[ fx2rawint(fn_num) ];
   REG0 = RAW_PTR_TO_OBJ( f->monotones[0] );
   REG1 = RAW_PTR_TO_OBJ( f );
   RETURN(2);

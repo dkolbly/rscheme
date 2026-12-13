@@ -212,7 +212,7 @@ static obj name( str_type *str,			      \
 	{					      \
 	  if (*p == first_ch)			      \
 	    {					      \
-	      return int2fx( p - str );		      \
+	      return rawint2fx( p - str );		      \
 	    }					      \
 	  p++;					      \
 	}					      \
@@ -228,7 +228,7 @@ static obj name( str_type *str,			      \
 		  if (p[i+1] != seek[i])	      \
 		    goto skip;			      \
 		}				      \
-	      return int2fx( p - str );               \
+	      return rawint2fx( p - str );               \
 	    skip: /* oh well */;		      \
 	    }					      \
 	  p++;					      \
@@ -255,7 +255,7 @@ obj rs_string_search( obj str, obj seek, INT_32 skipn )
 	    return FALSE_OBJ;
 	  else
 	    scheme_error( "string-search: offset ~d out of range for ~s",
-			  2, int2fx(skipn), str );
+			  2, rawint2fx(skipn), str );
 	}
 
       if (BYTE_STRING_P(seek))
@@ -304,7 +304,7 @@ obj rs_string_search( obj str, obj seek, INT_32 skipn )
 	    return FALSE_OBJ;
 	  else
 	    scheme_error( "string-search: offset ~d out of range for ~s",
-			  2, int2fx(skipn), str );
+			  2, rawint2fx(skipn), str );
 	}
 
       if (BYTE_STRING_P(seek))

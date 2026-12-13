@@ -214,10 +214,10 @@
 ;;************* representation conversions ***************
 
 (define-primop fixnum->raw-int (<fixnum> => <raw-int>)
-  "fx2int")
+  "fx2rawint")
 
 (define-primop raw-int->fixnum (<raw-int> => <fixnum>)
-  "int2fx")
+  "rawint2fx")
 
 (define-primop raw-bool->bool (<raw-bool> => <boolean>)
   "rb_to_bo")

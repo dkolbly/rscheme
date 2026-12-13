@@ -104,7 +104,7 @@ void gc_find_pointers_hook( obj item,
                             UINT_8 *travActions, 
                             obj type )
 {
-  int heap_type = fx2int( type );
+  int heap_type = fx2rawint( type );
   
   switch (heap_type) {
   case 4:

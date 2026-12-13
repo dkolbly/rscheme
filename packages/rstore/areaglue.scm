@@ -25,9 +25,9 @@
 
 (define-rstore-glue (allocation-area-stats (area <allocation-area>))
 {
-   REG0 = int2fx( area->accum_bytes );
-   REG1 = int2fx( area->accum_objects );
-   REG2 = int2fx( area->accum_pages );
+   REG0 = rawint2fx( area->accum_bytes );
+   REG1 = rawint2fx( area->accum_objects );
+   REG2 = rawint2fx( area->accum_pages );
    RETURN(3);
 })
 

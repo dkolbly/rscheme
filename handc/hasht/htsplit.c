@@ -26,7 +26,7 @@ obj b, vec;
 struct bucket_chain hi, lo;
 UINT_WORD mask;
 
-    dir_bits = fx2int(gvec_read(table,HASHTABLE_DIR_BITS));
+    dir_bits = fx2rawint(gvec_read(table,HASHTABLE_DIR_BITS));
     vec = gvec_read( table, HASHTABLE_DIRECTORY );
 
     if (EQ(bucket,FALSE_OBJ))
@@ -41,7 +41,7 @@ UINT_WORD mask;
 	return;
     }
     
-    bucket_bits = fx2int(gvec_read(bucket,BUCKET_BITS));
+    bucket_bits = fx2rawint(gvec_read(bucket,BUCKET_BITS));
     
     /* grow the hash table's directory if necessary */
     
@@ -67,7 +67,7 @@ UINT_WORD mask;
 	    		      gvec_read( old_vec, SLOT(i) ) );
 
 	gvec_write_ptr( table, HASHTABLE_DIRECTORY, vec );
-	gvec_write_non_ptr( table, HASHTABLE_DIR_BITS, int2fx(dir_bits) );
+	gvec_write_non_ptr( table, HASHTABLE_DIR_BITS, rawint2fx(dir_bits) );
     }
 
     /* initialize the structures for the new chains */
@@ -85,7 +85,7 @@ UINT_WORD mask;
        bucket from the "lo" bucket
     */
     
-    mask = VAL(int2fx(1)) << bucket_bits;
+    mask = VAL(rawint2fx(1)) << bucket_bits;
     
 #ifdef DEBUG_0
     printf( "mask = %#x\n", mask );
@@ -110,7 +110,7 @@ UINT_WORD mask;
     
     /* install the new bucket chains in the directory */
     
-    i = SLOT( fx2int( h ) & ((1 << bucket_bits) - 1) );
+    i = SLOT( fx2rawint( h ) & ((1 << bucket_bits) - 1) );
     di = SLOT( 1 << bucket_bits );
 
     for (j=0; j<(1<<(dir_bits - (bucket_bits+1))); j++)

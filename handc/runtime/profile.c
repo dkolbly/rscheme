@@ -33,7 +33,7 @@ obj collect_gf_cache_histogram( rs_bool reset_q )
   unsigned i;
 
   for (i=0; i<100; i++)
-    gvec_write_init_non_ptr( v, SLOT(i), int2fx(gf_cache_hit_depth[i]) );
+    gvec_write_init_non_ptr( v, SLOT(i), rawint2fx(gf_cache_hit_depth[i]) );
 
   if (reset_q)
     for (i=0; i<100; i++)

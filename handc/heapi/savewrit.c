@@ -325,7 +325,7 @@ unsigned i;
 	len = (len / sizeof(obj)) * sizeof(xobj);
 	d = (xobj *)alloc_output_frame( len, orig_class, LOAD1_ARRAY32 );
     
-	*d++ = XOBJ( int2fx(i) );
+	*d++ = XOBJ( rawint2fx(i) );
 	*d++ = XOBJ( OBJ(fn->in_part->unswizzled_as) );
 	s += 2;
 	while (s < limit)
@@ -487,7 +487,7 @@ static void write_part( obj item, obj orig_class )
   /*
   printf( "write_part_desc %s %d\n", 
           (char*)PTR_TO_DATAPTR( gvec_read( item, PART_DESCR_MODULE_NAME ) ),
-          fx2int( gvec_read( item, PART_DESCR_PART_TAG ) ) );
+          fx2rawint( gvec_read( item, PART_DESCR_PART_TAG ) ) );
   */
   write_string_frame( LOAD1_PART,
                       gvec_read( item, PART_DESCR_PART_TAG ),
@@ -521,7 +521,7 @@ UINT_WORD len;
       {
 	len = strlen( pd->in_module->name );
       }
-    d = (char *)alloc_output_frame( len+1, int2fx(pd->tag), LOAD1_PART );
+    d = (char *)alloc_output_frame( len+1, rawint2fx(pd->tag), LOAD1_PART );
     if (pd->in_module->loaded_from)
       {
 	sprintf( d, "%s|%s", pd->in_module->name, pd->in_module->loaded_from );
@@ -553,7 +553,7 @@ static obj alloc_hash_table( void )
 {
   return make4( vector_class,
 		make_empty_vector(8),
-		int2fx(3),
+		rawint2fx(3),
 		ZERO,
 		vector_class );
 }
@@ -589,7 +589,7 @@ void hi_init_output( FILE *f,
       val = gvec_ref( ref_names, i );
       ext_name = PTR_TO_HDRPTR(key)->pob_class;
       
-      if (!EQ(ext_name,int2fx(1)))
+      if (!EQ(ext_name,rawint2fx(1)))
 	{
 	  UINT_WORD xname = XNAME_INDEX( ext_name );
 

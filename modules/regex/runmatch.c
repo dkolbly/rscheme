@@ -23,7 +23,7 @@ UINT_8 *rxmach_on_eos;
 
 void rxmach_internal_error( int code )
 {
-  scheme_error( "regex-interp: internal error code ~d", 1, int2fx(code) );
+  scheme_error( "regex-interp: internal error code ~d", 1, rawint2fx(code) );
 }
 
 static UINT_8 *max_range( UINT_8 *str, UINT_8 *limit,

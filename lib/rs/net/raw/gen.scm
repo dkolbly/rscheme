@@ -19,16 +19,16 @@
     scheme_error( "ipv4 header too big", 0 );
   }
 
-  ptr[0] = (fx2int( gvec_ref( self, SLOT(0) ) ) << 4) + ip_hl;
-  ptr[1] = fx2int( gvec_ref( self, SLOT(2) ) );
+  ptr[0] = (fx2rawint( gvec_ref( self, SLOT(0) ) ) << 4) + ip_hl;
+  ptr[1] = fx2rawint( gvec_ref( self, SLOT(2) ) );
 
-  ptr[2] = fx2int( gvec_ref( self, SLOT(3) ) ) >> 8;
-  ptr[3] = fx2int( gvec_ref( self, SLOT(3) ) ) & 0xFF;
+  ptr[2] = fx2rawint( gvec_ref( self, SLOT(3) ) ) >> 8;
+  ptr[3] = fx2rawint( gvec_ref( self, SLOT(3) ) ) & 0xFF;
 
-  ptr[4] = fx2int( gvec_ref( self, SLOT(4) ) ) >> 8;
-  ptr[5] = fx2int( gvec_ref( self, SLOT(4) ) ) & 0xFF;
+  ptr[4] = fx2rawint( gvec_ref( self, SLOT(4) ) ) >> 8;
+  ptr[5] = fx2rawint( gvec_ref( self, SLOT(4) ) ) & 0xFF;
 
-  ptr[6] = (fx2int( gvec_ref( self, SLOT(8) ) ) >> 8) & 0x1F;
+  ptr[6] = (fx2rawint( gvec_ref( self, SLOT(8) ) ) >> 8) & 0x1F;
   if (truish( gvec_ref( self, SLOT(5) ) )) {
     ptr[6] |= 0x80;
   }
@@ -38,9 +38,9 @@
   if (truish( gvec_ref( self, SLOT(7) ) )) {
     ptr[6] |= 0x20;
   }
-  ptr[7] = fx2int( gvec_ref( self, SLOT(8) ) ) & 0xFF;
-  ptr[8] = fx2int( gvec_ref( self, SLOT(9) ) );
-  ptr[9] = fx2int( gvec_ref( self, SLOT(10) ) );
+  ptr[7] = fx2rawint( gvec_ref( self, SLOT(8) ) ) & 0xFF;
+  ptr[8] = fx2rawint( gvec_ref( self, SLOT(9) ) );
+  ptr[9] = fx2rawint( gvec_ref( self, SLOT(10) ) );
   ptr[10] = ptr[11] = 0;
 
   memcpy( &ptr[12], PTR_TO_DATAPTR( gvec_ref( self, SLOT(12) ) ), 4 );

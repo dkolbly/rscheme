@@ -25,7 +25,7 @@ int len;
 obj result;
 
     src = string_text( gvec_read( port, BSOP_BUFFER ) );
-    len = fx2int( gvec_read( port, BSOP_INDEX ) );
+    len = fx2rawint( gvec_read( port, BSOP_INDEX ) );
 
     result = bvec_alloc( len+1, string_class );
     memcpy( PTR_TO_DATAPTR(result), src, len );
@@ -56,7 +56,7 @@ UINT_WORD n, max, pos;
     assert( STRING_P(buf) );
     assert( OBJ_ISA_FIXNUM(fxpos) );
 
-    pos = fx2int(fxpos);
+    pos = fx2rawint(fxpos);
     
     ptr = (char *)string_text(buf);
 
@@ -64,13 +64,13 @@ UINT_WORD n, max, pos;
     {
 	n = max - pos;
 	memcpy( ptr + pos, src, n );
-	gvec_write_non_ptr( port, BSOP_INDEX, int2fx(max) );
+	gvec_write_non_ptr( port, BSOP_INDEX, rawint2fx(max) );
 	return NO;
     }
 
     memcpy( ptr + pos, src, len );
     pos += len;
-    gvec_write_non_ptr( port, BSOP_INDEX, int2fx(pos) );
+    gvec_write_non_ptr( port, BSOP_INDEX, rawint2fx(pos) );
     return YES;
 }
 

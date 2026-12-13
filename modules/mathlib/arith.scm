@@ -89,7 +89,7 @@
     {
       ai = (int)(a - 0.5);
       if (ai >= -536870912)
-	REG0 = int2fx( ai );
+	REG0 = rawint2fx( ai );
       else
 	REG0 = x;
     }
@@ -97,7 +97,7 @@
     {
       ai = (int)(a + 0.5);
       if (ai <= 536870911)
-	REG0 = int2fx( ai );
+	REG0 = rawint2fx( ai );
       else
 	REG0 = x;
     }

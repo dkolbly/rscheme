@@ -20,7 +20,7 @@
 
   if (truish(generation))
     {
-      l = lss_open( file, opts + LSS_BACKLEVEL, fx2int( generation ) );
+      l = lss_open( file, opts + LSS_BACKLEVEL, fx2rawint( generation ) );
     }
   else
     {
@@ -28,7 +28,7 @@
     }
   if (!l)
     {
-      raise_error( make2( TLREFB(0), NIL_OBJ, int2fx( errno ) ) );
+      raise_error( make2( TLREFB(0), NIL_OBJ, rawint2fx( errno ) ) );
     }
   REG0 = C_PTR_TO_OBJ(LSS *,l);
   RETURN1();
@@ -46,12 +46,12 @@
   n = SIZEOF_PTR( files ) / SLOT(1);
   if (n > LSS_MAX_VOLUMES) {
     scheme_error( "lss-openx*: Too many volumes (~d with max of ~d) specified",
-                  2, int2fx( n ), int2fx( LSS_MAX_VOLUMES ) );
+                  2, rawint2fx( n ), rawint2fx( LSS_MAX_VOLUMES ) );
   }
 
   for (i=0; i<n; i++)
     {
-      obj entry = vector_ref( files, int2fx(i) );
+      obj entry = vector_ref( files, rawint2fx(i) );
       CHECK_STRING( entry );
       filev[i] = string_text( entry );
     }
@@ -62,7 +62,7 @@
 
   if (!l)
     {
-      raise_error( make2( TLREFB(0), NIL_OBJ, int2fx( errno ) ) );
+      raise_error( make2( TLREFB(0), NIL_OBJ, rawint2fx( errno ) ) );
     }
   REG0 = C_PTR_TO_OBJ(LSS *,l);
   RETURN1();
@@ -78,7 +78,7 @@
 
   if (!l)
     {
-      raise_error( make2( TLREFB(0), NIL_OBJ, int2fx( errno ) ) );
+      raise_error( make2( TLREFB(0), NIL_OBJ, rawint2fx( errno ) ) );
     }
   REG0 = C_PTR_TO_OBJ(LSS *,l);
   RETURN1();
@@ -150,7 +150,7 @@
   if (rc >= 0) {
     RETURN0();
   } else {
-    REG0 = int2fx( rc );
+    REG0 = rawint2fx( rc );
     RETURN1();
   }
 })

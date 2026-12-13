@@ -88,7 +88,7 @@
   a = bvec_alloc( sizeof( struct in_addr ), TLREF(0) );
   memcpy( PTR_TO_DATAPTR(a), &addr->sin_addr, sizeof( struct in_addr ) );
   REG0 = a;
-  REG1 = int2fx( ntohs(addr->sin_port) );
+  REG1 = rawint2fx( ntohs(addr->sin_port) );
   RETURN(2);
 })
 

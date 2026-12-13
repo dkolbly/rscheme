@@ -17,7 +17,7 @@ struct VMPageRecord *build_indirect_page( struct RStore *store,
   a = lss_read_access( store->lss, pr->base_page_num );
   if (!a) {
     scheme_error( "rstore error: missing indirect page ~d", 
-                  1, int2fx( pr->base_page_num ) );
+                  1, rawint2fx( pr->base_page_num ) );
     abort();
   }
 
@@ -79,7 +79,7 @@ struct VMPageRecord *register_indirect_page( RStore *store,
       objecttable_insert( store->pivot_table,
 			  obj_hash( item ),
 			  item,
-			  int2fx(id) );
+			  rawint2fx(id) );
       id++;
     }
 
@@ -98,8 +98,8 @@ struct VMPageRecord *register_indirect_page( RStore *store,
   */
 
   objecttable_insert( gvec_ref( store->owner, SLOT(4) ),
-		      rehash_fixnum( int2fx( page_num ) ),  /*  Hash  */
-		      int2fx( page_num ),                   /*  Key   */
+		      rehash_fixnum( rawint2fx( page_num ) ),  /*  Hash  */
+		      rawint2fx( page_num ),                   /*  Key   */
 		      itemv );                              /*  Value */
   return vmpr;
 }

@@ -135,12 +135,12 @@ void bvec_packn_s8( obj bvec, UINT_WORD offset, obj value )
 
 obj bvec_unpackn_u8( obj bvec, UINT_WORD offset )
 {
-  return int2fx( BVEC_SLOT( bvec, offset, UINT_8 ) );
+  return rawint2fx( BVEC_SLOT( bvec, offset, UINT_8 ) );
 }
 
 obj bvec_unpackn_s8( obj bvec, UINT_WORD offset )
 {
-  return int2fx( BVEC_SLOT( bvec, offset, INT_8 ) );
+  return rawint2fx( BVEC_SLOT( bvec, offset, INT_8 ) );
 }
 
 /************************************************************************/
@@ -163,12 +163,12 @@ static _rs_inline INT_16 basic_to_s16( obj value )
 
 static _rs_inline obj u16_to_basic( UINT_16 value )
 {
-  return int2fx( value );
+  return rawint2fx( value );
 }
 
 static _rs_inline obj s16_to_basic( INT_16 value )
 {
-  return int2fx( value );
+  return rawint2fx( value );
 }
 
 /************************************************************************/
@@ -191,8 +191,8 @@ static obj u32_to_basic_box( UINT_WORD x )
   high = x & 0xFFFF;
 
   /* owww... */
-  return basic_plus( basic_lshr( int2fx( high ), 16 ),
-		     int2fx( low ));
+  return basic_plus( basic_lshr( rawint2fx( high ), 16 ),
+		     rawint2fx( low ));
 }
 
 static _rs_inline obj u32_to_basic( UINT_WORD x )
@@ -212,7 +212,7 @@ static obj s32_to_basic_box( INT_32 x )
 static _rs_inline obj s32_to_basic( INT_32 x )
 {
   if ((x >= -536870912) && (x <= 536870911))
-    return int2fx( x );
+    return rawint2fx( x );
   else
     return s32_to_basic_box( x );
 }
@@ -263,7 +263,7 @@ static obj u64_to_basic_box( UINT_64 x )
   sum = ZERO;
   /* double owww... */
   for (i=0; i<4; i++)
-    sum = basic_plus( basic_lshr( sum, 16 ), int2fx( digits[i] ) );
+    sum = basic_plus( basic_lshr( sum, 16 ), rawint2fx( digits[i] ) );
   return sum;
 }
 
@@ -271,10 +271,10 @@ static _rs_inline obj u64_to_basic( UINT_64 x )
 {
 #ifdef HAVE_INT_64
   if (x <= 536870911)
-    return int2fx( x );
+    return rawint2fx( x );
 #else
   if ((x.high == 0) && (x.low <= 536870911))
-    return int2fx( x.low );
+    return rawint2fx( x.low );
 #endif
   else
     return u64_to_basic_box( x );

@@ -67,7 +67,7 @@ extern obj obj_hash( obj key );
 static unsigned initix( obj key )
 {
   obj h = obj_hash( key );
-  unsigned i = fx2int(h);
+  unsigned i = fx2rawint(h);
   return i % COMMENT_TABLE_SIZE;
 }
  
@@ -386,7 +386,7 @@ obj in_part;
 		     VAL(item) );
 	    abort();  /* really oughtn't to have gotten here */
 	  }
-	ix = fx2int( gvec_read( item, SLOT(0) ) );
+	ix = fx2rawint( gvec_read( item, SLOT(0) ) );
 	fn = part_ptr->functions[ix];
 	entry_point = fn->monotones[0];
 	
@@ -561,7 +561,7 @@ extern obj alloc_hash_table( void );
 #ifdef LOADIMAGE_TRACE
 	if (comment_str)
 	{
-	  obj key = int2fx(i);
+	  obj key = rawint2fx(i);
 	
 #if INCLUDE_COMMENTS
 	  add_comment( key, comment_str );
@@ -742,16 +742,16 @@ void *p;
 		      FALSE_OBJ );
       }
     
-    p = find_a_part( (const char *)src, fx2int(preamble) );
+    p = find_a_part( (const char *)src, fx2rawint(preamble) );
 
-/*printf( "load part: {%s.%d} => %#x\n", src, fx2int(preamble), p );*/
+/*printf( "load part: {%s.%d} => %#x\n", src, fx2rawint(preamble), p );*/
 
     if (!p)
       {
 	/* the part isn't defined */
 	fprintf( stderr, 
 		 "Module %s has no part with tag %ld\n",
-		 (char *)src, fx2int(preamble) );
+		 (char *)src, fx2rawint(preamble) );
 	objp = NO_PART_TOKEN;
       }
     else

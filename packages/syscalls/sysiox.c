@@ -56,7 +56,7 @@ obj rs_scandir( const char *path )
   if (!dir)
     {
       scheme_error( "scandir: opendir(~s) failed (errno ~d)",
-		    2, make_string(path), int2fx(errno) );
+		    2, make_string(path), rawint2fx(errno) );
     }
 
   while ((ent = readdir(dir)))
@@ -72,7 +72,7 @@ obj rs_scandir( const char *path )
   if (closedir(dir) < 0)
     {
       scheme_error( "scandir: closedir(~s) failed (errno ~d)",
-		    2, make_string(path), int2fx(errno) );
+		    2, make_string(path), rawint2fx(errno) );
     }
   return lst;
 }

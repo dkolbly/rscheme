@@ -21,11 +21,11 @@
 	    if (OBJ_ISA_FIXNUM(REG1)) \
 		flag = IVAL(REG0) op IVAL(REG1); \
 	    else if (LONGFLOAT_P(REG1)) \
-		flag = (IEEE_64)fx2int(REG0) op extract_float(REG1); \
+		flag = (IEEE_64)fx2rawint(REG0) op extract_float(REG1); \
 	    else goto invoke_generic_fn; } \
 	else if (LONGFLOAT_P(REG0)) { \
 	    if (OBJ_ISA_FIXNUM(REG1)) \
-		flag = extract_float(REG0) op (IEEE_64)fx2int(REG1); \
+		flag = extract_float(REG0) op (IEEE_64)fx2rawint(REG1); \
 	    else if (LONGFLOAT_P(REG1)) \
 		flag = extract_float(REG0) op extract_float(REG1); \
 	    else goto invoke_generic_fn; } \
