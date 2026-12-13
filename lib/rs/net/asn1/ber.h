@@ -20,7 +20,7 @@ unsigned ber_encode_header( obj port, int tag, unsigned len );
 	             	     int2fx( n[0]._mp_size ),           \
 	             	     DATAPTR_TO_PTR( n[0]._mp_d ) );
 
-extern UINT_32 oid_hash_mix[256];
+extern UINT_WORD oid_hash_mix[256];
 
 #define OID_HASH_MIX(seed,i) ((oid_hash_mix[(((seed) >> 24) ^ (i)) & 0xFF]\
                               ^ ((seed)<<8))+(i))

@@ -26,7 +26,7 @@
 LINK_TYPE object_manager*
 garbage_collector::get_object_manager(const void *memory_location)
 {
-    UINT_32 offset;
+    UINT_WORD offset;
 
     // first check of the memory location is in the stack
     if (is_root(pos_ptr_addr(memory_location))) {

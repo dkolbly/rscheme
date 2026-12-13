@@ -15,7 +15,7 @@
 
 /* 
  * Function:	rs_load_image
- * Arguments:	(UINT_32 *) image -- the image to be loaded
+ * Arguments:	(UINT_WORD *) image -- the image to be loaded
  *			(word layout in network (big endian) format)
  *		(obj) refs -- vector of objects referred to by image
  *			(may be #f if the image is self-contained)
@@ -24,9 +24,9 @@
 typedef struct image_load_context {
     struct image_source *image;
     obj		*loaded_objs;
-    UINT_32	section_count[NUM_IMAGE_MODES];
+    UINT_WORD	section_count[NUM_IMAGE_MODES];
     obj		*ref_arry;
-    UINT_32	ref_cnt;
+    UINT_WORD	ref_cnt;
     obj		error_code;		/* a code identifying an error */
 } load_ctx_t;
 
@@ -45,7 +45,7 @@ static obj unmarshall( load_ctx_t *ctx, obj ref )
     }
 }
 
-static obj alloc_load( obj obj_class, UINT_32 bytes )
+static obj alloc_load( obj obj_class, UINT_WORD bytes )
 {
 POBHeader *p;
 
@@ -62,9 +62,9 @@ POBHeader *p = PTR_TO_HDRPTR(item);
     p->pob_class = unmarshall( ctx, p->pob_class );
 }
 
-static void init_refs( load_ctx_t *ctx, obj *obj_arry, UINT_32 obj_cnt )
+static void init_refs( load_ctx_t *ctx, obj *obj_arry, UINT_WORD obj_cnt )
 {
-UINT_32 i;
+UINT_WORD i;
 
     /* just load 'em from the provided arry */
     
@@ -77,14 +77,14 @@ UINT_32 i;
 	obj_arry[i] = ctx->ref_arry[i];
 }
 
-static void unmarsh_refs( load_ctx_t *ctx, obj *obj_arry, UINT_32 obj_cnt )
+static void unmarsh_refs( load_ctx_t *ctx, obj *obj_arry, UINT_WORD obj_cnt )
 {
     /* NOP -- refs are already pointers to real objects */
 }
 
-static void init_gvecs( load_ctx_t *ctx, obj *obj_arry, UINT_32 obj_cnt )
+static void init_gvecs( load_ctx_t *ctx, obj *obj_arry, UINT_WORD obj_cnt )
 {
-UINT_32 i;
+UINT_WORD i;
 
     for (i=0; i<obj_cnt; i++)
     {
@@ -99,13 +99,13 @@ UINT_32 i;
     }
 }
 
-static void unmarsh_gvecs( load_ctx_t *ctx, obj *obj_arry, UINT_32 obj_cnt )
+static void unmarsh_gvecs( load_ctx_t *ctx, obj *obj_arry, UINT_WORD obj_cnt )
 {
-UINT_32 i;
+UINT_WORD i;
 
     for (i=0; i<obj_cnt; i++)
     {
-    UINT_32 j, len;
+    UINT_WORD j, len;
     obj item, *gvec;
     
 	item = *obj_arry++;
@@ -122,9 +122,9 @@ UINT_32 i;
     }
 }
 
-static void init_bvec_8s( load_ctx_t *ctx, obj *obj_arry, UINT_32 obj_cnt )
+static void init_bvec_8s( load_ctx_t *ctx, obj *obj_arry, UINT_WORD obj_cnt )
 {
-UINT_32 i;
+UINT_WORD i;
 
     for (i=0; i<obj_cnt; i++)
     {
@@ -140,10 +140,10 @@ UINT_32 i;
         /* reoder bytes for little-endian machines */
 #ifdef PLATFORM_IS_LITTLE_ENDIAN
        {
-	 UINT_32 j, *p;
+	 UINT_WORD j, *p;
 
 	 p = PTR_TO_DATAPTR(item);
-	 for (j=0; j<hdr.iob_size; j+=sizeof(UINT_32))
+	 for (j=0; j<hdr.iob_size; j+=sizeof(UINT_WORD))
 	   {
 	     *p = HOST_TO_BIG_ENDIAN_32(*p);
 	     p++;
@@ -153,7 +153,7 @@ UINT_32 i;
     }
 }
 
-static void unmarsh_bvec_8s( load_ctx_t *ctx, obj *obj_arry, UINT_32 obj_cnt )
+static void unmarsh_bvec_8s( load_ctx_t *ctx, obj *obj_arry, UINT_WORD obj_cnt )
 {
     /* nothing to do.
        This is because we unmarshalled the class pointers at init time,
@@ -163,8 +163,8 @@ static void unmarsh_bvec_8s( load_ctx_t *ctx, obj *obj_arry, UINT_32 obj_cnt )
 }
 
 struct image_mode_info {
-    void (*pass1_fn)( load_ctx_t *ctx, obj *obj_arry, UINT_32 obj_cnt );
-    void (*pass2_fn)( load_ctx_t *ctx, obj *obj_arry, UINT_32 obj_cnt );
+    void (*pass1_fn)( load_ctx_t *ctx, obj *obj_arry, UINT_WORD obj_cnt );
+    void (*pass2_fn)( load_ctx_t *ctx, obj *obj_arry, UINT_WORD obj_cnt );
 } image_mode_fns[] = { 
     { init_refs, unmarsh_refs }, 		/* image-mode: 0 (ref) */
     { init_gvecs, unmarsh_gvecs }, 		/* image-mode: 1 (gvec) */
@@ -173,11 +173,11 @@ struct image_mode_info {
 
 static obj load_image( struct image_source *src, 
 		       obj *ref_arry, 
-		       UINT_32 ref_cnt )
+		       UINT_WORD ref_cnt )
 {
 load_ctx_t ctx;
 struct image_header hdr;
-UINT_32 i, num_in_sectn[NUM_IMAGE_MODES];
+UINT_WORD i, num_in_sectn[NUM_IMAGE_MODES];
 obj root, *p;
 
     /* read the image header */
@@ -227,7 +227,7 @@ obj root, *p;
     
     for (i=0, p = ctx.loaded_objs; i<NUM_IMAGE_MODES; i++)
     {
-    UINT_32 n = num_in_sectn[i];
+    UINT_WORD n = num_in_sectn[i];
     
 	image_mode_fns[i].pass2_fn( &ctx, p, n );
 	p += n;

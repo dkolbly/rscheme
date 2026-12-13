@@ -68,16 +68,16 @@ static struct LSSMethods lss_v3;
 
 static void lssi_close( LSS *generic_ptr );
 static void lssi_write_done_z( LSS_V3 *lss, LSSAccess *a, 
-			      UINT_32 z_len, UINT_32 unz_len, int z_alg );
+			      UINT_WORD z_len, UINT_WORD unz_len, int z_alg );
 #define lssi_write_done_noz(lss,a,len)  lssi_write_done_z(lss,a,len,len,0)
 
-static UINT_32 lssi_write_alloc( LSS_V3 *lss, LSSAccess *a, UINT_32 space, 
-				 UINT_32 type );
-static void *lssi_read_it( LSS_V3 *lss, UINT_32 at, UINT_32 type );
+static UINT_WORD lssi_write_alloc( LSS_V3 *lss, LSSAccess *a, UINT_WORD space, 
+				 UINT_WORD type );
+static void *lssi_read_it( LSS_V3 *lss, UINT_WORD at, UINT_WORD type );
 static void lssi_update_volume_headers( LSS_V3 *lss );
-static int lssi_read_chk( LSS_V3 *lss, UINT_32 at, void *ptr, UINT_32 len,
-			  UINT_32 type );
-static int lssi_read( LSS_V3 *lss, UINT_32 at, void *ptr, UINT_32 len );
+static int lssi_read_chk( LSS_V3 *lss, UINT_WORD at, void *ptr, UINT_WORD len,
+			  UINT_WORD type );
+static int lssi_read( LSS_V3 *lss, UINT_WORD at, void *ptr, UINT_WORD len );
 
 static LSS_V3 *v3chk( LSS *generic_ptr )
 {
@@ -100,7 +100,7 @@ static UINT_64 lssi_gen_serno( int fd )
 {
   struct timeval tv;
   UINT_64 serno;
-  UINT_32 state;
+  UINT_WORD state;
   int i;
   struct stat sb;
 
@@ -273,7 +273,7 @@ static void lssi_write_cr( LSS_V3 *lss, int flag )
   int fd = lss->tip_vol->filedes;
   struct iovec iov[3];
   struct LSSRecordHeader gap;
-  UINT_32 ntrailer, at;
+  UINT_WORD ntrailer, at;
 
   off_t lrc = lseek( fd, 0, SEEK_END );
 
@@ -376,10 +376,10 @@ static void lssi_write_cr( LSS_V3 *lss, int flag )
   }
 }
 
-static UINT_32 lssi_write_out( LSS_V3 *lss, const void *data, UINT_32 len, 
-			       UINT_32 type )
+static UINT_WORD lssi_write_out( LSS_V3 *lss, const void *data, UINT_WORD len, 
+			       UINT_WORD type )
 {
-  UINT_32 at;
+  UINT_WORD at;
   LSSAccess a;
 
   at = lssi_write_alloc( lss, &a, len, type );
@@ -410,7 +410,7 @@ static void lssi_init_bufs( LSS_V3 *l )
 static void lssi_write_line( LSS_V3 *lss, IndexEntry *ip )
 {
   LSSAccess a;
-  UINT_32 at;
+  UINT_WORD at;
   unsigned i;
 
   at = lssi_write_alloc( lss,
@@ -464,7 +464,7 @@ static void lssi_flush_auxbufs( LSS_V3 *lss )
     }
 }
 
-static UINT_32 lssi_commit( LSS *generic_ptr, int flag )
+static UINT_WORD lssi_commit( LSS *generic_ptr, int flag )
 {
   LSS_V3 *lss = (LSS_V3 *)generic_ptr;
 
@@ -472,7 +472,7 @@ static UINT_32 lssi_commit( LSS *generic_ptr, int flag )
 
   if (lss->cr.mix_offset == 0)
     {
-      UINT_32 i, j, n, cap;
+      UINT_WORD i, j, n, cap;
       struct MasterIndexEntry *mix;
 
       cap = lss->mindex_cap;
@@ -715,7 +715,7 @@ static void lssi_write_volume_header( LSS_V3 *lss )
   int fd, i;
   struct LSSVolumeHeader *vh;
   LSSAccess vha;
-  UINT_32 z;
+  UINT_WORD z;
   int tipv = lss->tip_vol - &lss->vol[0];
 
   fd = lss->tip_vol->filedes;
@@ -764,7 +764,7 @@ static void lssi_write_volume_header( LSS_V3 *lss )
     {
       struct LSSVolume *v = &lss->vol[i];
       LSSAccess a;
-      UINT_32 n, x;
+      UINT_WORD n, x;
 
       n = strlen( v->file );
 
@@ -798,7 +798,7 @@ PrevPrime /@ (2^# & /@ Range[3,20])
  *     can even be powers of 2.
  */
 
-static UINT_32 cap_table[NUM_CAPACITIES] =
+static UINT_WORD cap_table[NUM_CAPACITIES] =
 	{ 7, 13, 31, 61, 127, 251, 509, 1021, 2039, 4093, 8191, 16381, 
 	  32749, 65521, 131071, 262139, 524287, 1048573 };
 
@@ -877,7 +877,7 @@ LSS *lssv3_create( const char *file, int filemode )
   return &lss->com;
 }
 
-static UINT_32 next_higher_capacity( UINT_32 old_cap )
+static UINT_WORD next_higher_capacity( UINT_WORD old_cap )
 {
 unsigned i;
 
@@ -898,7 +898,7 @@ unsigned i;
     return ((old_cap * 3) / 2) | 15;
 }
 
-static UINT_32 cap_to_use( UINT_32 cnt )
+static UINT_WORD cap_to_use( UINT_WORD cnt )
 {
   next_higher_capacity( (cnt * 400) / 256 ); 
 }
@@ -918,7 +918,7 @@ static IndexEntry *lssi_get_line( LSS_V3 *lss, unsigned h )
       struct LSSIndexLine *line;
       int fd, rc;
       unsigned i;
-      UINT_32 at = ip->m.line_offset;
+      UINT_WORD at = ip->m.line_offset;
 
       fd = lssi_read( lss, at, &h, sizeof( struct LSSRecordHeader ) );
       if (h.magic != INDEX_MAGIC)
@@ -959,9 +959,9 @@ static IndexEntry *lssi_get_line( LSS_V3 *lss, unsigned h )
 
 static void lssi_grow_index( LSS_V3 *lss )
 {
-  UINT_32 i;
-  UINT_32 old_cap = lss->mindex_cap;
-  UINT_32 new_cap = next_higher_capacity( old_cap );
+  UINT_WORD i;
+  UINT_WORD old_cap = lss->mindex_cap;
+  UINT_WORD new_cap = next_higher_capacity( old_cap );
   IndexEntry *old_index, *new_index;
 
   old_index = lss->mindex;
@@ -1012,7 +1012,7 @@ static void lssi_grow_index( LSS_V3 *lss )
  *   Store an entry into the diff list
  */
 
-static void lssi_diff_store( LSS_V3 *lss, UINT_32 key, UINT_32 value )
+static void lssi_diff_store( LSS_V3 *lss, UINT_WORD key, UINT_WORD value )
 {
   unsigned i;
 
@@ -1071,9 +1071,9 @@ static void lssi_diff_store( LSS_V3 *lss, UINT_32 key, UINT_32 value )
 
 static void recompute_volflags( IndexEntry *ip )
 {
-  UINT_32 f = 0;
+  UINT_WORD f = 0;
   unsigned i;
-  UINT_32 *tbl;
+  UINT_WORD *tbl;
   char summary[MAX_VOLUMES];
 
   assert( ip->mem_ptr );
@@ -1109,9 +1109,9 @@ static void recompute_volflags( IndexEntry *ip )
  *    4. volflags `dirty' (loads line and computes volflags)
  */
 
-static UINT_32 find_source_line( LSS_V3 *lss, UINT_32 vol_mask, int pass )
+static UINT_WORD find_source_line( LSS_V3 *lss, UINT_WORD vol_mask, int pass )
 {
-  UINT_32 test = vol_mask | VOLFLAG_DIRTY;
+  UINT_WORD test = vol_mask | VOLFLAG_DIRTY;
   IndexEntry *ip;
   unsigned i;
 
@@ -1149,7 +1149,7 @@ static UINT_32 find_source_line( LSS_V3 *lss, UINT_32 vol_mask, int pass )
             }
         }
     }
-  return ~(UINT_32)0;
+  return ~(UINT_WORD)0;
 }
 
 
@@ -1161,9 +1161,9 @@ static UINT_32 find_source_line( LSS_V3 *lss, UINT_32 vol_mask, int pass )
  *
  */
 
-static void lssi_index_store( LSS_V3 *lss, UINT_32 key, UINT_32 value )
+static void lssi_index_store( LSS_V3 *lss, UINT_WORD key, UINT_WORD value )
 {
-  UINT_32 hash, my_key, in_line;
+  UINT_WORD hash, my_key, in_line;
 
   /* compute the hash value */
 
@@ -1240,9 +1240,9 @@ restart_store:
   }
 }
 
-static UINT_32 lssi_index_load( LSS_V3 *lss, UINT_32 key )
+static UINT_WORD lssi_index_load( LSS_V3 *lss, UINT_WORD key )
 {
-  UINT_32 hash, my_key, in_line;
+  UINT_WORD hash, my_key, in_line;
 
   /* compute the hash value */
 
@@ -1275,10 +1275,10 @@ static UINT_32 lssi_index_load( LSS_V3 *lss, UINT_32 key )
     }
 }
 
-static int lssi_read( LSS_V3 *lss, UINT_32 at, void *ptr, UINT_32 len )
+static int lssi_read( LSS_V3 *lss, UINT_WORD at, void *ptr, UINT_WORD len )
 {
   int rc;
-  UINT_32 vol, off;
+  UINT_WORD vol, off;
   int fd;
 
   vol = EXTRACT_VOLUME( at );
@@ -1308,15 +1308,15 @@ static int lssi_read( LSS_V3 *lss, UINT_32 at, void *ptr, UINT_32 len )
   return fd;
 }
 
-static int lssi_read_chk( LSS_V3 *lss, UINT_32 at, void *ptr, UINT_32 len,
-			  UINT_32 type )
+static int lssi_read_chk( LSS_V3 *lss, UINT_WORD at, void *ptr, UINT_WORD len,
+			  UINT_WORD type )
 {
   int fd = lssi_read( lss, at, ptr, len );
   assert( ((struct LSSRecordHeader *)ptr)->magic == type );
   return fd;
 }
 
-static void *lssi_read_ith( LSS_V3 *lss, UINT_32 at, UINT_32 type,
+static void *lssi_read_ith( LSS_V3 *lss, UINT_WORD at, UINT_WORD type,
 			    struct LSSRecordHeader *h )
 {
   void *ptr;
@@ -1345,14 +1345,14 @@ static void *lssi_read_ith( LSS_V3 *lss, UINT_32 at, UINT_32 type,
   return ptr;
 }
 
-static void *lssi_read_it( LSS_V3 *lss, UINT_32 at, UINT_32 type )
+static void *lssi_read_it( LSS_V3 *lss, UINT_WORD at, UINT_WORD type )
 {
   struct LSSRecordHeader h;
   return lssi_read_ith( lss, at, type, &h );
 }
 
-static int lssi_read_data( LSS_V3 *lss, UINT_32 at, void *ptr, UINT_32 len,
-			   UINT_32 type )
+static int lssi_read_data( LSS_V3 *lss, UINT_WORD at, void *ptr, UINT_WORD len,
+			   UINT_WORD type )
 {
   struct LSSRecordHeader h;
   int rc;
@@ -1371,11 +1371,11 @@ static int lssi_read_data( LSS_V3 *lss, UINT_32 at, void *ptr, UINT_32 len,
 }
 
 
-static UINT_32 lssi_find_last_cr( LSS_V3 *lss, int volnum, UINT_32 at )
+static UINT_WORD lssi_find_last_cr( LSS_V3 *lss, int volnum, UINT_WORD at )
 {
   int rc, fd;
   struct LSSRecordHeader h;
-  UINT_32 i;
+  UINT_WORD i;
 
 #if DEBUG_PRINT
   printf( "lssi_find_last_cr( vol[%d], at %#lx )\n", volnum, at );
@@ -1468,7 +1468,7 @@ found_at:
   return at;
 }
 
-static UINT_32 lssi_rewind_to_gen( LSS_V3 *lss, unsigned gen, UINT_32 at )
+static UINT_WORD lssi_rewind_to_gen( LSS_V3 *lss, unsigned gen, UINT_WORD at )
 {
   if (gen == 0)
     return at;
@@ -1498,7 +1498,7 @@ static UINT_32 lssi_rewind_to_gen( LSS_V3 *lss, unsigned gen, UINT_32 at )
   return at;
 }
 
-static UINT_32 lssi_find_cr( LSS_V3 *lss, unsigned gen, UINT_32 at )
+static UINT_WORD lssi_find_cr( LSS_V3 *lss, unsigned gen, UINT_WORD at )
 {
   at = lssi_find_last_cr( lss, lss->num_vols - 1, at ); /* XXY later */
   return lssi_rewind_to_gen( lss, gen, at );
@@ -1506,7 +1506,7 @@ static UINT_32 lssi_find_cr( LSS_V3 *lss, unsigned gen, UINT_32 at )
 
 int read_mix_with_volflags( LSS_V3 *lss )
 {
-  UINT_32 i, num, cap;
+  UINT_WORD i, num, cap;
   struct MasterIndexEntry *mix;
     
   num = lss->cr.mix_cnt;
@@ -1554,7 +1554,7 @@ int read_mix_with_volflags( LSS_V3 *lss )
 
 int read_mix_no_volflags( LSS_V3 *lss )
 {
-  UINT_32 i, num, cap;
+  UINT_WORD i, num, cap;
   struct MasterIndexEntryNOVF *mix;
     
   num = lss->cr.mix_cnt;
@@ -1807,7 +1807,7 @@ LSS *lssv3_open( const char *file, int fd, int writable, int gen )
   /* find and read the commit record */
 
   {
-    UINT_32 at = lssi_find_cr( lss, gen, vh.last_cr_at );
+    UINT_WORD at = lssi_find_cr( lss, gen, vh.last_cr_at );
 #if DEBUG_PRINT
     printf( "%#lx: commit record (gen %lu)\n", at, lss->cr.generation );
 #endif /* DEBUG_PRINT */
@@ -1921,12 +1921,12 @@ static void lssi_close( LSS *generic_ptr )
 
 static void lssi_write_done_z( LSS_V3 *lss,
 			       LSSAccess *a, 
-			       UINT_32 z_length, UINT_32 unz_len,
+			       UINT_WORD z_length, UINT_WORD unz_len,
 			       int z_alg )
 {
   struct LSSRecordHeader *h = (void *)((UINT_8 *)a->addr - HEADER_SIZE);
   struct IOBuf *in = ACCESS_IN(a);
-  UINT_32 used_space = ROUND_UP( z_length + HEADER_SIZE );
+  UINT_WORD used_space = ROUND_UP( z_length + HEADER_SIZE );
 
   assert( in );
 
@@ -1952,13 +1952,13 @@ static void lssi_write_done_z( LSS_V3 *lss,
 }
 
 
-static UINT_32 write_alloc_inbuf( struct IOBuf *obuf,
+static UINT_WORD write_alloc_inbuf( struct IOBuf *obuf,
                                   LSSAccess *a,
-                                  UINT_32 real_space,
-                                  UINT_32 type )
+                                  UINT_WORD real_space,
+                                  UINT_WORD type )
 {
   struct LSSRecordHeader *h = (void *)obuf->ptr;
-  UINT_32 off;
+  UINT_WORD off;
 
   /* more for debugging than anything, 
 	 clear out the space being reserved */
@@ -1983,10 +1983,10 @@ static UINT_32 write_alloc_inbuf( struct IOBuf *obuf,
   return MAKE_BASED_LOCATOR( obuf->vol_base, off );
 }
 
-static UINT_32 lssi_write_alloc_aux( LSS_V3 *lss, LSSAccess *a, UINT_32 space, 
-                                     UINT_32 type, int vol )
+static UINT_WORD lssi_write_alloc_aux( LSS_V3 *lss, LSSAccess *a, UINT_WORD space, 
+                                     UINT_WORD type, int vol )
 {
-  UINT_32 real_space = ROUND_UP( space + HEADER_SIZE );
+  UINT_WORD real_space = ROUND_UP( space + HEADER_SIZE );
   struct IOBuf *obuf = lss->vol[vol].auxbuf;
   UINT_8 *nxt_ptr;
 
@@ -2005,11 +2005,11 @@ static UINT_32 lssi_write_alloc_aux( LSS_V3 *lss, LSSAccess *a, UINT_32 space,
   return write_alloc_inbuf( obuf, a, real_space, type );
 }
 
-static UINT_32 lssi_write_alloc( LSS_V3 *lss, LSSAccess *a, UINT_32 space, 
-				 UINT_32 type )
+static UINT_WORD lssi_write_alloc( LSS_V3 *lss, LSSAccess *a, UINT_WORD space, 
+				 UINT_WORD type )
 {
   struct IOBuf *obuf = &lss->outbuf[ lss->num_outbufs - 1 ];
-  UINT_32 real_space = ROUND_UP( space + HEADER_SIZE );
+  UINT_WORD real_space = ROUND_UP( space + HEADER_SIZE );
   UINT_8 *nxt_ptr = obuf->ptr + real_space;
 
   if (nxt_ptr > obuf->limit)
@@ -2017,7 +2017,7 @@ static UINT_32 lssi_write_alloc( LSS_V3 *lss, LSSAccess *a, UINT_32 space,
       if (lss->num_outbufs < MAX_OUT_BUFS)
 	{
 	  struct IOBuf *no = &lss->outbuf[ lss->num_outbufs++ ];
-	  UINT_32 w;
+	  UINT_WORD w;
 
 	  if (real_space < MIN_OBUF_SIZE)
 	    w = MIN_OBUF_SIZE;
@@ -2049,7 +2049,7 @@ static UINT_32 lssi_write_alloc( LSS_V3 *lss, LSSAccess *a, UINT_32 space,
 
 static int set_tip( LSS_V3 *lss, unsigned vol )
 {
-  UINT_32 tb;
+  UINT_WORD tb;
 
   assert( vol < lss->num_vols );
 
@@ -2099,7 +2099,7 @@ static int set_tip( LSS_V3 *lss, unsigned vol )
 static LSSAccess *lssi_read_access_inbuf( LSS_V3 *lss,
                                           struct IOBuf *buf,
                                           LSSAccess *a,
-                                          UINT_32 offset_in_vol )
+                                          UINT_WORD offset_in_vol )
 {
   struct LSSRecordHeader *hp;
   int alg;
@@ -2124,14 +2124,14 @@ static LSSAccess *lssi_read_access_inbuf( LSS_V3 *lss,
 }
 
 static LSSAccess *lssi_read_access_at( LSS_V3 *lss, 
-                                       UINT_32 recnum,
-                                       UINT_32 at )
+                                       UINT_WORD recnum,
+                                       UINT_WORD at )
 {
   LSSAccess *a;
   struct LSSRecordHeader h;
   int alg;
   int v = EXTRACT_VOLUME( at );
-  UINT_32 o = EXTRACT_OFFSET( at );
+  UINT_WORD o = EXTRACT_OFFSET( at );
   
 #if DEBUG_PRINT
   printf( "rec %lu ==> at: %#lx\n", recnum, at );
@@ -2211,10 +2211,10 @@ static LSSAccess *lssi_read_access_at( LSS_V3 *lss,
   return a;
 }
 
-static LSSAccess *lssi_read_access( LSS *generic_ptr, UINT_32 recnum )
+static LSSAccess *lssi_read_access( LSS *generic_ptr, UINT_WORD recnum )
 {
   LSS_V3 *lss = (LSS_V3 *)generic_ptr;
-  UINT_32 at;
+  UINT_WORD at;
 
   at = lssi_index_load( lss, recnum );
   return lssi_read_access_at( lss, recnum, at );
@@ -2246,7 +2246,7 @@ static void lssi_read_release( LSS *generic_ptr, LSSAccess *a )
 
 static size_t lssi_copy_record( LSS *generic_ptr,
 			        LSS *dest,
-			        UINT_32 recnum )
+			        UINT_WORD recnum )
 {
   LSSAccess *a = lssi_read_access( generic_ptr, recnum );
 
@@ -2280,12 +2280,12 @@ static unsigned count_used( IndexEntry *ip )
   return n;
 }
 
-static UINT_32 *lssi_get_index( LSS *gp, UINT_32 *cnt )
+static UINT_WORD *lssi_get_index( LSS *gp, UINT_WORD *cnt )
 {
   LSS_V3 *lss = (LSS_V3 *)gp;
 
-  UINT_32 *ix;
-  UINT_32 i, j, k, cap, n = 0;
+  UINT_WORD *ix;
+  UINT_WORD i, j, k, cap, n = 0;
 
   cap = lss->mindex_cap;
 
@@ -2294,7 +2294,7 @@ static UINT_32 *lssi_get_index( LSS *gp, UINT_32 *cnt )
       n += count_used( lssi_get_line( lss, i ) );
     }
 
-  ix = ALLOCN( UINT_32, n );
+  ix = ALLOCN( UINT_WORD, n );
   j = 0;
 
 #if DEBUG_PRINT
@@ -2306,7 +2306,7 @@ static UINT_32 *lssi_get_index( LSS *gp, UINT_32 *cnt )
       if (ip)
 	{
 	  /* first record number in index line */
-	  UINT_32 frn = ip->m.line_key * INDEX_LINE_SIZE;
+	  UINT_WORD frn = ip->m.line_key * INDEX_LINE_SIZE;
 
 	  for (k=0; k<INDEX_LINE_SIZE; k++)
 	    {
@@ -2322,10 +2322,10 @@ static UINT_32 *lssi_get_index( LSS *gp, UINT_32 *cnt )
   return ix;
 }
 
-static void lssi_get_info( LSS *gp, UINT_32 rec, struct LSSRecordInfo *info )
+static void lssi_get_info( LSS *gp, UINT_WORD rec, struct LSSRecordInfo *info )
 {
   LSS_V3 *lss = (LSS_V3 *)gp;
-  UINT_32 at = lssi_index_load( lss, rec );
+  UINT_WORD at = lssi_index_load( lss, rec );
 
   info->record_num = rec;
   info->volume = EXTRACT_VOLUME(at);
@@ -2391,14 +2391,14 @@ static int get_zip_id( LSS *generic_ptr, zip_algorithm *use )
 }
 
 static void lssi_writev( LSS *generic_ptr, 
-			 UINT_32 recnum,
+			 UINT_WORD recnum,
 			 zipbuf *datav,
 			 zip_algorithm *use )
 {
   LSS_V3 *lss = (LSS_V3 *)generic_ptr;
   int zip_id = get_zip_id( generic_ptr, use );
   struct LSSRecordHeader *h;
-  UINT_32 at;
+  UINT_WORD at;
   size_t unz_len;
   LSSAccess a;
   void *end_ptr;
@@ -2432,7 +2432,7 @@ static void lssi_writev( LSS *generic_ptr,
 }
 
 static void lssi_raw_write( LSS *generic_ptr,
-			    UINT_32 recnum,
+			    UINT_WORD recnum,
 			    void *data,
 			    size_t unz_len,
 			    zip_algorithm *used,
@@ -2441,7 +2441,7 @@ static void lssi_raw_write( LSS *generic_ptr,
   LSS_V3 *lss = (LSS_V3 *)generic_ptr;
   int zip_id = get_zip_id( generic_ptr, used );
   struct LSSRecordHeader *h;
-  UINT_32 at;
+  UINT_WORD at;
   LSSAccess a;
   void *end_ptr;
 
@@ -2492,7 +2492,7 @@ static int lssi_delete( LSS *generic_ptr, unsigned rec )
 }
 
 static int lssi_alloc_recs( LSS *generic_ptr, unsigned minr, unsigned cnt,
-                            UINT_32 *rec )
+                            UINT_WORD *rec )
 {
   LSS_V3 *lss = (LSS_V3 *)generic_ptr;
   unsigned i, n, k;
@@ -2527,14 +2527,14 @@ static int lssi_alloc_recs( LSS *generic_ptr, unsigned minr, unsigned cnt,
   }
 }
 
-static UINT_32 lssi_find_vrecord( LSS *generic_ptr, unsigned mask, int pass )
+static UINT_WORD lssi_find_vrecord( LSS *generic_ptr, unsigned mask, int pass )
 {
   LSS_V3 *lss = (LSS_V3 *)generic_ptr;
   IndexEntry *ip;
   unsigned i;
 
   if (mask == 0)
-    return ~(UINT_32)0;
+    return ~(UINT_WORD)0;
 
  again:
   if (!((mask == lss->current_findr.mask)
@@ -2547,7 +2547,7 @@ static UINT_32 lssi_find_vrecord( LSS *generic_ptr, unsigned mask, int pass )
        */
       i = find_source_line( lss, mask, pass );
       /*printf( "find_source_line( %08x pass %d ) => %d\n", mask, pass, i );*/
-      if (i == ~(UINT_32)0)
+      if (i == ~(UINT_WORD)0)
         return i;
       lss->current_findr.mask = mask;
       lss->current_findr.pass = pass;
@@ -2614,7 +2614,7 @@ static void init_xvol( LSS_V3 *lss,
         }
       else
         {
-          UINT_32 x;
+          UINT_WORD x;
 
           vp->cr_offset = vh.last_cr_at;
           vp->serial_num = vh.vol_info[volnum].vol_serial_num;
@@ -2641,7 +2641,7 @@ static void init_xvol( LSS_V3 *lss,
     }
 }
 
-static UINT_32 find_most_favored_cr( LSS_V3 *lss, int flags );
+static UINT_WORD find_most_favored_cr( LSS_V3 *lss, int flags );
 
 LSS *lss_openx( const char **filev, unsigned gen, int flags )
 {
@@ -2678,7 +2678,7 @@ LSS *lss_openx( const char **filev, unsigned gen, int flags )
    */
   if (gen)
     {
-      UINT_32 at;
+      UINT_WORD at;
 
       at = lssi_rewind_to_gen( lss, gen, lss->cr.self_cr_at );
       set_tip( lss, EXTRACT_VOLUME( at ) );
@@ -2697,9 +2697,9 @@ LSS *lss_openx( const char **filev, unsigned gen, int flags )
   return (LSS *)lss;
 }
 
-static UINT_32 find_most_favored_cr( LSS_V3 *lss, int flags )
+static UINT_WORD find_most_favored_cr( LSS_V3 *lss, int flags )
 {
-  UINT_32 best_gen, best_at;
+  UINT_WORD best_gen, best_at;
   unsigned i, n;
 
   best_at = 0;
@@ -2708,7 +2708,7 @@ static UINT_32 find_most_favored_cr( LSS_V3 *lss, int flags )
     {
       if (lss->vol[i].filedes >= 0)
         {
-          UINT_32 at;
+          UINT_WORD at;
 
           if (lss->vol[i].cr_offset)
             {
@@ -2863,7 +2863,7 @@ int lss_attach_vol( LSS *generic_ptr, int i, const char *file )
   return 0;
 }
 
-int detach_cr( LSS_V3 *lss, int det_vol, UINT_32 *cr )
+int detach_cr( LSS_V3 *lss, int det_vol, UINT_WORD *cr )
 {
   if (*cr) {
     if (EXTRACT_VOLUME( *cr ) == det_vol) {
@@ -2888,7 +2888,7 @@ int lss_detach_vol( LSS *generic_ptr, int vol )
    *  the detached volume, and that it is not the current tip
    */
 
-  assert( find_source_line( lss, 1<<vol, 4 ) == ~(UINT_32)0 );
+  assert( find_source_line( lss, 1<<vol, 4 ) == ~(UINT_WORD)0 );
   assert( lss->tip_vol != &lss->vol[vol] );
 
   /*
@@ -2948,13 +2948,13 @@ int lss_detach_vol( LSS *generic_ptr, int vol )
 
 size_t lss_move_record( LSS *generic_ptr,
                         int destvol,
-                        UINT_32 recnum )
+                        UINT_WORD recnum )
 {
   LSS_V3 *lss = (LSS_V3 *)generic_ptr;
   LSSAccess *a;
   int i;
   size_t n;
-  UINT_32 at;
+  UINT_WORD at;
 
   assert( generic_ptr->fn == &lss_v3 );
 
@@ -2978,7 +2978,7 @@ size_t lss_move_record( LSS *generic_ptr,
     {
       int zip_id = get_zip_id( generic_ptr, a->uses );
       struct LSSRecordHeader *h;
-      UINT_32 at;
+      UINT_WORD at;
       LSSAccess wa;
       void *end_ptr;
 
@@ -3009,7 +3009,7 @@ size_t lss_move_record( LSS *generic_ptr,
 int lss_set_generation( LSS *generic_ptr, unsigned gen )
 {
   LSS_V3 *lss = (LSS_V3 *)generic_ptr;
-  UINT_32 at;
+  UINT_WORD at;
 
   if (gen == lss->cr.generation) {
     /*  reload the CR, in case we clobbered some parts of it
@@ -3081,8 +3081,8 @@ size_t lss_get_vol_size( LSS *generic, int vol )
 }
 
 struct QR {
-  UINT_32   recnum;
-  UINT_32   location;
+  UINT_WORD   recnum;
+  UINT_WORD   location;
 };
 
 static int cmp_qr( const void *a, const void *b )
@@ -3113,13 +3113,13 @@ int lss_tune( LSS *generic, const char *key, const char *value )
 }
 
 int lss_record_query( LSS *generic, 
-                      UINT_32 from, UINT_32 to, 
-                      UINT_32 **result )
+                      UINT_WORD from, UINT_WORD to, 
+                      UINT_WORD **result )
 {
   unsigned vmask;
   int i, m, n, nx;
   LSS_V3 *lss = v3chk( generic );
-  UINT_32 *qr;
+  UINT_WORD *qr;
   IndexEntry **xlist;
   struct QR *qx;
 
@@ -3154,7 +3154,7 @@ int lss_record_query( LSS *generic,
 
       if (lss->mindex[i].m.vol_flags & vmask)
         {
-          UINT_32 *tab;
+          UINT_WORD *tab;
           int j;
           
           /*  make sure this index line is loaded */
@@ -3186,7 +3186,7 @@ int lss_record_query( LSS *generic,
     return 0;
   }
 
-  qr = malloc( sizeof(UINT_32) * n );
+  qr = malloc( sizeof(UINT_WORD) * n );
   if (!qr)
     {
 #if !HAVE_ALLOCA
@@ -3208,8 +3208,8 @@ int lss_record_query( LSS *generic,
   n = 0;
   for (i=0; i<nx; i++)
     {
-      UINT_32 *tab = xlist[i]->mem_ptr->entry;
-      UINT_32 rbase = xlist[i]->m.line_key * INDEX_LINE_SIZE;
+      UINT_WORD *tab = xlist[i]->mem_ptr->entry;
+      UINT_WORD rbase = xlist[i]->m.line_key * INDEX_LINE_SIZE;
       int j;
 
       for (j=0; j<INDEX_LINE_SIZE; j++)

@@ -91,14 +91,14 @@ rs_bool VECTOR_P( obj thing )
     return PTR_ISA(thing,vector_class);
 }
 
-obj make_empty_vector( UINT_32 length )
+obj make_empty_vector( UINT_WORD length )
 {
     return gvec_alloc( length, vector_class );
 }
 
-static UINT_32 vcheck( obj vector, obj index, const char *op )
+static UINT_WORD vcheck( obj vector, obj index, const char *op )
 {
-  UINT_32 k;
+  UINT_WORD k;
 
   if (!OBJ_ISA_PTR_OF_CLASS( vector, vector_class )) {
     type_check_error( vector, "<vector>", 0 );
@@ -118,13 +118,13 @@ static UINT_32 vcheck( obj vector, obj index, const char *op )
 
 obj vector_ref( obj vector, obj index )
 {
-  UINT_32 k = vcheck( vector, index, "vector-ref" );
+  UINT_WORD k = vcheck( vector, index, "vector-ref" );
   return gvec_read( vector, SLOT(k) );
 }
 
 obj vector_set( obj vector, obj index, obj item )
 {
-  UINT_32 k = vcheck( vector, index, "vector-set" );
+  UINT_WORD k = vcheck( vector, index, "vector-set" );
   gvec_write( vector, SLOT(k), item );
   return item;
 }
@@ -154,7 +154,7 @@ obj value;
     if (EQ(value,FALSE_OBJ))
     {
       obj new_str;
-      UINT_32 len = SIZEOF_PTR(str);
+      UINT_WORD len = SIZEOF_PTR(str);
 
       new_str = bvec_alloc( len, string_class );
       memcpy( PTR_TO_DATAPTR(new_str), PTR_TO_DATAPTR(str), len );
@@ -250,7 +250,7 @@ void rs_profile_init( void )
     }
 }
 
-void rs_profile2( const char *label, UINT_32 value_1, UINT_32 value_2 )
+void rs_profile2( const char *label, UINT_WORD value_1, UINT_WORD value_2 )
 {
   fprintf( fprof, "%lu %lu %s\n", value_1, value_2, label );
 }

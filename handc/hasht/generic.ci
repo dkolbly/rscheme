@@ -22,7 +22,7 @@ END_FWD(generic_lookup )
 
 MONOTONE( generic_lookup_0    ) 
 {
-UINT_32 i;
+UINT_WORD i;
 obj h, vec, bucket;
 
     assert( arg_count_reg == ((0)  + 3) );
@@ -64,7 +64,7 @@ obj h, vec, bucket;
 
 MONOTONE( generic_lookup_1    ) 
 {
-UINT_32 i;
+UINT_WORD i;
 obj bucket, h;
 
     if (EQ(REG0,FALSE_OBJ))
@@ -150,7 +150,7 @@ END_FWD(generic_probe )
 
 MONOTONE( generic_probe_0    ) 
 {
-UINT_32 i;
+UINT_WORD i;
 obj h, vec, bucket;
 
     assert( arg_count_reg == ((0)  + 3) );
@@ -194,7 +194,7 @@ obj h, vec, bucket;
 
 MONOTONE( generic_probe_1    ) 
 {
-UINT_32 i;
+UINT_WORD i;
 obj bucket, h;
 
     if (EQ(REG0,FALSE_OBJ))
@@ -278,7 +278,7 @@ END_FWD(generic_remove )
 
 MONOTONE( generic_remove_0    ) 
 {
-UINT_32 i;
+UINT_WORD i;
 obj h, vec, bucket;
 
     assert( arg_count_reg == ((0)  + 3) );
@@ -322,7 +322,7 @@ obj h, vec, bucket;
 
 MONOTONE( generic_remove_1    ) 
 {
-UINT_32 i;
+UINT_WORD i;
 obj bucket, h;
 
     if (EQ(REG0,FALSE_OBJ))
@@ -372,7 +372,7 @@ obj bucket, h;
 MONOTONE( generic_remove_2    )   
 {
 obj bucket;
-UINT_32 index;
+UINT_WORD index;
 
     bucket = REG3;
     index = FXWORDS_TO_RIBYTES(REG4);
@@ -465,7 +465,7 @@ END_FWD(generic_insert )
 
 MONOTONE( generic_insert_0    ) 
 {
-UINT_32 i;
+UINT_WORD i;
 obj h, vec, bucket;
 
      
@@ -538,7 +538,7 @@ obj h, vec, bucket;
 
 MONOTONE( generic_insert_1    ) 
 {
-UINT_32 i;
+UINT_WORD i;
 obj bucket, h;
 
     if (EQ(REG0,FALSE_OBJ))
@@ -610,7 +610,7 @@ obj bucket, h;
 MONOTONE( generic_insert_2    )   
 {
 obj bucket;
-UINT_32 index;
+UINT_WORD index;
 
     bucket = REG4;
     index = FXWORDS_TO_RIBYTES(REG5);

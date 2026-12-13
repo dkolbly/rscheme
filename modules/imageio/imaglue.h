@@ -20,8 +20,8 @@
 
 obj rs_compress( obj buffer_list );
 
-obj rs_extract( UINT_8 *source, UINT_32 source_cnt );
-obj rs_load_image( UINT_8 *source, UINT_32 source_cnt, obj refs );
+obj rs_extract( UINT_8 *source, UINT_WORD source_cnt );
+obj rs_load_image( UINT_8 *source, UINT_WORD source_cnt, obj refs );
 obj rs_save_image( obj sections, obj marshall_table,
 			      obj fix_slot_table, obj root );
 

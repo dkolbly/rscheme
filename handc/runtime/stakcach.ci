@@ -13,9 +13,9 @@
 
 #include <rscheme/vinsns.h>
 
-CI_DECL UINT_32 alloc_cache_frame( unsigned num_slots )
+CI_DECL UINT_WORD alloc_cache_frame( unsigned num_slots )
 {
-UINT_32 cr = VAL(continuation_reg);
+UINT_WORD cr = VAL(continuation_reg);
 
     assert( num_slots <= MAX_FRAME_SIZE );
     
@@ -33,7 +33,7 @@ UINT_32 cr = VAL(continuation_reg);
 
 CI_DECL obj *push_cont( jump_addr label, unsigned reg_space )
 {
-UINT_32 cr = alloc_cache_frame(CONT_FIXED+reg_space);
+UINT_WORD cr = alloc_cache_frame(CONT_FIXED+reg_space);
 #define x  ((obj *)(cr-POINTER_TAG))
 
     if (rsprof_active)
@@ -68,7 +68,7 @@ extern obj *cache_iteration;
 CI_DECL void *cache_iterator_next( void )
 {
 obj item, *stop;
-UINT_32 cr = VAL(continuation_reg);
+UINT_WORD cr = VAL(continuation_reg);
 extern obj *cache_iteration;
 
     if (!in_stack_cache(continuation_reg))

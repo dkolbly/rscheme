@@ -11,24 +11,24 @@
 
 typedef struct LSS_CommitInfo {
 
-    UINT_32     lss_magic;
-    UINT_32     lss_fmt_version;
+    UINT_WORD     lss_magic;
+    UINT_WORD     lss_fmt_version;
     time_t	create_time;
     time_t	commit_time;
-    UINT_32     commit_version;
-    UINT_32     index_count;
-    UINT_32     index_capacity;
+    UINT_WORD     commit_version;
+    UINT_WORD     index_count;
+    UINT_WORD     index_capacity;
     off_t       index_offset;
     off_t       prev_commit_at;
 
-    UINT_32     client_info_len;
+    UINT_WORD     client_info_len;
     char        spare[8];
 } commit_info_t;
 
 struct LSS_Record {
-    UINT_32	number;
+    UINT_WORD	number;
     off_t	offset;
-    UINT_32	length;
+    UINT_WORD	length;
 };
 
 struct LogStructuredStore;
@@ -37,20 +37,20 @@ typedef struct LogStructuredStore {
   struct LSS com;
     int			fd;
     int                 lock_held;
-    UINT_32		index_capacity;
-    UINT_32		index_count;
+    UINT_WORD		index_capacity;
+    UINT_WORD		index_count;
     struct LSS_Record   *index;
     off_t               spare_commit_at;
     commit_info_t	last_commit;
     int                 num_accesses;
     void               *rec0;
-    UINT_32             rec0_len;
+    UINT_WORD             rec0_len;
 } LSS_V2;
 
 typedef struct LSS_Access {
     void	*addr;
-    UINT_32	bytes;
-    UINT_32	record_num;
+    UINT_WORD	bytes;
+    UINT_WORD	record_num;
 } access_t;
 
 struct LSSAccess {

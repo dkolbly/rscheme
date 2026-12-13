@@ -12,7 +12,7 @@
  */
 
 struct page_ref_t {
-    UINT_32	base_page_num;	/* the referred-to (base) page */
+    UINT_WORD	base_page_num;	/* the referred-to (base) page */
     unsigned	nth_page;	/* which page, as in a large object */
     int		indirect_q;
     void	*vm_addr;
@@ -48,7 +48,7 @@ static obj dns_( struct Reading *rx, int l )
 
 #define decompress_and_swiz(rx) dns_(rx,__LINE__)
 
-static UINT_32 get_word( void *info )
+static UINT_WORD get_word( void *info )
 {
   struct Reading *rx = (struct Reading *)info;
   return decompress_word( &rx->decom );
@@ -64,7 +64,7 @@ static struct LocationRef decompress_LR( struct Reading *rx )
 {
   union { 
     struct LocationRef lr;
-    UINT_32 w[2];
+    UINT_WORD w[2];
   } overload;
 
   overload.w[0] = decompress_word( &rx->decom );
@@ -79,11 +79,11 @@ static struct LocationRef decompress_LR( struct Reading *rx )
 static void decompress_and_swizzle_pob( RStore *store,
 					struct Reading *rx,
 				        struct PHeapHdr *hdr,
-				        UINT_32 *dst,
-				        UINT_32 from_start,
-				        UINT_32 N )
+				        UINT_WORD *dst,
+				        UINT_WORD from_start,
+				        UINT_WORD N )
 {
-  UINT_32 i;
+  UINT_WORD i;
   enum SwizzleMode m = mode_for_object(hdr);
 
 #if DEBUG_LOADING
@@ -154,7 +154,7 @@ static void decompress_and_swizzle_pob( RStore *store,
 	aa->parent_LR = decompress_LR( rx );
 
 	i = 2 * sizeof(struct LocationRef) + 2 * sizeof(obj);
-	dst += i/sizeof(UINT_32);
+	dst += i/sizeof(UINT_WORD);
 	for (; i<N; i+=SLOT(1))
 	  {
 	    *dst++ = decompress_word( &rx->decom );
@@ -197,7 +197,7 @@ static void decompress_and_swizzle_interior_page( RStore *store,
 						  struct VMPageRecord *first_vmp )
 {
   struct PHeapHdr *phh;
-  UINT_32 N, from_start;
+  UINT_WORD N, from_start;
   void *limit;
 
   phh = first_on_first(first_vmp);
@@ -256,7 +256,7 @@ static void decompress_and_swizzle_first_page( RStore *store,
 					       struct Reading *rx )
 {
   struct PHeapHdr *phh;
-  UINT_32 N;
+  UINT_WORD N;
 
 #if DEBUG_LOADING
   printf( "load first page %#lx (nth %u): at %p\n",
@@ -291,7 +291,7 @@ static void decompress_and_swizzle_first_page( RStore *store,
 	  - sizeof(struct FirstPageHdr);
     }
 
-  decompress_and_swizzle_pob( store, rx, phh, (UINT_32 *)(phh+1), 0, N );
+  decompress_and_swizzle_pob( store, rx, phh, (UINT_WORD *)(phh+1), 0, N );
 }
 
 static void decompress_and_swizzle_page( RStore *store, 
@@ -359,7 +359,7 @@ static void decompress_and_swizzle_page( RStore *store,
           decompress_and_swizzle_pob( store,
                                       rx,
                                       phh,
-                                      (UINT_32 *)((obj *)(phh+1)),
+                                      (UINT_WORD *)((obj *)(phh+1)),
                                       0,
                                       phh->rs_header.pob_size );
         }
@@ -373,7 +373,7 @@ void THIS_PAGE_LOADER( RStore *store,
 		       struct VMPageRecord *first_vmp )
 {
   unsigned i, num_page_refs;
-  UINT_32 pre;
+  UINT_WORD pre;
   /* these constitute some SERIOUS stack */
   struct VMPageRecord *(local_prt[2100]);  /* 8K */
   struct Reading rx;                 /* 64K */
@@ -423,7 +423,7 @@ void THIS_PAGE_LOADER( RStore *store,
   for (i=0; i<num_page_refs; i++)
     {
       struct PageRef pr;
-      UINT_32 w;
+      UINT_WORD w;
       
       pr.base_page_num = decompress_word( &rx.decom );
       w = decompress_word( &rx.decom );
@@ -539,12 +539,12 @@ static enum SwizzleMode swizmode_for_scanned_object( struct Reading *rx,
 static void scan_pob( struct Reading *rx, 
                       unsigned obj_flags,
                       obj obj_class,
-                      UINT_32 from_start,
-                      UINT_32 N,
+                      UINT_WORD from_start,
+                      UINT_WORD N,
                       int keep )
 {
   enum SwizzleMode m;
-  UINT_32 i;
+  UINT_WORD i;
 
   /*
    *  ouch, this is painful -- the repository does not store
@@ -715,7 +715,7 @@ static obj scan_interior_page( struct Reading *rx, int N, int swizmode )
 
 static obj scan_page_count( struct Reading *rx )
 {
-  UINT_32 memsize;
+  UINT_WORD memsize;
 
   /* skip the allocarea pointer */
   scan_first_page_hdr( rx );
@@ -880,7 +880,7 @@ obj THIS_PAGE_SCANNER( LSS *lss,
                        obj arg )
 {
   struct Reading rx;                 /* 64K */
-  UINT_32 pre;
+  UINT_WORD pre;
   unsigned num_page_refs;
   obj pglist, value = FALSE_OBJ;
   unsigned i;

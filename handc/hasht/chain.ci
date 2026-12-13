@@ -12,7 +12,7 @@
  *------------------------------------------------------------------------*/
 
 struct bucket_chain {
-    UINT_32	index;
+    UINT_WORD	index;
     obj		last;
     obj		first;
     int		bits;
@@ -31,7 +31,7 @@ static void init_chain( obj table, struct bucket_chain *b, int bits )
 static void chain_insert( struct bucket_chain *b, obj h, obj k, obj v )
 {
 obj last;
-UINT_32 ix = b->index;
+UINT_WORD ix = b->index;
 
     if (ix >= SLOT(2+BUCKET_CAPACITY))
     {

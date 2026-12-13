@@ -193,10 +193,10 @@ static void notice_fn_descr_ptr( struct Scanning *ctx, obj inside, obj *pitem )
 
 static void scan_mem( struct Scanning *ctx, 
 		      struct PHeapHdr *hdr,
-		      void *src, UINT_32 from_start, 
-		      UINT_32 len )
+		      void *src, UINT_WORD from_start, 
+		      UINT_WORD len )
 {
-  UINT_32 i = 0;
+  UINT_WORD i = 0;
   obj *gvecp = src;
   enum SwizzleMode m = mode_for_object(hdr);
 
@@ -270,7 +270,7 @@ obj rstore_scan_pob( struct RStore *store, obj ptr, obj other_failures,
 {
   struct Scanning ctx;
   struct PHeapHdr *p;
-  UINT_32 N;
+  UINT_WORD N;
 
   store->reloc_table = with_reloc;
 
@@ -321,7 +321,7 @@ int rstore_foreach_object( struct VMPageRecord *page,
 
     limit = (struct PHeapHdr *)((char *)page->mem_address + MM_PAGE_SIZE);
     while (ptr < limit) {
-      UINT_32 N, i;
+      UINT_WORD N, i;
 
       /* check for an early end of the page */
       if (ptr->mem_size == 0) {
@@ -370,7 +370,7 @@ static void scan_page( struct Scanning *ctx,
       limit = (struct PHeapHdr *)((char *)page->mem_address + MM_PAGE_SIZE);
       while (p < limit)
 	{
-	  UINT_32 N, i;
+	  UINT_WORD N, i;
 
 	  /* check for an early end of the page */
 	  if (p->mem_size == 0)
@@ -401,7 +401,7 @@ static void scan_page( struct Scanning *ctx,
     }
   else
     {
-      UINT_32 i, M, N;
+      UINT_WORD i, M, N;
       struct PHeapHdr *p;
       
       p = large_object_hdr( page ); 

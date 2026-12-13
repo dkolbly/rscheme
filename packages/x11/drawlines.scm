@@ -88,7 +88,7 @@
 					   (line_width <raw-int>)
 					   (text <string>))
 {
-UINT_32 i, n, cur_w, last_line_start, last_line_end;
+UINT_WORD i, n, cur_w, last_line_start, last_line_end;
 int base_x, base_y;
 unsigned char *text_str;
 unsigned *widths, w_temp[300];
@@ -183,7 +183,7 @@ unsigned *widths, w_temp[300];
 void PerCharWidths( XFontStruct *font, 
 		    unsigned char *text_str, 
 		    unsigned *widths, 
-		    UINT_32 n )
+		    UINT_WORD n )
 {
 unsigned char ch;
 unsigned i, default_w, w, min_ch, max_ch;
@@ -245,7 +245,7 @@ obj wl;
 				    (text <string>)
 				    (hit_point <point>))
 {
-UINT_32 i, n, last_line_start, last_line_end;
+UINT_WORD i, n, last_line_start, last_line_end;
 int cur_w, this_line, base_x, base_y, hit_x, hit_y;
 unsigned char *text_str;
 unsigned *widths, w_temp[300];

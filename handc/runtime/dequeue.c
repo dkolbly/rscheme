@@ -80,11 +80,11 @@ rs_bool dequeue_empty( obj deq )
  *
  */
 
-static UINT_32 offset_for_index( obj deq, obj fx_index )
+static UINT_WORD offset_for_index( obj deq, obj fx_index )
 {
-  UINT_32 index = FXWORDS_TO_RIBYTES( fx_index );
-  UINT_32 front = FXWORDS_TO_RIBYTES( DEQ_FRONT( deq ) );
-  UINT_32 len = SIZEOF_PTR( DEQ_STATE( deq ) );
+  UINT_WORD index = FXWORDS_TO_RIBYTES( fx_index );
+  UINT_WORD front = FXWORDS_TO_RIBYTES( DEQ_FRONT( deq ) );
+  UINT_WORD len = SIZEOF_PTR( DEQ_STATE( deq ) );
 
   assert( FIXNUM_P( fx_index ) );
   assert( FX_LT( fx_index, dequeue_count( deq ) ) );
@@ -94,13 +94,13 @@ static UINT_32 offset_for_index( obj deq, obj fx_index )
 
 obj dequeue_ref( obj deq, obj index )
 {
-  UINT_32 offset = offset_for_index( deq, index );
+  UINT_WORD offset = offset_for_index( deq, index );
   return gvec_ref( DEQ_STATE( deq ), offset );
 }
 
 obj dequeue_set( obj deq, obj index, obj item )
 {
-  UINT_32 offset = offset_for_index( deq, index );
+  UINT_WORD offset = offset_for_index( deq, index );
   obj old = gvec_ref( DEQ_STATE( deq ), offset );
 
   gvec_set( DEQ_STATE( deq ), offset, item );
@@ -119,10 +119,10 @@ obj dequeue_count( obj deq )
     return len;
 }
 
-static obj expanded_state( obj deq, UINT_32 expand_bytes )
+static obj expanded_state( obj deq, UINT_WORD expand_bytes )
 {
   obj state, len = dequeue_count(deq);
-  UINT_32 i, j, end, lim;
+  UINT_WORD i, j, end, lim;
   obj result;
 
   result = alloc( expand_bytes + FXWORDS_TO_RIBYTES(len), vector_class );
@@ -255,10 +255,10 @@ obj dequeue_pop_front( obj deq )
 obj dequeue_memq( obj deq, obj item )
 {
   int j = 0;
-  UINT_32 i = FXWORDS_TO_RIBYTES( DEQ_FRONT( deq ) );
-  UINT_32 b = FXWORDS_TO_RIBYTES( DEQ_BACK( deq ) );
+  UINT_WORD i = FXWORDS_TO_RIBYTES( DEQ_FRONT( deq ) );
+  UINT_WORD b = FXWORDS_TO_RIBYTES( DEQ_BACK( deq ) );
   obj state = DEQ_STATE( deq );
-  UINT_32 lim = SIZEOF_PTR(state);
+  UINT_WORD lim = SIZEOF_PTR(state);
 
   while (i != b) {
     if (EQ(gvec_read( state, i ),item)) {
@@ -276,11 +276,11 @@ obj dequeue_memq( obj deq, obj item )
 int dequeue_delq( obj deq, obj item )
 {
   int n = 0;
-  UINT_32 f = FXWORDS_TO_RIBYTES( DEQ_FRONT( deq ) );
-  UINT_32 b = FXWORDS_TO_RIBYTES( DEQ_BACK( deq ) );
-  UINT_32 i, newb;
+  UINT_WORD f = FXWORDS_TO_RIBYTES( DEQ_FRONT( deq ) );
+  UINT_WORD b = FXWORDS_TO_RIBYTES( DEQ_BACK( deq ) );
+  UINT_WORD i, newb;
   obj state = DEQ_STATE( deq );
-  UINT_32 lim = SIZEOF_PTR(state);
+  UINT_WORD lim = SIZEOF_PTR(state);
 
   newb = f;
   for (i=f; i != b;) {

@@ -60,7 +60,7 @@ typedef void *(*jump_addr)( void );
 
 #ifdef USE_CONSTRUCTOR_EXPRS
 
-typedef struct _obj { UINT_32 v; } obj;
+typedef struct _obj { UINT_WORD v; } obj;
 
 #define VAL(x)			((x).v)
 #define IVAL(x)			((INT_32)(x).v)
@@ -68,7 +68,7 @@ typedef struct _obj { UINT_32 v; } obj;
 
 #else
 
-typedef UINT_32 obj;
+typedef UINT_WORD obj;
 
 #define VAL(x)			(x)
 #define IVAL(x)			((INT_32)(x))
@@ -171,7 +171,7 @@ enum unique_object_tag {
 /************************* FIXNUMs *************************/
 
 #define MAKE_FIXNUM(x)		OBJ(FIXNUM_TAG \
-					+ ((UINT_32)(x) << PRIMARY_TAG_SIZE))
+					+ ((UINT_WORD)(x) << PRIMARY_TAG_SIZE))
 
 #define FIXNUM_TO_RAWINT(x)	(IVAL(x) >> PRIMARY_TAG_SIZE)
 #define RAWINT_TO_FIXNUM(x)	MAKE_FIXNUM(x)
@@ -238,8 +238,8 @@ enum unique_object_tag {
 #define PTR_P(x)                OBJ_ISA_PTR(x)
 
 #define MAKE_IMMOB(t,x)		OBJ((IMMOB_TAG \
-					+ ((UINT_32)(t) << PRIMARY_TAG_SIZE)) \
-				  	+ ((UINT_32)(x) << COMBINED_TAG_SIZE))
+					+ ((UINT_WORD)(t) << PRIMARY_TAG_SIZE)) \
+				  	+ ((UINT_WORD)(x) << COMBINED_TAG_SIZE))
 
 #define TRUE_OBJ		(MAKE_IMMOB( BOOLEAN_TAG, 1 ))
 #define FALSE_OBJ		(MAKE_IMMOB( BOOLEAN_TAG, 0 ))
@@ -283,14 +283,14 @@ enum unique_object_tag {
 				    + (fx2int(lo) & HALF_WORD_MASK))
 
 #ifndef __TURBOC__
-#define JUMP_ADDR_TO_OBJ(x)	OBJ((UINT_32)(x))
+#define JUMP_ADDR_TO_OBJ(x)	OBJ((UINT_WORD)(x))
 #define OBJ_TO_JUMP_ADDR(x)	((jump_addr)VAL(x))
 #else
 #define JUMP_ADDR_TO_OBJ(x)	OBJ((((INT_32)(x))-((INT_32)main))<<2)
 #define OBJ_TO_JUMP_ADDR(x)	((jump_addr)((IVAL(x)>>2)+((INT_32)main)))
 #endif
 
-#define RAW_PTR_TO_OBJ(x)	OBJ((UINT_32)(x))
+#define RAW_PTR_TO_OBJ(x)	OBJ((UINT_WORD)(x))
 #define OBJ_TO_RAW_PTR(x)	((void *)VAL(x))
 
 #ifdef __GNUC__

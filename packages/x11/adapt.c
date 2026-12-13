@@ -10,7 +10,7 @@ void put_pixel( XImage *i, int x, int y, unsigned long p )
 void PerCharWidths( XFontStruct *font, 
 		       unsigned char *text_str, 
 		       unsigned *widths, 
-		       UINT_32 n )
+		       UINT_WORD n )
 {
 unsigned char ch;
 unsigned i, default_w, w, min_ch, max_ch;

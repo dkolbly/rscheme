@@ -78,7 +78,7 @@ static struct sys_event *alloc_event( enum sys_event_type type )
   if (SLOT(next_event_id) >= SIZEOF_PTR(target_vec))
     {
       obj d, s = target_vec;
-      UINT_32 i, n = SIZEOF_PTR(target_vec) * 2;
+      UINT_WORD i, n = SIZEOF_PTR(target_vec) * 2;
       if (n < SLOT(3))
 	n = SLOT(3);
 
@@ -128,7 +128,7 @@ static void assert_class_nm( struct sys_event *evt,
 
 /* returns the index to the target object's `event' slot */
 
-static UINT_32 target_backptr_index( struct sys_event *evt, obj target )
+static UINT_WORD target_backptr_index( struct sys_event *evt, obj target )
 {
 #define assert_class_name(str) assert_class_nm( evt, target, str )
 
@@ -184,7 +184,7 @@ static UINT_32 target_backptr_index( struct sys_event *evt, obj target )
 
 static void setup_target_biptr( struct sys_event *evt, obj target )
 {
-  UINT_32 ix = target_backptr_index(evt, target);
+  UINT_WORD ix = target_backptr_index(evt, target);
 
   assert( EQ(gvec_ref(target, ix),ZERO) );
   assert( EQ(EVENT_TARGET(evt), ZERO ) );
@@ -199,7 +199,7 @@ static void setup_target_biptr( struct sys_event *evt, obj target )
 
 static void clear_target_biptr( struct sys_event *evt )
 {
-  UINT_32 ix;
+  UINT_WORD ix;
   obj t = EVENT_TARGET(evt);
 
   ix = target_backptr_index(evt, t);

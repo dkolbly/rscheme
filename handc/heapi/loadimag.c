@@ -24,7 +24,7 @@
 #include <rscheme/allocns.h>
 #include <stdlib.h>
 
-#define ROUND_UP(n) (((n) + sizeof(XUINT_32) - 1) & (~(sizeof(XUINT_32)-1)))
+#define ROUND_UP(n) (((n) + sizeof(UINT_32) - 1) & (~(sizeof(UINT_32)-1)))
 
 static obj pd_class = FALSE_OBJ;
 
@@ -175,14 +175,14 @@ static struct {
       { LOAD2_BIGNUM, swizzle_bignum } };
 
 
-static obj load_ref( void *src, UINT_32 len, obj preamble );
-static obj load_symbol( void *src, UINT_32 len, obj preamble );
-static obj load_part( void *src, UINT_32 len, obj preamble );
-static obj load_array_8( void *src, UINT_32 len, obj preamble );
-static obj load_array_16( void *src, UINT_32 len, obj preamble );
-static obj load_array_32( void *src, UINT_32 len, obj preamble );
-static obj load_array_64( void *src, UINT_32 len, obj preamble );
-static obj load_bignum( void *src, UINT_32 len, obj pre1, obj pre2 );
+static obj load_ref( void *src, UINT_WORD len, obj preamble );
+static obj load_symbol( void *src, UINT_WORD len, obj preamble );
+static obj load_part( void *src, UINT_WORD len, obj preamble );
+static obj load_array_8( void *src, UINT_WORD len, obj preamble );
+static obj load_array_16( void *src, UINT_WORD len, obj preamble );
+static obj load_array_32( void *src, UINT_WORD len, obj preamble );
+static obj load_array_64( void *src, UINT_WORD len, obj preamble );
+static obj load_bignum( void *src, UINT_WORD len, obj pre1, obj pre2 );
 
 static void *find_a_part( const char *module, int tag );
 
@@ -220,7 +220,7 @@ static _rs_inline obj swizzle( obj item )
   if (OBJ_ISA_PTR(item))
     {
       obj result, *p;
-      UINT_32 k = (VAL(item) - POINTER_TAG) >> PRIMARY_TAG_SIZE;
+      UINT_WORD k = (VAL(item) - POINTER_TAG) >> PRIMARY_TAG_SIZE;
       
       p = &obj_table[k];
       assert( p < obj_table_limit );
@@ -273,11 +273,11 @@ obj n;
     h->pob_class = n;
 }
 
-static void swizzle_mixvec( obj item, UINT_32 num_slots )
+static void swizzle_mixvec( obj item, UINT_WORD num_slots )
 {
 POBHeader *h = PTR_TO_HDRPTR(item);
 obj n, *d = (obj *)PTR_TO_DATAPTR(item);
-UINT_32 i, len;
+UINT_WORD i, len;
 
     assert( OBJ_ISA_PTR(item) );
     n = swizzle( h->pob_class );
@@ -313,7 +313,7 @@ static void swizzle_gvec( obj item )
 {
 POBHeader *h = PTR_TO_HDRPTR(item);
 obj n, *d = (obj *)PTR_TO_DATAPTR(item);
-UINT_32 i, len = SIZEOF_PTR(item);
+UINT_WORD i, len = SIZEOF_PTR(item);
 
     assert( OBJ_ISA_PTR(item) );
     n = swizzle( h->pob_class );
@@ -352,7 +352,7 @@ UINT_32 i, len = SIZEOF_PTR(item);
 static void swizzle_template( obj item )
 {
 struct part_descr *part_ptr;
-UINT_32 ix;
+UINT_WORD ix;
 jump_addr entry_point;
 struct function_descr *fn;
 obj in_part;
@@ -427,7 +427,7 @@ obj load_image_file( const char *path,
 		     int *pformat_version )
 {
 struct file_header *hdr;
-XUINT_32 i, *input_ptr, *input_buffer;
+UINT_32 i, *input_ptr, *input_buffer;
 obj result;
 int format_version;
 
@@ -507,14 +507,14 @@ extern obj alloc_hash_table( void );
 		 table lookups (REF and SYMBOL), and convert
 		 endianess) */
 
-    input_buffer = (XUINT_32 *)mapf_read( hdr->data_area_length );
+    input_buffer = (UINT_32 *)mapf_read( hdr->data_area_length );
     input_ptr = input_buffer;
 
     loading_image = YES;
     
     for (i=0; i<hdr->num_objects; i++)
     {
-    UINT_32 len;
+    UINT_WORD len;
     enum load1_mode mode1;
     obj preamble, item;
     void *p;
@@ -551,7 +551,7 @@ extern obj alloc_hash_table( void );
                 pre2 = OBJ( BIG_ENDIAN_TO_HOST_32( input_ptr[3] ) );
                 p = &input_ptr[4];
                 item = load_bignum( p, len, preamble, pre2 );
-                len += sizeof(XUINT_32);
+                len += sizeof(UINT_32);
               }
               break;
 	    default:		item = ZERO;
@@ -572,8 +572,8 @@ extern obj alloc_hash_table( void );
 		    comment_str ? comment_str : "" );
 #endif /* LOADIMAGE_TRACE */
 	obj_table[i] = item;
-	input_ptr = (XUINT_32 *)(((char *)input_ptr) 
-				 + ROUND_UP( len + 3*sizeof(XUINT_32) ) );
+	input_ptr = (UINT_32 *)(((char *)input_ptr) 
+				 + ROUND_UP( len + 3*sizeof(UINT_32) ) );
     }
 #ifdef LOADIMAGE_TRACE
     fflush( debug_file );
@@ -587,8 +587,8 @@ extern obj alloc_hash_table( void );
     {
     enum load2_mode mode2 = useful_load2_modes[i].mode;
     swizzler_fn *proc = useful_load2_modes[i].swizzler;
-    XUINT_32 *table;
-    UINT_32 j, count;
+    UINT_32 *table;
+    UINT_WORD j, count;
     
 	count = hdr->load2_count[mode2];
 #ifdef LOADIMAGE_TRACE
@@ -597,13 +597,13 @@ extern obj alloc_hash_table( void );
         if (count == 0)
 	  continue;
 
-	table = (XUINT_32 *)mapf_read( sizeof(XUINT_32) * count );
+	table = (UINT_32 *)mapf_read( sizeof(UINT_32) * count );
 
 #if defined(LOADIMAGE_TRACE) && defined(PAUSE_IN_MODE2)
 	if (i > 0)
 	{ 
 	char temp[10];
-	UINT_32 n = count;
+	UINT_WORD n = count;
 	int getpid( void );
 
 	    if (n > 20)
@@ -621,7 +621,7 @@ extern obj alloc_hash_table( void );
 	for (j=0; j<count; j++)
 	{
 	obj item;
-	UINT_32 t;
+	UINT_WORD t;
 
 	t = BIG_ENDIAN_TO_HOST_32( table[j] );
 	/* printf( "swizzling table[%d] = %x... ", j, t ); */
@@ -650,7 +650,7 @@ extern obj alloc_hash_table( void );
     return result;
 }
 
-obj load_ref( void *src, UINT_32 len, obj preamble )
+obj load_ref( void *src, UINT_WORD len, obj preamble )
 {
 obj str = load_array_8( src, len, string_class );
 obj item;
@@ -675,7 +675,7 @@ obj item;
     return item;
 }
 
-obj load_symbol( void *src, UINT_32 len, obj preamble )
+obj load_symbol( void *src, UINT_WORD len, obj preamble )
 {
 obj str = load_array_8( src, len, string_class );
 
@@ -686,7 +686,7 @@ obj str = load_array_8( src, len, string_class );
     return intern( str );
 }
 
-obj load_bignum( void *src, UINT_32 len, obj pre1, obj pre2 )
+obj load_bignum( void *src, UINT_WORD len, obj pre1, obj pre2 )
 {
   obj str = load_array_8( src, len, string_class );
   obj item;
@@ -724,7 +724,7 @@ static void swizzle_bignum( obj item )
   gvec_set( item, SLOT(2), mpd );
 }
 
-obj load_part( void *src, UINT_32 len, obj preamble )
+obj load_part( void *src, UINT_WORD len, obj preamble )
 {
 obj objp;
 void *p;
@@ -778,7 +778,7 @@ void *p;
     return objp;
 }
 
-obj load_array_8( void *src, UINT_32 len, obj preamble )
+obj load_array_8( void *src, UINT_WORD len, obj preamble )
 {
 obj item = bvec_alloc( len, preamble );
 
@@ -787,7 +787,7 @@ obj item = bvec_alloc( len, preamble );
     if (1)
     {
       unsigned char *p = (unsigned char *)src;
-      UINT_32 i, n;
+      UINT_WORD i, n;
       char *d, temp[1024];
       
       d = temp;
@@ -816,7 +816,7 @@ obj item = bvec_alloc( len, preamble );
     return item;
 }
 
-obj load_array_16( void *src, UINT_32 len, obj preamble )
+obj load_array_16( void *src, UINT_WORD len, obj preamble )
 {
 obj item = bvec_alloc( len, preamble );
 UINT_16 *s, *d, *limit;
@@ -833,16 +833,16 @@ UINT_16 *s, *d, *limit;
     return item;
 }
 
-obj load_array_32( void *src, UINT_32 len, obj preamble )
+obj load_array_32( void *src, UINT_WORD len, obj preamble )
 {
   obj item = alloc( len * (SLOT(1) / 4), preamble );
-  UINT_32 *d;
-  XUINT_32 *s, *limit;
+  UINT_WORD *d;
+  UINT_32 *s, *limit;
   
-  assert( (len & (sizeof(XUINT_32)-1)) == 0 );
-  s = (XUINT_32 *)src;
-  limit = (XUINT_32 *)(len + (char *)s);
-  d = (UINT_32 *)PTR_TO_DATAPTR(item);
+  assert( (len & (sizeof(UINT_32)-1)) == 0 );
+  s = (UINT_32 *)src;
+  limit = (UINT_32 *)(len + (char *)s);
+  d = (UINT_WORD *)PTR_TO_DATAPTR(item);
   
   while (s < limit)
     *d++ = BIG_ENDIAN_TO_HOST_32(*s++);
@@ -850,15 +850,15 @@ obj load_array_32( void *src, UINT_32 len, obj preamble )
   return item;
 }
 
-obj load_array_64( void *src, UINT_32 len, obj preamble )
+obj load_array_64( void *src, UINT_WORD len, obj preamble )
 {
 obj item = alloc( len, preamble );
-UINT_32 *d32, *s32, *limit32;
+UINT_WORD *d32, *s32, *limit32;
 
     assert( (len & (sizeof(IEEE_64)-1)) == 0 );
-    s32 = (UINT_32 *)src;
-    d32 = (UINT_32 *)PTR_TO_DATAPTR(item);
-    limit32 = (UINT_32 *)(len + (char *)s32);
+    s32 = (UINT_WORD *)src;
+    d32 = (UINT_WORD *)PTR_TO_DATAPTR(item);
+    limit32 = (UINT_WORD *)(len + (char *)s32);
 
     while (s32 < limit32)
     {

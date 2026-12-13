@@ -290,7 +290,7 @@ static void set_timer_flag( void )
 
 /* the real-time timer... */
 
-void os_set_timer( UINT_32 msec )
+void os_set_timer( UINT_WORD msec )
 {
   if (msec == 0)
     {
@@ -313,7 +313,7 @@ void os_set_timer( UINT_32 msec )
     }
 }
 
-UINT_32 os_get_time_remaining( void )
+UINT_WORD os_get_time_remaining( void )
 {
 #ifdef TIMER_IS_MONOTONE_COUNTER
     return system_timeout;
@@ -326,7 +326,7 @@ struct itimerval t;
 }
 
 #if HAVE_GETTIMEOFDAY
-UINT_32 os_sleep( UINT_32 msec )
+UINT_WORD os_sleep( UINT_WORD msec )
 {
   struct timeval t, t1, t2;
 
@@ -666,16 +666,16 @@ struct RSSIG_info os_get_next_sig( void )
   return nxt;
 }
 
-UINT_32 os_halt_timer( void )
+UINT_WORD os_halt_timer( void )
 {
 #ifdef TIMER_IS_MONOTONE_COUNTER
-UINT_32 t = system_timeout;
+UINT_WORD t = system_timeout;
 
     system_timeout = 0;
     return t;
 #else
 struct itimerval newt, old;
-UINT_32 ms;
+UINT_WORD ms;
 
     newt.it_interval.tv_sec = 0;
     newt.it_interval.tv_usec = 0;
@@ -830,7 +830,7 @@ UINT_16 ntohs(UINT_16 x)
 #endif
 
 #if !HAVE_NTOHL
-UINT_16 ntohl(UINT_32 x)
+UINT_16 ntohl(UINT_WORD x)
 {
   return ((x & 0x000000ffU) << 24)
     |    ((x & 0x0000ff00U) <<  8)

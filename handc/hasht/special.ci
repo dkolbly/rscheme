@@ -14,7 +14,7 @@
 
 obj SPECIAL_TABLE_LOOKUP( obj table, obj h, obj key )
 {
-UINT_32 i;
+UINT_WORD i;
 obj vec, bucket;
 
     vec = gvec_read( table, HASHTABLE_DIRECTORY );
@@ -36,7 +36,7 @@ obj vec, bucket;
 
 rs_bool SPECIAL_TABLE_PROBE( obj table, obj h, obj key )
 {
-UINT_32 i;
+UINT_WORD i;
 obj vec, bucket;
 
     vec = gvec_read( table, HASHTABLE_DIRECTORY );
@@ -58,7 +58,7 @@ obj vec, bucket;
 
 obj SPECIAL_TABLE_REMOVE( obj table, obj h, obj key )
 {
-UINT_32 i;
+UINT_WORD i;
 obj vec, bucket;
 
     vec = gvec_read( table, HASHTABLE_DIRECTORY );
@@ -89,10 +89,10 @@ obj vec, bucket;
 
 obj SPECIAL_TABLE_INSERT( obj table, obj h, obj key, obj value )
 {
-UINT_32 i;
+UINT_WORD i;
 obj vec, bucket;
 obj nf_bucket = ZERO;
-UINT_32 nf_slot = 0;
+UINT_WORD nf_slot = 0;
 
     vec = gvec_read( table, HASHTABLE_DIRECTORY );
     

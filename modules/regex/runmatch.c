@@ -44,7 +44,7 @@ static UINT_8 *max_range( UINT_8 *str, UINT_8 *limit,
 #define limit rxmach_limit
 #define bound rxmach_bound
 
-UINT_8 *run_match( UINT_8 *str, UINT_32 pc )
+UINT_8 *run_match( UINT_8 *str, UINT_WORD pc )
 {
   UINT_8 *min;
 
@@ -113,7 +113,7 @@ UINT_8 *run_match( UINT_8 *str, UINT_32 pc )
 
 	case RXM_BRANCH:
 	  {
-	    UINT_32 subr;
+	    UINT_WORD subr;
 	    UINT_8 *result;
 
 	    subr = (machine[pc] << 8) + machine[pc+1];
@@ -138,7 +138,7 @@ UINT_8 *run_match( UINT_8 *str, UINT_32 pc )
 
         case RXM_BOUNDLOOP:
           {
-            UINT_32 subr, pcsave = pc-1;
+            UINT_WORD subr, pcsave = pc-1;
             UINT_8 *result;
             UINT_8 reg;
             UINT_16 save;
@@ -177,7 +177,7 @@ UINT_8 *run_match( UINT_8 *str, UINT_32 pc )
             
         case RXM_SETBOUND:
           {
-            UINT_32 pcsave = pc-1;
+            UINT_WORD pcsave = pc-1;
             UINT_8 reg = machine[pc++];
 
             bound[reg].count = 0;

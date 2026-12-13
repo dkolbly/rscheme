@@ -628,7 +628,7 @@ class color_set {
 
    // allocates one object from snarfed memory.
 
-   void allocate_one_object(UINT_32 object_size);
+   void allocate_one_object(UINT_WORD object_size);
 
 
    // snarfs more memory for this size class from the OS.
@@ -651,13 +651,13 @@ class color_set {
    // This routine blackens (blackens the object and grays its children) the
    // next object in the gray set (the object at the scan pointer).
    // blacken's one gray, returns 0 when no grays are left
-   LINK_TYPE int blacken_next_gray(UINT_32& work_done, UINT_32 work_left_to_do); 
+   LINK_TYPE int blacken_next_gray(UINT_WORD& work_done, UINT_WORD work_left_to_do); 
 
    // This routine blackens (blackens the object and grays its children) the
    // next object in the gray set (the object at the scan pointer).
    // If necessary, it promotes the object and do the necessary jobs.
    // If there is no gray, returns 0.
-   LINK_TYPE int blacken_or_promote_next_gray(UINT_32& work_done, UINT_32 work_left_to_do);
+   LINK_TYPE int blacken_or_promote_next_gray(UINT_WORD& work_done, UINT_WORD work_left_to_do);
 
    // This routine is a wrapper function that finds the object manager
    // for the object pointed to by the the argument and has that

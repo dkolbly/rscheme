@@ -176,7 +176,7 @@ obj rstore_get_live_objects( RStore *owner, obj otbl )
 int rstore_write_barrier( void *info,
                           IRC_Heap *heap,
                           void *lvalue, 
-                          UINT_32 offset, 
+                          UINT_WORD offset, 
                           void *rvalue )
 {
   struct PHeapHdr *p = (struct PHeapHdr *)((char *)lvalue - 
@@ -257,8 +257,8 @@ int rstore_write_barrier( void *info,
     }
   } else {
     pos_ptr_addr ppa = (pos_ptr_addr)(offset + (char *)lvalue);
-    UINT_32 card = ((UINT_32)ppa) / SLOT(16);
-    unsigned bit_on_card = (((UINT_32)ppa) / SLOT(1)) & 15;
+    UINT_WORD card = ((UINT_WORD)ppa) / SLOT(16);
+    unsigned bit_on_card = (((UINT_WORD)ppa) / SLOT(1)) & 15;
     struct FirstPageHdr *pg;
     RStore *sto;
     obj h, k, v, v1, mask;
@@ -848,7 +848,7 @@ static void uninstall_vmpr_set( RStore *store, struct VMPageRecord *first )
 
 void dealloc_ppages( RStore *store, 
                      struct VMPageRecord *first,
-                     UINT_32 num_pages )
+                     UINT_WORD num_pages )
 {
   mm_free( first->mem_address, num_pages * MM_PAGE_SIZE );
   uninstall_vmpr_set( store, first );
@@ -865,13 +865,13 @@ struct VMPageRecord *alloc_vmpr( void )
 }
 
 
-struct VMPageRecord *alloc_ppages( RStore *store, UINT_32 num_pages )
+struct VMPageRecord *alloc_ppages( RStore *store, UINT_WORD num_pages )
 {
   struct VMPageRecord *first, *vmpr;
   void *addr;
   unsigned i;
  
-  UINT_32 base_page_num = 0;
+  UINT_WORD base_page_num = 0;
 
   if (lss_alloc_recs( store->lss, 0x2000000, num_pages, &base_page_num ) < 0) {
     base_page_num = store->next_page;
@@ -1080,7 +1080,7 @@ static obj attempt_to_flush_pages( struct RStore *store, obj root_obj )
 static obj do_commit( struct RStore *store, obj root )
 {
   struct RStoreCommitInfo ci;
-  UINT_32 key;
+  UINT_WORD key;
 
   memset( &ci, 0, sizeof ci );
 
@@ -1372,7 +1372,7 @@ enum SwizzleMode mode_for_object( struct PHeapHdr *hdr )
 
 void rstore_copy_gvec_proc( obj new_item, obj old_item )
 {
-  UINT_32 i, size = PTR_TO_HDRPTR(old_item)->pob_size;
+  UINT_WORD i, size = PTR_TO_HDRPTR(old_item)->pob_size;
 
   for (i=0; i<size; i+=SLOT(1)) {
     gvec_write_init_non_ptr( new_item, i, ZERO );
@@ -1472,7 +1472,7 @@ obj rstore_hash( obj item )
   struct IRC_Header *h;
   struct FirstPageHdr *pg;
   /*struct LocationRef loc;*/
-  UINT_32 pagenum, offset;
+  UINT_WORD pagenum, offset;
 
   if (!OBJ_ISA_PTR( item )) {
     /* it's not a heap object */
@@ -1491,7 +1491,7 @@ obj rstore_hash( obj item )
   /* create_LR_on_page( pg->area->owner, item, pg->vmpr ); */
 
   pagenum = pg->vmpr->ref.base_page_num;
-  offset = VAL(item) - (UINT_32)pg->vmpr->mem_address;
+  offset = VAL(item) - (UINT_WORD)pg->vmpr->mem_address;
 
   return uint2_hash( pagenum, offset );
 }
@@ -1529,7 +1529,7 @@ int rstore_count_dirty( RStore *store )
 
 obj alloc_area_to_obj( AllocArea *area )
 {
-  return OBJ( ((UINT_32)area) + POINTER_TAG );
+  return OBJ( ((UINT_WORD)area) + POINTER_TAG );
 }
 
 void rstore_set_compression( struct RStore *store, const char *str )
@@ -1664,7 +1664,7 @@ struct cleaning_report {
 static int clean1live( void *info, struct PHeapHdr *ptr )
 {
   struct cleaning_report *r = info;
-  unsigned offset = VAL(PHH_TO_PTR(ptr)) - (UINT_32)r->mem_base;
+  unsigned offset = VAL(PHH_TO_PTR(ptr)) - (UINT_WORD)r->mem_base;
   r->num_visit++;
 
   if (ptr->gc_flag_bits & IRC_MASK_MARKEDQ) {
@@ -1766,7 +1766,7 @@ static const char *(phase_str[]) = { "IDLE",
                                      "PACKING" };
 
 void rstore_tgc_igp( void *info,
-                     void *lvalue, UINT_32 offset,
+                     void *lvalue, UINT_WORD offset,
                      void *rvalue )
 {
   RStore *ps = info;
@@ -1952,7 +1952,7 @@ static void rstore_reclaim_p0( RStore *ps, obj x )
   case SWIZ_MODE_TEMPLATE:
   case SWIZ_MODE_GVEC:
     {
-      UINT_32 i;
+      UINT_WORD i;
 
       for (i=0; i<SIZEOF_PTR(x); i+=SLOT(1)) {
         gvec_write_non_ptr( x, i, UNMAPPED_OBJ );
@@ -1978,7 +1978,7 @@ static void rstore_reclaim_p1( RStore *ps, obj x )
 }
 
 static obj rstore_reclaim( RStore *ps,
-                           UINT_32 pagenum,
+                           UINT_WORD pagenum,
                            unsigned flags,
                            obj offset_list,
                            int submode )
@@ -2109,7 +2109,7 @@ obj rstore_gc_work( RStore *ps, int mode, obj arg )
                    and return it's live objects (and also a GC-compatible
                    page_ref for the VMP) */
     {
-      UINT_32 pagen = basic_raw_uint( arg );
+      UINT_WORD pagen = basic_raw_uint( arg );
       struct htent *e;
       struct VMPageRecord *p;
 

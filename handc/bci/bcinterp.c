@@ -78,7 +78,7 @@
 #undef USE_COMPUTED_GOTO
 #define USE_COMPUTED_GOTO (0)
 
-static UINT_32 bci_corr[512][512];
+static UINT_WORD bci_corr[512][512];
 
 static obj get_bytecode_correlation( void )
 {
@@ -179,7 +179,7 @@ static void bc_bvec_copy(obj dst, INT_32 dst_offset,
 #undef rscheme_global_ref
 #undef rscheme_global_set
 
-obj rscheme_global_ref( UINT_32 offset )
+obj rscheme_global_ref( UINT_WORD offset )
 {
   if (offset >= SLOT(NUM_RSCHEME_GLOBALS))
     scheme_error( "rscheme-global-ref: ~d out of range", 
@@ -187,7 +187,7 @@ obj rscheme_global_ref( UINT_32 offset )
   return *(obj *)(((char *)rscheme_global) + offset);
 }
 
-obj rscheme_global_set( UINT_32 offset, obj new_val )
+obj rscheme_global_set( UINT_WORD offset, obj new_val )
 {
   obj old_val;
 

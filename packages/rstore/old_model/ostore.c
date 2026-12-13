@@ -21,7 +21,7 @@ static void init_compressor( struct RStore *store, struct Compressor *c )
   c->ptr = c->temp;
 }
 
-static void compress_word( struct Compressor *c, UINT_32 word )
+static void compress_word( struct Compressor *c, UINT_WORD word )
 {
   *(c->ptr)++ = word >> 24;
   *(c->ptr)++ = word >> 16;
@@ -42,7 +42,7 @@ static void close_compressor( struct Compressor *c )
 {
 }
 
-static UINT_32 compressed_size( struct Compressor *c )
+static UINT_WORD compressed_size( struct Compressor *c )
 {
   return c->ptr - c->temp;
 }
@@ -54,7 +54,7 @@ static void *compressed_data( struct Compressor *c )
 
 static void write_compressed( struct Compressor *c, 
 			      LSS *lss, 
-			      UINT_32 rec )
+			      UINT_WORD rec )
 {
   lss_write( lss, rec, compressed_data(c), compressed_size(c), 
 	     c->store->data_zipper );

@@ -39,7 +39,7 @@ rs_bool mapf_open( const char *path )
     return YES;
 }
 
-void mapf_seek( UINT_32 offset )
+void mapf_seek( UINT_WORD offset )
 {
 int rc;
 
@@ -47,7 +47,7 @@ int rc;
     assert( rc == 0 );
 }
 
-void *mapf_read( UINT_32 bytes )
+void *mapf_read( UINT_WORD bytes )
 {
 struct image_buffer *b = (struct image_buffer *)malloc( sizeof( struct image_buffer ) );
 int n;

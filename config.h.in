@@ -1,6 +1,7 @@
 #ifndef _H_RSCHEME_PLATFORM
 #define _H_RSCHEME_PLATFORM
 
+#include <stdint.h>
 
 /* The following definitions are re-written by configure. */
 
@@ -107,6 +108,7 @@
  * (STILL UNDER DEVELOPMENT!)
  */
 #define INCLUDE_READ_BARRIER  0
+
 /* on w/--enable-full-numeric-tower
  * (requires the GNU MP library)
  * (STILL UNDER DEVELOPMENT!)
@@ -118,7 +120,6 @@
 /*  configuration flags to tell iolib/stdiox.c
  *  how to implement fcanget()
  */
-
 #define FCANGET_DO_SELECT          1   /* posix */
 #define FCANGET_USE_IO_READ_PTR    0   /* strm->_io_read_ptr etc ; GNU libc */
 #define FCANGET_USE_CNT            0   /* strm->_cnt ; AIX and others */
@@ -129,32 +130,21 @@
    trying to diagnose failures in the startup and initialization
    code.  Turned on by configure when `--enable-debug' is on.
 */
-
 #define DEBUG_BCI  0
 
 #undef WORDS_BIGENDIAN
 
-/* #if __GNUC__ > 2 || (__GNUC__ == 2 && __GNUC_MINOR__ >= 7) */
-#if 0
-typedef 	 int  INT_32 __attribute__((__mode__(__SI__)));
-typedef unsigned int UINT_32 __attribute__((__mode__(__SI__)));
-typedef 	 int  INT_16 __attribute__((__mode__(__HI__)));
-typedef unsigned int UINT_16 __attribute__((__mode__(__HI__)));
-typedef 	 int  INT_8  __attribute__((__mode__(__QI__)));
-typedef unsigned int UINT_8  __attribute__((__mode__(__QI__)));
-#else
-typedef unsigned long UINT_32;
-typedef unsigned short UINT_16;
-typedef unsigned char UINT_8;
+// The INT_N, UINT_N types are historical.
+// For simplicity's sake we keep and use them.
+// Note that we don't define UINT_64 on purpose.
+// This is also historical, and is kept at least for now.
+typedef uint32_t UINT_32;
+typedef uint16_t UINT_16;
+typedef uint8_t UINT_8;
 
-typedef long INT_32;
-typedef short INT_16;
-typedef signed char INT_8;
-#endif
-
-/* kludgey, esp. considering that UINT_32 is really 64-bits on the alpha */
-
-typedef unsigned int XUINT_32;  /* 32 bits even on alpha */
+typedef int32_t INT_32;
+typedef int16_t INT_16;
+typedef int8_t INT_8;
 
 #if PLATFORM_ARCH_ALPHA
 #define WORD_SIZE_BITS   (64)
@@ -165,6 +155,11 @@ typedef unsigned int XUINT_32;  /* 32 bits even on alpha */
 #if PLATFORM_ARCH_S390
 typedef INT_64   DItype;
 #endif
+
+// uintptr_t is provided at configure time if not provided by stdint.h.
+// However, all modern platforms provide uintptr_t.
+typedef uintptr_t UINT_WORD;
+typedef intptr_t INT_WORD;
 
 /* these get configured: */
 
@@ -179,6 +174,7 @@ typedef double IEEE_64;
 typedef float IEEE_32;
 
 #ifdef WORDS_BIGENDIAN
+
 #define PLATFORM_IS_BIG_ENDIAN
 
 #define HOST_TO_BIG_ENDIAN_16(x)      (x)
@@ -190,6 +186,7 @@ typedef float IEEE_32;
 #define BIG_ENDIAN_TO_HOST_IEEE_64(x) (x)
 
 #else
+
 #define PLATFORM_IS_LITTLE_ENDIAN
 
 extern IEEE_32 ntohf( IEEE_32 flt );
@@ -215,6 +212,6 @@ extern unsigned short int ntohs( unsigned short int );
 #define BIG_ENDIAN_TO_HOST_32(x)      ntohl(x)
 #define BIG_ENDIAN_TO_HOST_IEEE_64(x) ntohf(x)
 
-#endif
+#endif // ! WORDS_BIGENDIAN
 
 #endif /* _RSCHEME_PLATFORM */

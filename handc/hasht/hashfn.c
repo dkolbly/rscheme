@@ -36,7 +36,7 @@ static _rs_inline obj _sign_ext_as_32( obj x )
 #endif
 
 
-#define UINT_32_TO_HASH(u) SIGN_EXT_AS_32( OBJ( ((u) & ~PRIMARY_TAG_MASK) \
+#define UINT_WORD_TO_HASH(u) SIGN_EXT_AS_32( OBJ( ((u) & ~PRIMARY_TAG_MASK) \
 						+ FIXNUM_TAG ) )
 
 /*
@@ -53,7 +53,7 @@ static _rs_inline obj _sign_ext_as_32( obj x )
   Table[ Random[Integer,{0,2^32-1}], {64} ]
 */
 
-static UINT_32 hash2[256] = {
+static UINT_WORD hash2[256] = {
   3923816129U, 2317860316U, 3090765807U, 3396889516U, 
   3791021225U, 3385363528U, 1627584886U, 441766619U, 
   1443615973U, 2559228144U, 3745581467U, 2707891360U, 
@@ -124,7 +124,7 @@ static UINT_32 hash2[256] = {
 
 obj rehash_fixnum( obj fixnum )
 {
-  UINT_32 n, h = 0;
+  UINT_WORD n, h = 0;
 
   n = VAL(fixnum);
   h = hash2[ ((n >>  2) & 15) ]
@@ -135,7 +135,7 @@ obj rehash_fixnum( obj fixnum )
     ^ hash2[ ((n >> 22) & 15) + 5 * 16 ]
     ^ hash2[ ((n >> 26) & 15) + 6 * 16 ]
     ^ hash2[ ((n >> 30) &  3) + 7 * 16 ];
-  return UINT_32_TO_HASH( h );
+  return UINT_WORD_TO_HASH( h );
 }
 
 /*   this somewhat more robust hash function is used for transient
@@ -144,20 +144,20 @@ obj rehash_fixnum( obj fixnum )
 
 obj obj_hash( obj v )
 {
-  UINT_32 x = VAL(v);
+  UINT_WORD x = VAL(v);
   
   x = hash2[x & 255]
     + hash2[(x >> 8) & 255]
     + hash2[(x >> 16) & 255]
     + hash2[(x >> 24) & 255];
-  return UINT_32_TO_HASH( x );
+  return UINT_WORD_TO_HASH( x );
 }
 
 obj obj_hash2( obj x0, obj y0 )
 {
-  UINT_32 h = 0x5DEFACE5;
-  UINT_32 x = VAL( x0 );
-  UINT_32 y = VAL( y0 );
+  UINT_WORD h = 0x5DEFACE5;
+  UINT_WORD x = VAL( x0 );
+  UINT_WORD y = VAL( y0 );
 
   h += hash2[ x & 0xFF ];
   h += hash2[ ((x + h) >> 8) & 0xFF ];
@@ -168,21 +168,21 @@ obj obj_hash2( obj x0, obj y0 )
   h += hash2[ ((y + h) >> 8) & 0xFF ];
   h += hash2[ ((y + h) >> 16) & 0xFF ];
   h += hash2[ ((y + h) >> 24) & 0xFF ];
-  return UINT_32_TO_HASH( h );
+  return UINT_WORD_TO_HASH( h );
 }
 
 obj hash_unicode_string( obj u_str )
 {
-  return UINT_32_TO_HASH( crc_hash_unicode( unicode_string_text(u_str),
+  return UINT_WORD_TO_HASH( crc_hash_unicode( unicode_string_text(u_str),
                                             unicode_string_length(u_str) ) );
 }
 
 obj raw_bytes_hash( const void *bytes, unsigned length )
 {
-  return UINT_32_TO_HASH( crc_hash(bytes,length,0) );
+  return UINT_WORD_TO_HASH( crc_hash(bytes,length,0) );
 }
 
 obj raw_ci_bytes_hash( const void *bytes, unsigned length )
 {
-  return UINT_32_TO_HASH( crc_hash(bytes,length,1) );
+  return UINT_WORD_TO_HASH( crc_hash(bytes,length,1) );
 }

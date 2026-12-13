@@ -19,7 +19,7 @@
 #include <rscheme/gcserver.h>
 
 typedef struct _POBHeader {
-    UINT_32	pob_size;
+    UINT_WORD	pob_size;
     obj		pob_class;
 } POBHeader;
 
@@ -27,7 +27,7 @@ typedef struct _POBHeader {
 
 /*  Low-level storage allocators.  Return uninitialized bits.  */
 
-CIH_DECL obj alloc( UINT_32 bytes, obj obj_class );
+CIH_DECL obj alloc( UINT_WORD bytes, obj obj_class );
 CIH_DECL obj alloc1( obj obj_class );
 CIH_DECL obj alloc2( obj obj_class );
 CIH_DECL obj alloc3( obj obj_class );
@@ -40,12 +40,12 @@ CIH_DECL obj alloc9( obj obj_class );
 
 /*  Allocate a gvec filled with FALSE_OBJ's  */
 
-CIH_DECL obj gvec_alloc( UINT_32 num_slots, obj obj_class );
-obj make_gvec( obj the_class, UINT_32 size, obj fill );
+CIH_DECL obj gvec_alloc( UINT_WORD num_slots, obj obj_class );
+obj make_gvec( obj the_class, UINT_WORD size, obj fill );
 
 /*  Allocate a bvec, with last word set to zeros */
 
-CIH_DECL obj bvec_alloc( UINT_32 num_bytes, obj bvec_class );
+CIH_DECL obj bvec_alloc( UINT_WORD num_bytes, obj bvec_class );
 
 /**
  *  Test whether a tagged value (`obj') has a pointer tag,
@@ -101,7 +101,7 @@ CIH_DECL obj GCPTR_TO_PTR( gc_obj_addr x );
 CIH_DECL obj HDRPTR_TO_PTR( POBHeader *hdr );
 CIH_DECL gc_obj_addr PTR_TO_GCPTR( obj x );
 
-CIH_DECL UINT_32 SIZEOF_PTR( obj ptr );
+CIH_DECL UINT_WORD SIZEOF_PTR( obj ptr );
 CIH_DECL obj CLASSOF_PTR( obj ptr );
 
 #else
@@ -110,11 +110,11 @@ CIH_DECL obj CLASSOF_PTR( obj ptr );
 					      - sizeof( POBHeader )))
 #define PTR_TO_DATAPTR( ptr )    ((void *)(VAL( ptr ) - POINTER_TAG))
 
-#define GCPTR_TO_PTR( gcp )      OBJ(((UINT_32)( gcp )) \
+#define GCPTR_TO_PTR( gcp )      OBJ(((UINT_WORD)( gcp )) \
 				   + sizeof( POBHeader ) \
 				   + POINTER_TAG )
 #define HDRPTR_TO_PTR( p )       GCPTR_TO_PTR( p )
-#define DATAPTR_TO_PTR( p )      OBJ(((UINT_32)(p))+POINTER_TAG)
+#define DATAPTR_TO_PTR( p )      OBJ(((UINT_WORD)(p))+POINTER_TAG)
 
 #define PTR_TO_GCPTR( ptr )      ((gc_obj_addr)PTR_TO_HDRPTR( ptr ))
 
@@ -123,21 +123,21 @@ CIH_DECL obj CLASSOF_PTR( obj ptr );
 
 #endif /* DEBUG_SMEMORY */
 
-CIH_DECL void safe_point( UINT_32 headroom );
+CIH_DECL void safe_point( UINT_WORD headroom );
 
 
 /******************** Memory Read Functions ********************/
 
 #define bvec_read(b,o) bvec_read_uint8(b,o)
 
-CIH_DECL UINT_8  bvec_read_uint8(  obj bvec, UINT_32 byte_offset );
-          INT_8  bvec_read_int8(   obj bvec, UINT_32 byte_offset );
-         UINT_16 bvec_read_uint16( obj bvec, UINT_32 byte_offset );
-          INT_16 bvec_read_int16(  obj bvec, UINT_32 byte_offset );
-          INT_32 bvec_read_int32(  obj bvec, UINT_32 byte_offset );
-          INT_64 bvec_read_int64(  obj bvec, UINT_32 byte_offset );
-         IEEE_32 bvec_read_ieee32( obj bvec, UINT_32 byte_offset );
-         IEEE_64 bvec_read_ieee64( obj bvec, UINT_32 byte_offset );
+CIH_DECL UINT_8  bvec_read_uint8(  obj bvec, UINT_WORD byte_offset );
+          INT_8  bvec_read_int8(   obj bvec, UINT_WORD byte_offset );
+         UINT_16 bvec_read_uint16( obj bvec, UINT_WORD byte_offset );
+          INT_16 bvec_read_int16(  obj bvec, UINT_WORD byte_offset );
+          INT_32 bvec_read_int32(  obj bvec, UINT_WORD byte_offset );
+          INT_64 bvec_read_int64(  obj bvec, UINT_WORD byte_offset );
+         IEEE_32 bvec_read_ieee32( obj bvec, UINT_WORD byte_offset );
+         IEEE_64 bvec_read_ieee64( obj bvec, UINT_WORD byte_offset );
 
 #if INCLUDE_READ_BARRIER
 CIH_DECL obj read_barrier( obj item );
@@ -147,7 +147,7 @@ CIH_DECL obj read_barrier( obj item );
 #endif
 
 #ifdef DEBUG_SMEMORY
-CIH_DECL obj gvec_read( obj gvec, UINT_32 byte_offset );
+CIH_DECL obj gvec_read( obj gvec, UINT_WORD byte_offset );
 #else
 #define gvec_read(gvec,byte_offset) READ_BARRIER(*(obj *)(((char *)PTR_TO_DATAPTR(gvec))\
 					     + (byte_offset)))
@@ -156,19 +156,19 @@ CIH_DECL obj gvec_read( obj gvec, UINT_32 byte_offset );
 
 /******************** Memory Write Functions ********************/
 
-void bvec_write_uint8(  obj bvec, UINT_32 byte_offset, UINT_8 v );
-void bvec_write_int8(   obj bvec, UINT_32 byte_offset, INT_8 v );
-void bvec_write_uint16( obj bvec, UINT_32 byte_offset, UINT_16 v );
-void bvec_write_int16(  obj bvec, UINT_32 byte_offset, INT_16 v );
+void bvec_write_uint8(  obj bvec, UINT_WORD byte_offset, UINT_8 v );
+void bvec_write_int8(   obj bvec, UINT_WORD byte_offset, INT_8 v );
+void bvec_write_uint16( obj bvec, UINT_WORD byte_offset, UINT_16 v );
+void bvec_write_int16(  obj bvec, UINT_WORD byte_offset, INT_16 v );
 
-void bvec_write_int32(  obj bvec, UINT_32 byte_offset, INT_32 v );
-void bvec_write_int64(  obj bvec, UINT_32 byte_offset, INT_64 v );
-void bvec_write_ieee32(  obj bvec, UINT_32 byte_offset, IEEE_32 v );
-void bvec_write_ieee64(  obj bvec, UINT_32 byte_offset, IEEE_64 v );
+void bvec_write_int32(  obj bvec, UINT_WORD byte_offset, INT_32 v );
+void bvec_write_int64(  obj bvec, UINT_WORD byte_offset, INT_64 v );
+void bvec_write_ieee32(  obj bvec, UINT_WORD byte_offset, IEEE_32 v );
+void bvec_write_ieee64(  obj bvec, UINT_WORD byte_offset, IEEE_64 v );
 
-CIH_DECL void gvec_write( obj gvec, UINT_32 byte_offset, obj value );
-CIH_DECL void gvec_write_ptr( obj gvec, UINT_32 byte_offset, obj value );
-CIH_DECL void gvec_write_non_ptr( obj gvec, UINT_32 byte_offset, obj value );
+CIH_DECL void gvec_write( obj gvec, UINT_WORD byte_offset, obj value );
+CIH_DECL void gvec_write_ptr( obj gvec, UINT_WORD byte_offset, obj value );
+CIH_DECL void gvec_write_non_ptr( obj gvec, UINT_WORD byte_offset, obj value );
 
 /* an object is FRESH from the time it is allocated to
    the next GC_SAFE_POINT.  This is extraordinarily useful
@@ -176,17 +176,17 @@ CIH_DECL void gvec_write_non_ptr( obj gvec, UINT_32 byte_offset, obj value );
    barrier becomes a NOP
 */
 
-CIH_DECL void gvec_write_fresh( obj gvec, UINT_32 byte_offset, obj value );
-CIH_DECL void gvec_write_fresh_ptr( obj gvec, UINT_32 byte_offset, obj value );
-CIH_DECL void gvec_write_fresh_non_ptr( obj gvec, UINT_32 byte_offset, obj value );
+CIH_DECL void gvec_write_fresh( obj gvec, UINT_WORD byte_offset, obj value );
+CIH_DECL void gvec_write_fresh_ptr( obj gvec, UINT_WORD byte_offset, obj value );
+CIH_DECL void gvec_write_fresh_non_ptr( obj gvec, UINT_WORD byte_offset, obj value );
 
-CIH_DECL void gvec_write_init( obj gvec, UINT_32 byte_offset, obj value );
-CIH_DECL void gvec_write_init_ptr( obj gvec, UINT_32 byte_offset, obj value );
-CIH_DECL void gvec_write_init_non_ptr( obj gvec, UINT_32 byte_offset, obj value );
+CIH_DECL void gvec_write_init( obj gvec, UINT_WORD byte_offset, obj value );
+CIH_DECL void gvec_write_init_ptr( obj gvec, UINT_WORD byte_offset, obj value );
+CIH_DECL void gvec_write_init_non_ptr( obj gvec, UINT_WORD byte_offset, obj value );
 
 /* lower-level allocation */
 
-CIH_DECL void *malloc_aligned_32( UINT_32 bytes );
+CIH_DECL void *malloc_aligned_32( UINT_WORD bytes );
 CIH_DECL void free_aligned_32( void *ptr );
 
 /************************ weak pointers and finalization *******************/
@@ -209,7 +209,7 @@ struct _AllocArea;
 
 typedef obj allocator_fn( struct _AllocArea *area, 
 			  obj obj_class,
-			  UINT_32 bytes );
+			  UINT_WORD bytes );
 
 typedef struct _AllocArea {
   obj                 entry;      /* each AllocArea get's its own entry */
@@ -221,7 +221,7 @@ typedef struct _AllocArea {
 /* 
  *   default allocation implementation  
  */
-obj default_alloc_obj( AllocArea *area, obj obj_class, UINT_32 bytes );
+obj default_alloc_obj( AllocArea *area, obj obj_class, UINT_WORD bytes );
 
 /*
  *   wrapper functions
@@ -231,9 +231,9 @@ obj default_alloc_obj( AllocArea *area, obj obj_class, UINT_32 bytes );
 #define ALLOCAREA_P(x) (OBJ_ISA_PTR(x) \
 			&& EQ(CLASSOF_PTR(x),allocation_area_class))
 
-obj alloc_in_area( AllocArea *in_area, obj the_class, UINT_32 size );
-obj make_gvec_in_area( obj in_area, obj the_class, UINT_32 size, obj fill );
-obj make_bvec_in_area( obj in_area, obj the_class, UINT_32 size, UINT_8 fill );
+obj alloc_in_area( AllocArea *in_area, obj the_class, UINT_WORD size );
+obj make_gvec_in_area( obj in_area, obj the_class, UINT_WORD size, obj fill );
+obj make_bvec_in_area( obj in_area, obj the_class, UINT_WORD size, UINT_8 fill );
 
 #ifdef INLINES
 

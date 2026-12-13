@@ -93,11 +93,11 @@ obj SOP_flush( obj port, int closeq )
   return dst;
 }
 
-void SOP_write( obj port, const char *src, UINT_32 len )
+void SOP_write( obj port, const char *src, UINT_WORD len )
 {
   obj buf, fxpos;
   char *ptr;
-  UINT_32 n, max, pos;
+  UINT_WORD n, max, pos;
 
   buf = gvec_read( port, SOP_BUFFER );
   fxpos = gvec_read( port, SOP_INDEX );
@@ -112,7 +112,7 @@ void SOP_write( obj port, const char *src, UINT_32 len )
 
   if (pos + len >= max)
     {
-      UINT_32 newbuflen;
+      UINT_WORD newbuflen;
 
       /*  if this write does not fit entirely within the current
        *  buffer, then we need to fill out this buffer and

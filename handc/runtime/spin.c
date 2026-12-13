@@ -18,7 +18,7 @@
 #include "osglue.h"
 
 #ifdef TIMER_IS_MONOTONE_COUNTER
-UINT_32 system_timeout = 0;
+UINT_WORD system_timeout = 0;
 #endif             
 
 void quasi_interp_spin( jump_addr f )

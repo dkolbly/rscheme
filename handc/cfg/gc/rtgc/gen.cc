@@ -69,7 +69,7 @@ void generation::init(int i) {
 // no more grays to blacken.
 
 int generation::blacken_grays(void) {
-   UINT_32 work_done;
+   UINT_WORD work_done;
 
    if (gc.incremental_tracing_state.Done == true)
    {
@@ -116,7 +116,7 @@ int generation::blacken_grays(void) {
 // has been setup by the tracing functions.
 //
 int generation::blacken_or_promote_grays(void) {
-   UINT_32 work_done;
+   UINT_WORD work_done;
 
    if (gc.incremental_tracing_state.Done == true)
    {

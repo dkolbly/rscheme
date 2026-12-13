@@ -399,8 +399,8 @@ static void reclaimNonLargeObjectGarbage( struct IRC_SizeClass *sc )
 	for (p=sc->white; p!=sc->free; p=p->next)
 	  {
 	    fprintf( atracef, ".. FREE: %p\n", p+1 );
-	    ((UINT_32 *)(p+1))[0] = 0x66600666;
-	    ((UINT_32 *)(p+1))[1] = 0x55500555;
+	    ((UINT_WORD *)(p+1))[0] = 0x66600666;
+	    ((UINT_WORD *)(p+1))[1] = 0x55500555;
 	  }
 	fflush( atracef );
       }
@@ -474,8 +474,8 @@ void IRC_deathKnoll( struct IRC_SizeClass *sc )
 #if FREE_HAS_DEADBEEF
       p->flagBits = 0xDEADBEEF;
       {
-	UINT_32 i, n, *body = (UINT_32 *)(p+1);
-	n = (sc->itemSize - sizeof(IRC_Header))/sizeof(UINT_32);
+	UINT_WORD i, n, *body = (UINT_WORD *)(p+1);
+	n = (sc->itemSize - sizeof(IRC_Header))/sizeof(UINT_WORD);
 	if (!sc->isLargeObject)
 	  for (i=0; i<n; i++)
 	    body[i] = 0xFEEDFACE;
@@ -805,7 +805,7 @@ static INT_32 blacken_regrayed( struct IRC_Gen *gen, INT_32 time )
     {
       struct IRC_PtrBucket *b;
       IRC_Header **pp;
-      UINT_32 i = 0;
+      UINT_WORD i = 0;
 
       b = gen->regrayObjects.first;
       if (atracef) {
@@ -1044,7 +1044,7 @@ int gstate = gen->state;
     }
 }
 
-UINT_32 IRC_safePoint( IRC_Heap *heap )
+UINT_WORD IRC_safePoint( IRC_Heap *heap )
 {
 INT_32 t2, timer, didNothing;
 struct IRC_Gen *gen;

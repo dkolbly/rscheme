@@ -17,8 +17,8 @@
 #include "platform.h"
 
 typedef struct {
-    UINT_32	gc_ptr;
-    UINT_32	offset;
+    UINT_WORD	gc_ptr;
+    UINT_WORD	offset;
 } ptr_location;
 
 typedef ptr_location *ptr_locations_list;

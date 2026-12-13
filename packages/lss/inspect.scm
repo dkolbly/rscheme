@@ -36,7 +36,7 @@
 
 (define-lss-glue (lss-record-query (lss <lss>) (from <pair>) (to <pair>))
 {
-  UINT_32 *qr, froml, tol;
+  UINT_WORD *qr, froml, tol;
   int n;
 
   froml = (fx2int( pair_car( from ) ) << 28) 

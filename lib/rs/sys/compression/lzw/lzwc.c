@@ -7,12 +7,12 @@
 
 #define DEBUG_TRACE (0)
 
-void SOP_write( obj port, const char *src, UINT_32 len );
+void SOP_write( obj port, const char *src, UINT_WORD len );
 
 static void lzw_reset( LZWStream *s );
 
 typedef struct _LZWHashEntry {
-  UINT_32               key;
+  UINT_WORD               key;
   UINT_16               next;
   UINT_16               value;
 } LZWHashEntry;
@@ -38,7 +38,7 @@ struct _LZWStream {
   UINT_16             over_last;        /* last index used in overflow[] */
   UINT_16             next_token;
 #if WINDOW_SIZE
-  UINT_32             zwindow_sum;
+  UINT_WORD             zwindow_sum;
   UINT_16             zwindow_ptr;
   UINT_8              zwindow[WINDOW_SIZE];
 #endif

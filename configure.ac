@@ -485,6 +485,14 @@ AC_CHECK_SIZEOF(unsigned short)
 AC_CHECK_SIZEOF(unsigned)
 AC_CHECK_SIZEOF(unsigned long)
 
+# We assume all current platforms support 64 bit ints, even 32-bit platforms.
+AC_TYPE_INT64_T
+AC_TYPE_UINT64_T
+
+# Pointer ints for {,U}INT_WORD.
+AC_TYPE_INTPTR_T
+AC_TYPE_UINTPTR_T
+
 AC_CHECK_MEMBER(struct timeval.tv_usec,
                 [AC_DEFINE(HAVE_STRUCT_TIMEVAL,1)],
                 [AC_DEFINE(HAVE_STRUCT_TIMEVAL,0)],

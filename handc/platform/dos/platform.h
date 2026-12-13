@@ -24,7 +24,7 @@
 
 #define PLATFORM_DOS
 
-typedef unsigned long int UINT_32;
+typedef unsigned long int UINT_WORD;
 typedef unsigned short UINT_16;
 typedef unsigned char UINT_8;
 

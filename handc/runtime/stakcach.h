@@ -24,14 +24,14 @@
 
 extern obj the_stack_cache[CACHE_SIZE];
 
-#define CACHE_POSN(i) (((UINT_32)(&the_stack_cache[i])) + POINTER_TAG)
+#define CACHE_POSN(i) (((UINT_WORD)(&the_stack_cache[i])) + POINTER_TAG)
 #define MAX_FRAME_SIZE (IMPL_ARG_LIMIT+CONT_FIXED)
 
 #define cache_upper_limit CACHE_POSN(CACHE_SIZE)
 #define cache_lower_limit CACHE_POSN(0)
 #define cache_lower_margin CACHE_POSN(MAX_FRAME_SIZE)
 
-CIH_DECL UINT_32 alloc_cache_frame( unsigned num_slots );
+CIH_DECL UINT_WORD alloc_cache_frame( unsigned num_slots );
 CIH_DECL obj *push_cont( jump_addr label, unsigned reg_space );
 
 CIH_DECL void cache_iterator_reset( void );

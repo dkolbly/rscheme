@@ -30,9 +30,9 @@ static UINT_16 get_16( UINT_8 **s )
   return x;
 }
 
-static UINT_32 get_32( UINT_8 **s )
+static UINT_WORD get_32( UINT_8 **s )
 {
-  UINT_32 x;
+  UINT_WORD x;
   x = ((*s)[0] << 24)
       + ((*s)[1] << 16)
       + ((*s)[2] << 8)
@@ -138,7 +138,7 @@ UINT_8 flag, k, len;
 struct module_descr *m;
 struct part_descr **expect_part, *part;
 UINT_16 num_parts, i;
-UINT_32 part_tag;
+UINT_WORD part_tag;
 obj *dst = *dstp;
 
   while ((len = GET_8(src)))
@@ -209,7 +209,7 @@ obj *dst = *dstp;
     return src;
 }
 
-static obj make_strdup( UINT_8 *src, UINT_32 len )
+static obj make_strdup( UINT_8 *src, UINT_WORD len )
 {
   obj r;
   r = bvec_alloc( len + 1, string_class );
@@ -312,7 +312,7 @@ static UINT_8 *intern_dict_symbols( UINT_8 *src, obj **dstp, obj namev )
 
 
 static obj mk_fd_anchor( obj fd_anchor_class, 
-		 	 obj m_name, UINT_32 part_num, UINT_8 fn_num )
+		 	 obj m_name, UINT_WORD part_num, UINT_8 fn_num )
 {
     return make4( fd_anchor_class,
     		  m_name, int2fx(part_num), int2fx(fn_num),
@@ -333,7 +333,7 @@ static UINT_8 *extern_module_refs( UINT_8 *src, obj **dstp,
 {
 UINT_8 flag, k, len;
 UINT_16 num_parts, i;
-UINT_32 part_tag;
+UINT_WORD part_tag;
 obj *dst = *dstp;
 obj m_name;
 

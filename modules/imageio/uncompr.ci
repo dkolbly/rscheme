@@ -14,7 +14,7 @@
 struct image_source {
     UINT_8 	*ptr;
     UINT_8 	*limit;
-    UINT_32	hist[lruLength];
+    UINT_WORD	hist[lruLength];
 };
 
 static UINT_8 get_byte( struct image_source *src )
@@ -28,9 +28,9 @@ UINT_8 ch;
     return ch;
 }
 
-static void get_words( struct image_source *src, void *dest, UINT_32 bytes )
+static void get_words( struct image_source *src, void *dest, UINT_WORD bytes )
 {
-UINT_32 i, k, word, *d = (UINT_32 *)dest;
+UINT_WORD i, k, word, *d = (UINT_WORD *)dest;
 UINT_8 code, subcode, qposn;
 
     /* bytes must be even # words */

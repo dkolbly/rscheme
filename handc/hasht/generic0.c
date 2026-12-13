@@ -188,7 +188,7 @@ PROLOGUE(GENERIC_SCAN_FN)
 GENERIC_SCAN(2) /* success */
 {
 obj bucket;
-UINT_32 index;
+UINT_WORD index;
 
     bucket = REG3;
     index = FXWORDS_TO_RIBYTES(REG4);
@@ -273,7 +273,7 @@ PROLOGUE(GENERIC_SCAN_FN)
 GENERIC_SCAN(2) /* success */
 {
 obj bucket;
-UINT_32 index;
+UINT_WORD index;
 
     bucket = REG4;
     index = FXWORDS_TO_RIBYTES(REG5);

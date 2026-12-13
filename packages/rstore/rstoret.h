@@ -112,8 +112,8 @@ struct RStore {
      *  of the default_entry
      */
     struct PAllocArea           *default_area;
-    UINT_32                     next_page;
-    UINT_32                     next_indirect_page;
+    UINT_WORD                     next_page;
+    UINT_WORD                     next_indirect_page;
     /*
      *  Which rich-model we're using
      *  (currently implemented as an enum instead of vtbl
@@ -165,7 +165,7 @@ struct RStore {
 void rstore_add_swiz_mode_handler( RStore *sto, struct swiz_mode_handler *h );
 
 struct PageRef {
-  UINT_32		base_page_num;
+  UINT_WORD		base_page_num;
   unsigned		first : 1;
   unsigned		indirect : 1;
   
@@ -196,11 +196,11 @@ typedef struct PAllocArea {
   void                 *current;    /* NULL for lazy translation */
   struct LocationRef    current_LR;
   struct LocationRef    parent_LR;
-  UINT_32               accum_bytes;
-  UINT_32               accum_objects;
-  UINT_32               accum_pages;
+  UINT_WORD               accum_bytes;
+  UINT_WORD               accum_objects;
+  UINT_WORD               accum_pages;
   obj                   free_list_vec;  /* free lists (FALSE_OBJ if none) */
-  UINT_32               reserved2;  /* reserved for future use (0 for now) */
+  UINT_WORD               reserved2;  /* reserved for future use (0 for now) */
 } PAllocArea;
 
 /* there is one of these at the beginning of every first page
@@ -210,11 +210,11 @@ typedef struct PAllocArea {
 struct FirstPageHdr {
   PAllocArea           *area;
   struct VMPageRecord  *vmpr;
-  UINT_32 spare1, spare2;
+  UINT_WORD spare1, spare2;
 };
 
 #define FIRST_PAGE_HDR_OF(ptr) ((struct FirstPageHdr *)\
-				 (~MM_PAGE_MASK & ((UINT_32)(ptr))))
+				 (~MM_PAGE_MASK & ((UINT_WORD)(ptr))))
 
 /*  get the vmpr for a PageRef, reserving the page if necessary
     only accessing the base_page_num, first, and nth_page fields
@@ -247,7 +247,7 @@ void install_new_vmpr( RStore *store, struct VMPageRecord *vmpr );
     of the first page
  */
 
-struct VMPageRecord *alloc_ppages( RStore *store, UINT_32 num_pages );
+struct VMPageRecord *alloc_ppages( RStore *store, UINT_WORD num_pages );
 
 /*
  *  translates a single persistent object reference to
@@ -321,10 +321,10 @@ void dirty_page( RStore *store, struct VMPageRecord *vmp );
 */
 
 struct PHeapHdr {
-    UINT_32		  mem_size;		/* bytes taken up */
-    UINT_32		  pstore_flags;		/* our flags */
+    UINT_WORD		  mem_size;		/* bytes taken up */
+    UINT_WORD		  pstore_flags;		/* our flags */
     struct IRC_SizeClass *size_class;
-    UINT_32		  gc_flag_bits;		/* set to GEN=7, WHITE or BLACK */
+    UINT_WORD		  gc_flag_bits;		/* set to GEN=7, WHITE or BLACK */
     POBHeader	  	  rs_header;
 };
 
@@ -332,7 +332,7 @@ struct PFreeBlock {
   UINT_8    spare1, spare2;
   UINT_8    last_on_this_page;          /* are we the last on this page */
   UINT_8    in_sizeclass;               /* the size class we are in */
-  UINT_32   next_page;                  /* what is the next page? */
+  UINT_WORD   next_page;                  /* what is the next page? */
 };
 
 /*  valid values for pstore_flags...  */
@@ -347,7 +347,7 @@ struct PFreeBlock {
 #define PFLAGS_FREE_OBJ         (0x0000F100)    /* a free obj on a page */
 #define PFLAGS_FREE_OBJ_LAST    (0x0000F104)    /* only used in extern rep */
 
-#define PHH_TO_PTR(p) OBJ(((UINT_32)(p))+sizeof(struct PHeapHdr)+POINTER_TAG)
+#define PHH_TO_PTR(p) OBJ(((UINT_WORD)(p))+sizeof(struct PHeapHdr)+POINTER_TAG)
 #define PTR_TO_PHH(p) ((struct PHeapHdr *)((char *)PTR_TO_DATAPTR(p) \
 					   - sizeof(struct PHeapHdr)))
 
@@ -355,7 +355,7 @@ obj all_modules( void );
 
 PAllocArea *make_alloc_area( RStore *owner, obj parent );
 
-obj parea_alloc( AllocArea *area, obj class, UINT_32 size );
+obj parea_alloc( AllocArea *area, obj class, UINT_WORD size );
 obj copy_into_pstore( PAllocArea *area, obj item );
 void rstore_copy_gvec_proc( obj new_item, obj old_item );
 
@@ -369,8 +369,8 @@ obj notice_object_refs( RStore *store, obj ptr, obj other_failures );
 
 struct RStoreCommitInfo {
   char                 tag[16];
-  UINT_32              next_page_num;
-  UINT_32              next_indirect_page;
+  UINT_WORD              next_page_num;
+  UINT_WORD              next_indirect_page;
   struct LocationRef   default_area;
 };
 
@@ -380,7 +380,7 @@ void rstore_init_psizeclass( void );
 
 void dealloc_ppages( RStore *store, 
                      struct VMPageRecord *first,
-                     UINT_32 num_pages );
+                     UINT_WORD num_pages );
 
 int rstore_foreach_object( struct VMPageRecord *page,
                            int (*proc)( void *info, 

@@ -13,7 +13,7 @@
 
 #include <rscheme/profile.h>
 
-CI_DECL void gc_safe_point( UINT_32 size )
+CI_DECL void gc_safe_point( UINT_WORD size )
 {
   if (gc_alloc_time < 0)
     {

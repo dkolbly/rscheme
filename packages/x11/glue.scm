@@ -348,7 +348,7 @@ XEvent *event;
   win = event->xany.window;
       
   {
-    UINT_32 offset = SLOT( event->xany.type );
+    UINT_WORD offset = SLOT( event->xany.type );
     obj tbl = TLREF(3);
 
     if (offset < SIZEOF_PTR(tbl))

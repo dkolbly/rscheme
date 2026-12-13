@@ -174,7 +174,7 @@ static void cmd_copylike( const char *from,
 			  enum copy_mode mode )
 {
   LSS *src, *dst;
-  UINT_32 *recs, i, n, n_all;
+  UINT_WORD *recs, i, n, n_all;
   zipbuf buf[2];
   struct LSSRecordInfo *infos;
   size_t have_buf;
@@ -284,7 +284,7 @@ static void cmd_copylike( const char *from,
 
   for (i=0; i<n; i++)
     {
-      UINT_32 rec = infos[i].record_num;
+      UINT_WORD rec = infos[i].record_num;
 
       if (verbose > 1)
 	{
@@ -366,7 +366,7 @@ static void cmd_clonev( const char *from, const char *to )
   cmd_copylike( from, to, COPY_CLONE_VOLUME );
 }
 
-static void cmd_read( LSS *l, UINT_32 r )
+static void cmd_read( LSS *l, UINT_WORD r )
 {
   LSSAccess *a;
   size_t len;
@@ -395,7 +395,7 @@ static void cmd_read( LSS *l, UINT_32 r )
 
 void cmd_write_append( LSS *l, const char *str )
 {
-  UINT_32 *index, cnt, i, rec;
+  UINT_WORD *index, cnt, i, rec;
 
   index = lss_get_record_index( l, &cnt );
   rec = 1;
@@ -413,7 +413,7 @@ void cmd_write_append( LSS *l, const char *str )
 
 void list_index( LSS *l )
 {
-  UINT_32 i, *index, cnt;
+  UINT_WORD i, *index, cnt;
   struct LSSRecordInfo info;
   
   index = lss_get_record_index( l, &cnt );

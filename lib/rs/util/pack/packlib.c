@@ -17,11 +17,11 @@ typedef unsigned long long UINT_64;
 #else
 typedef struct _uint64 {
 #ifdef PLATFORM_IS_LITTLE_ENDIAN
-   UINT_32 low;
-   UINT_32 high;
+   UINT_WORD low;
+   UINT_WORD high;
 #else
-   UINT_32 high;
-   UINT_32 low;
+   UINT_WORD high;
+   UINT_WORD low;
 #endif
 } UINT_64;
 #endif
@@ -54,7 +54,7 @@ static inline INT_16 swab_s16( INT_16 a )
   return ((a >> 8) & 0x00FF) + ((a << 8) & 0xFF00);
 }
 
-static inline UINT_32 swab_u32( UINT_32 a )
+static inline UINT_WORD swab_u32( UINT_WORD a )
 {
   return ((a >> 24) & 0xFF) 
     + ((a >> 8) & 0xFF00)
@@ -119,26 +119,26 @@ static IEEE_64 swab_f64( IEEE_64 x )
  */
 /************************************************************************/
 
-void bvec_packn_u8( obj bvec, UINT_32 offset, obj value )
+void bvec_packn_u8( obj bvec, UINT_WORD offset, obj value )
 {
   INT_32 v = basic_raw_int( value );
   if ((v < 0) || (v > 255)) value_error( value, "u8" );
   BVEC_SLOT( bvec, offset, UINT_8 ) = v;
 }
 
-void bvec_packn_s8( obj bvec, UINT_32 offset, obj value )
+void bvec_packn_s8( obj bvec, UINT_WORD offset, obj value )
 {
   INT_32 v = basic_raw_int( value );
   if ((v < -128) || (v > 127)) value_error( value, "s8" );
   BVEC_SLOT( bvec, offset, INT_8 ) = v;
 }
 
-obj bvec_unpackn_u8( obj bvec, UINT_32 offset )
+obj bvec_unpackn_u8( obj bvec, UINT_WORD offset )
 {
   return int2fx( BVEC_SLOT( bvec, offset, UINT_8 ) );
 }
 
-obj bvec_unpackn_s8( obj bvec, UINT_32 offset )
+obj bvec_unpackn_s8( obj bvec, UINT_WORD offset )
 {
   return int2fx( BVEC_SLOT( bvec, offset, INT_8 ) );
 }
@@ -175,7 +175,7 @@ static _rs_inline obj s16_to_basic( INT_16 value )
 /*			     32-bit values                              */
 /************************************************************************/
 
-static UINT_32 basic_to_u32( obj x )
+static UINT_WORD basic_to_u32( obj x )
 {
   /* fix this! */
   return basic_raw_int( x );
@@ -183,7 +183,7 @@ static UINT_32 basic_to_u32( obj x )
 
 #define basic_to_s32(x) basic_raw_int(x)
 
-static obj u32_to_basic_box( UINT_32 x )
+static obj u32_to_basic_box( UINT_WORD x )
 {
   UINT_16 low, high;
 
@@ -195,7 +195,7 @@ static obj u32_to_basic_box( UINT_32 x )
 		     int2fx( low ));
 }
 
-static _rs_inline obj u32_to_basic( UINT_32 x )
+static _rs_inline obj u32_to_basic( UINT_WORD x )
 {
   return uint_32_compact( x );
 }

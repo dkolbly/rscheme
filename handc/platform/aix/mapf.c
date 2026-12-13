@@ -55,12 +55,12 @@ rs_bool mapf_open( const char *path )
   return YES;
 }
 
-void mapf_seek( UINT_32 offset )
+void mapf_seek( UINT_WORD offset )
 {
     image_mapping_ptr = (void *)((char *)image_mapping_addr + offset);
 }
 
-void *mapf_read( UINT_32 bytes )
+void *mapf_read( UINT_WORD bytes )
 {
 void *p = image_mapping_ptr;
 

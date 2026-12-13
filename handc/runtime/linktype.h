@@ -35,11 +35,11 @@ struct function_descr;
 #define STUB_PART_TAG  (1<<29)
 
 struct part_descr {
-    UINT_32		  tag;             /* must be 1st, to work w/FASL */
+    UINT_WORD		  tag;             /* must be 1st, to work w/FASL */
     struct module_descr   *in_module;
     struct function_descr **functions;
     const char 		  *name;
-    UINT_32		  unswizzled_as;	/* for use during saving */
+    UINT_WORD		  unswizzled_as;	/* for use during saving */
     const char            *sccsid;
 };
 
@@ -83,9 +83,9 @@ void install_module( struct module_descr *m );
 struct unit_linkage_data {
   char    *name;
   UINT_8  *link_meta_data;
-  UINT_32  link_meta_data_cnt;
+  UINT_WORD  link_meta_data_cnt;
   UINT_8  *link_unit_data;
-  UINT_32  link_unit_data_cnt;
+  UINT_WORD  link_unit_data_cnt;
   struct unit_linkage_data *next;
 };
 

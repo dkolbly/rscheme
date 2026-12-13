@@ -34,10 +34,10 @@ obj obj_hash( obj x );
 obj obj_hash2( obj x, obj y );
 obj rehash_fixnum( obj h0 );
 
-UINT_32 crc_hash( const void *bytes, UINT_32 length, int case_insense );
-UINT_32 crc_hash_unicode( const UINT_16 *p, UINT_32 len );
-UINT_32 crc_hash_int( UINT_32 num );
-UINT_32 crc_hash_int2( UINT_32 x, UINT_32 y );
+UINT_WORD crc_hash( const void *bytes, UINT_WORD length, int case_insense );
+UINT_WORD crc_hash_unicode( const UINT_16 *p, UINT_WORD len );
+UINT_WORD crc_hash_int( UINT_WORD num );
+UINT_WORD crc_hash_int2( UINT_WORD x, UINT_WORD y );
 
 obj hash_unicode_string( obj u_str );
 
@@ -47,9 +47,9 @@ obj hash_unicode_string( obj u_str );
 					string_length(str))
 
 #define NNFIXNUM_MASK         (((1UL<<(WORD_SIZE_BITS-1))-1)&~PRIMARY_TAG_MASK)
-#define UINT_32_TO_NNHASH(u)  OBJ((((u) & NNFIXNUM_MASK) + FIXNUM_TAG))
+#define UINT_WORD_TO_NNHASH(u)  OBJ((((u) & NNFIXNUM_MASK) + FIXNUM_TAG))
 
-#define uint_hash(x)     UINT_32_TO_NNHASH( crc_hash_int( (x) ) )
-#define uint2_hash(x,y)  UINT_32_TO_NNHASH( crc_hash_int2( (x), (y) ) )
+#define uint_hash(x)     UINT_WORD_TO_NNHASH( crc_hash_int( (x) ) )
+#define uint2_hash(x,y)  UINT_WORD_TO_NNHASH( crc_hash_int2( (x), (y) ) )
 
 #endif

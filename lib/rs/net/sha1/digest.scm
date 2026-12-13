@@ -33,7 +33,7 @@
 #"C
 unsigned char *inp;
 unsigned long A, B, C, D, E, TEMP;
-UINT_32 *H;
+UINT_WORD *H;
 unsigned long W0,W1,W2,W3,W4,W5,W6,W7,W8,W9,W10,W11,W12,W13,W14,W15,W16,W17,W18,W19,W20,W21,W22,W23,W24,W25,W26,W27,W28,W29,W30,W31,W32,W33,W34,W35,W36,W37,W38,W39,W40,W41,W42,W43,W44,W45,W46,W47,W48,W49,W50,W51,W52,W53,W54,W55,W56,W57,W58,W59,W60,W61,W62,W63,W64,W65,W66,W67,W68,W69,W70,W71,W72,W73,W74,W75,W76,W77,W78,W79;
 
 #define F0(b,c,d)       (((b)&(c))|((~(b)&(d))))
@@ -48,7 +48,7 @@ unsigned long W0,W1,W2,W3,W4,W5,W6,W7,W8,W9,W10,W11,W12,W13,W14,W15,W16,W17,W18,
 #define S(n,x) ((((x)<<n)&(0xFFFFFFFFUL)) | (((x)>>(32-n))))
 
   inp = PTR_TO_DATAPTR( input ) + offset;
-  H = (UINT_32 *)PTR_TO_DATAPTR(state);
+  H = (UINT_WORD *)PTR_TO_DATAPTR(state);
 #"C
 )
 
@@ -162,7 +162,7 @@ unsigned long W0,W1,W2,W3,W4,W5,W6,W7,W8,W9,W10,W11,W12,W13,W14,W15,W16,W17,W18,
 
 (define-safe-glue (sha1-state->binary-string (state <sha1-state>))
 {
-  UINT_32 *H = (UINT_32 *)PTR_TO_DATAPTR( state );
+  UINT_WORD *H = (UINT_WORD *)PTR_TO_DATAPTR( state );
   obj str = bvec_alloc( 21, string_class );
   char *strp;
   unsigned i;
@@ -170,7 +170,7 @@ unsigned long W0,W1,W2,W3,W4,W5,W6,W7,W8,W9,W10,W11,W12,W13,W14,W15,W16,W17,W18,
   strp = string_text( str );
 
   for (i=0; i<5; i++) {
-    UINT_32 h = H[i];
+    UINT_WORD h = H[i];
 
     *strp++ = (h >> 24) & 0xFF;
     *strp++ = (h >> 16) & 0xFF;
@@ -183,7 +183,7 @@ unsigned long W0,W1,W2,W3,W4,W5,W6,W7,W8,W9,W10,W11,W12,W13,W14,W15,W16,W17,W18,
 
 (define-safe-glue (sha1-state->string (state <sha1-state>))
 {
-  UINT_32 *H = (UINT_32 *)PTR_TO_DATAPTR( state );
+  UINT_WORD *H = (UINT_WORD *)PTR_TO_DATAPTR( state );
   obj str = bvec_alloc( 41, string_class );
   static const char *hex = "0123456789abcdef";
   char *strp;
@@ -192,7 +192,7 @@ unsigned long W0,W1,W2,W3,W4,W5,W6,W7,W8,W9,W10,W11,W12,W13,W14,W15,W16,W17,W18,
   strp = string_text( str );
 
   for (i=0; i<5; i++) {
-    UINT_32 h = H[i];
+    UINT_WORD h = H[i];
 
     *strp++ = hex[ (h >> 28) & 0xF ];
     *strp++ = hex[ (h >> 24) & 0xF ];

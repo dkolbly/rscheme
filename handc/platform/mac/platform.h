@@ -28,7 +28,7 @@
 #define PLATFORM_MAC_CODEWARRIOR
 #endif
 
-typedef unsigned long UINT_32;
+typedef unsigned long UINT_WORD;
 typedef unsigned short UINT_16;
 typedef unsigned char UINT_8;
 

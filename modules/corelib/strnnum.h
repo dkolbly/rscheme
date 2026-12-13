@@ -21,8 +21,8 @@
 char *fixnum_to_string( char *buffer, obj value, unsigned radix );
 char *double_float_to_string( char *buffer, obj value );
 
-obj string_to_fixnum( char *str, UINT_32 len, unsigned radix );
-obj string_to_float( char *str, UINT_32 len, unsigned radix );
+obj string_to_fixnum( char *str, UINT_WORD len, unsigned radix );
+obj string_to_float( char *str, UINT_WORD len, unsigned radix );
 
 obj string_to_bignum_obj(char *str, unsigned radix);
 obj bignum_to_string_obj(obj num, unsigned radix);

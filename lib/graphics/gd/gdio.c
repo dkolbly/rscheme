@@ -4,7 +4,7 @@
 
 /* from cports.h, which is not exported beyond iolib... */
 
-void SOP_write( obj port, const char *src, UINT_32 len );
+void SOP_write( obj port, const char *src, UINT_WORD len );
 
 struct GD_SOP_IOCtx{
   struct gdIOCtx        ctx;

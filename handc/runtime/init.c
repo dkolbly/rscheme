@@ -38,7 +38,7 @@ const char *rs_install_dir = NULL;
 static void populate_symbol_table( void )
 {
   obj tbl, allsym;
-  UINT_32 i, n;
+  UINT_WORD i, n;
 
   tbl = symbol_table;
   allsym = all_instances( symbol_class );

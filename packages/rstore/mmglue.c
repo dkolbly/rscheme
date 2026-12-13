@@ -88,8 +88,8 @@ void mm_set_prot( void *base, size_t bytes, enum mm_mode new_mode )
     {
       scheme_error( "mm_set_prot: at #x~04x_~04x for ~d bytes, to ~a: ~a",
 		    5,
-		    int2fx( ((UINT_32)base)>>16 ),
-		    int2fx( ((UINT_32)base)&0xFFFF ),
+		    int2fx( ((UINT_WORD)base)>>16 ),
+		    int2fx( ((UINT_WORD)base)&0xFFFF ),
 		    int2fx( bytes ),
 		    make_string( protname[new_mode] ),
 		    make_string( strerror(errno) ) );

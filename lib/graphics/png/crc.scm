@@ -30,11 +30,11 @@
 
 (define-glue (crc->string reg)
 {
-  UINT_32 *p, crc;
+  UINT_WORD *p, crc;
   UINT_8 *s;
   obj str;
 
-  p = (UINT_32 *)PTR_TO_DATAPTR( reg );
+  p = (UINT_WORD *)PTR_TO_DATAPTR( reg );
   crc = (*p) ^ 0xFFFFFFFFUL;
 
   str = bvec_alloc( 5, string_class );
@@ -50,10 +50,10 @@
 (define-glue (init-crc)
   literals: ((& <crc-register>))
 {
-  UINT_32 *p;
+  UINT_WORD *p;
 
-  REG0 = bvec_alloc( sizeof(UINT_32), TLREF(0) );
-  p = (UINT_32 *)PTR_TO_DATAPTR( REG0 );
+  REG0 = bvec_alloc( sizeof(UINT_WORD), TLREF(0) );
+  p = (UINT_WORD *)PTR_TO_DATAPTR( REG0 );
 
   *p = 0xFFFFFFFFUL;
   RETURN1();
@@ -74,7 +74,7 @@
 
 (define-glue (accum-crc reg src src_off src_len)
 {
-  static UINT_32 crc_table[256] = { 0x0,
+  static UINT_WORD crc_table[256] = { 0x0,
   0x77073096UL,
   0xee0e612cUL,
   0x990951baUL,
@@ -331,11 +331,11 @@
   0x5a05df1bUL,
   0x2d02ef8dUL
 };
-  UINT_32 *p, crc;
+  UINT_WORD *p, crc;
   UINT_8 *s;
   int i;
 
-  p = (UINT_32 *)PTR_TO_DATAPTR( reg );
+  p = (UINT_WORD *)PTR_TO_DATAPTR( reg );
   s = (UINT_8 *)PTR_TO_DATAPTR( src );
   s += fx2int( src_off );
 

@@ -19,7 +19,7 @@
 
 #define c    (&d->cstate)
 
-static void init_decompressor( struct Decompressor *d, LSS *lss, UINT_32 rec )
+static void init_decompressor( struct Decompressor *d, LSS *lss, UINT_WORD rec )
 {
   LSSAccess *a;
   UINT_16 header[3];
@@ -79,14 +79,14 @@ static void init_decompressor( struct Decompressor *d, LSS *lss, UINT_32 rec )
   printf( "\n" );
 
   printf( "long: " );
-  rstore_print_hex_data( c->long_ptr, sizeof(UINT_32) * header[2] );
+  rstore_print_hex_data( c->long_ptr, sizeof(UINT_WORD) * header[2] );
   printf( "\n" );
 #endif
 
   assert( bytes == (sizeof header
 		    + (header[0] * sizeof(UINT_8))
 		    + (header[1] * sizeof(UINT_8))
-		    + (header[2] * sizeof(UINT_32))) );
+		    + (header[2] * sizeof(UINT_WORD))) );
 }
 
 
@@ -127,10 +127,10 @@ static void init_decompressor( struct Decompressor *d, LSS *lss, UINT_32 rec )
 	printf( "- %08lx  literalX4-%d\n", w, lit );	\
       return w
 
-static UINT_32 decompress_word( struct Decompressor *d )
+static UINT_WORD decompress_word( struct Decompressor *d )
 {
   UINT_8 b;
-  UINT_32 w;
+  UINT_WORD w;
   unsigned h;
 
   assert( c->cntl_ptr < c->cntl_lim );

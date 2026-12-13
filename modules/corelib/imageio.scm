@@ -47,7 +47,7 @@ int v;
 {
 extern FILE *os_fopen( const char *f_path, const char *mode );
 FILE *f = os_fopen( string_text(path), "r+b" );
-UINT_32 n;
+UINT_WORD n;
 #define FILE_HDR_OFFSET (128)
 
     fseek( f, 0L, SEEK_SET );

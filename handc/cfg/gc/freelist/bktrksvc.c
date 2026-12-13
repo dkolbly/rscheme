@@ -25,21 +25,21 @@
 static ptr_location *ptr_location_ptr;
 static ptr_location *ptr_location_limit;
 
-int find_live_ptr_in_sc( MEMSizeClass *c, UINT_32 item )
+int find_live_ptr_in_sc( MEMSizeClass *c, UINT_WORD item )
 {
 MEMHeader *block;
-UINT_32 *p, i, n;
+UINT_WORD *p, i, n;
 
     block = c->alloced;
     while (block)
     {
-        p = (UINT_32 *)(block + 1);
+        p = (UINT_WORD *)(block + 1);
 	n = block->actual_size;
-	for (i=0; i<n; i+=sizeof(UINT_32))
+	for (i=0; i<n; i+=sizeof(UINT_WORD))
 	{
 	    if (*p++ == item)
 	    {
-		ptr_location_ptr->gc_ptr = (UINT_32)(block+1);
+		ptr_location_ptr->gc_ptr = (UINT_WORD)(block+1);
 		ptr_location_ptr->offset = i;
 		ptr_location_ptr++;
 	        if (ptr_location_ptr >= ptr_location_limit)
@@ -52,7 +52,7 @@ UINT_32 *p, i, n;
 }
 
 kern_return_t find_live_pointers( port_t heap_server, 
-				  UINT_32 word, 
+				  UINT_WORD word, 
 				  ptr_locations_list locations, 
 				  unsigned int *locationsCnt )
 {

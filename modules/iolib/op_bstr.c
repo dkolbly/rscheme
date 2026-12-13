@@ -31,7 +31,7 @@ obj result;
     memcpy( PTR_TO_DATAPTR(result), src, len );
     /*
         We don't need to set the last byte to NUL because
-	bvec_alloc sets the whole last UINT_32 to 0,
+	bvec_alloc sets the whole last UINT_WORD to 0,
 	even if (len+1) is a multiple of 4 bytes.
 	
         PTR_TO_DATAPTR(result)[len] = NUL;
@@ -43,11 +43,11 @@ obj result;
     return result;
 }
 
-rs_bool BSOP_write( obj port, const char *src, UINT_32 len )
+rs_bool BSOP_write( obj port, const char *src, UINT_WORD len )
 {
 obj buf, fxpos;
 char *ptr;
-UINT_32 n, max, pos;
+UINT_WORD n, max, pos;
 
     buf = gvec_read( port, BSOP_BUFFER );
     fxpos = gvec_read( port, BSOP_INDEX );

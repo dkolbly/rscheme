@@ -39,8 +39,8 @@
 
 struct compress_context {
     UINT_8	*buf_ptr;
-    UINT_32	left_in_buffer;
-    UINT_32	hist[lruLength];
+    UINT_WORD	left_in_buffer;
+    UINT_WORD	hist[lruLength];
     struct buffer_chain buf;
 };
 
@@ -55,10 +55,10 @@ static void write_byte( struct compress_context *ctx, UINT_8 byte )
     (ctx->left_in_buffer)--;
 }
 
-static void write_word( struct compress_context *ctx, UINT_32 word )
+static void write_word( struct compress_context *ctx, UINT_WORD word )
 {
 UINT_8 coding;
-UINT_32 mask, match, i;
+UINT_WORD mask, match, i;
 
     mask = matchMask;
     match = word & mask;
@@ -177,7 +177,7 @@ full_word:
     write_byte( ctx, word );
 }
 
-static void init_hist( UINT_32 *hist )
+static void init_hist( UINT_WORD *hist )
 {
 unsigned i;
 
@@ -191,7 +191,7 @@ unsigned i;
 
 obj rs_compress( obj buffer_list )
 {
-UINT_32 i, n, *src;
+UINT_WORD i, n, *src;
 struct compress_context ctx;
 
     init_buf_chain( &ctx.buf );
@@ -202,7 +202,7 @@ struct compress_context ctx;
     
     while (!EQ(buffer_list,NIL_OBJ))
     {
-	src = (UINT_32 *)PTR_TO_DATAPTR(pair_car(buffer_list));
+	src = (UINT_WORD *)PTR_TO_DATAPTR(pair_car(buffer_list));
 	n = *src++;
 	for (i=0; i<n; i+=SLOT(1))
 	{
@@ -214,9 +214,9 @@ struct compress_context ctx;
     flush( &ctx.buf );
     if (ctx.left_in_buffer)
     {
-    UINT_32 *p;
+    UINT_WORD *p;
     
-        p = (UINT_32 *)PTR_TO_DATAPTR(ctx.buf.cur_buffer);
+        p = (UINT_WORD *)PTR_TO_DATAPTR(ctx.buf.cur_buffer);
 	assert( p[0] >= ctx.left_in_buffer );
 	p[0] -= ctx.left_in_buffer;
     }

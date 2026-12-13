@@ -110,7 +110,7 @@ CI_DECL char *string_text( obj str )
     return (char *)PTR_TO_DATAPTR(str);
 }
 
-CI_DECL UINT_32 string_length( obj str )
+CI_DECL UINT_WORD string_length( obj str )
 {
     assert( STRING_P(str) );
     return SIZEOF_PTR(str) - 1;
@@ -214,7 +214,7 @@ CI_DECL IEEE_64 basic_raw_float( obj a )
     }
 }
 
-CIH_DECL obj uint_32_compact( UINT_32 a )
+CIH_DECL obj uint_32_compact( UINT_WORD a )
 {
   if (a < 0x20000000) {
     return int2fx( a );
@@ -223,7 +223,7 @@ CIH_DECL obj uint_32_compact( UINT_32 a )
   }
 }
 
-CIH_DECL UINT_32 basic_raw_uint( obj a )
+CIH_DECL UINT_WORD basic_raw_uint( obj a )
 {
   if (FIXNUM_P(a) && FX_GE(a,ZERO)) {
     return fx2int( a );

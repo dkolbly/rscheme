@@ -18,7 +18,7 @@
 (define-glue (make-random-state seed)
  literals: ((& <random-state>))
 {
-  UINT_32 s;
+  UINT_WORD s;
   unsigned i;
   obj result;
 

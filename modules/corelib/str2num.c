@@ -78,7 +78,7 @@ char *double_float_to_string( char *buffer, obj value )
     return buffer;
 }
 
-obj string_to_float( char *str_in, UINT_32 len, unsigned radix )
+obj string_to_float( char *str_in, UINT_WORD len, unsigned radix )
 {
   UINT_8 *str = (UINT_8*)str_in;
   double x = 0.0, r = radix;
@@ -168,11 +168,11 @@ obj string_to_float( char *str_in, UINT_32 len, unsigned radix )
   return make_float( (neg ? -v : v) * pow( radix, exp_neg ? -exp : exp ) );
 }
 
-obj string_to_fixnum( char *str_in, UINT_32 len, unsigned radix )
+obj string_to_fixnum( char *str_in, UINT_WORD len, unsigned radix )
 {
 int i;
 rs_bool neg = NO;
-UINT_32 v, preq, prem;
+UINT_WORD v, preq, prem;
 UINT_8 *lim = ((UINT_8*)str_in) + len;
 UINT_8 *str = (UINT_8*)str_in;
 

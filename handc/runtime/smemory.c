@@ -120,7 +120,7 @@ void rs_add_heap_type( int type, struct HeapTypeDecl *info )
   rs_heap_type_info[ type ] = info;
 }
 
-void gc_work( UINT_32 amt )
+void gc_work( UINT_WORD amt )
 {
   INT_32 t = amt;
 
@@ -148,7 +148,7 @@ void gc_work( UINT_32 amt )
 #define BVEC_ACCESS(bvec,byte_offset,opn,type) \
      ((type *)bvec_access_check( bvec, byte_offset, opn, sizeof(type) ))
 
-static void *bvec_access_check( obj bvec, UINT_32 byte_offset, 
+static void *bvec_access_check( obj bvec, UINT_WORD byte_offset, 
 			       char *opn, size_t type_size )
 {
   if (!BVEC_P(bvec))
@@ -168,77 +168,77 @@ static void *bvec_access_check( obj bvec, UINT_32 byte_offset,
 }
 #endif
 
-INT_8  bvec_read_int8( obj bvec, UINT_32 byte_offset )
+INT_8  bvec_read_int8( obj bvec, UINT_WORD byte_offset )
 {
   return *BVEC_ACCESS( bvec, byte_offset, "read-signed-8", INT_8 );
 }
 
-UINT_16 bvec_read_uint16( obj bvec, UINT_32 byte_offset )
+UINT_16 bvec_read_uint16( obj bvec, UINT_WORD byte_offset )
 {
   return *BVEC_ACCESS( bvec, byte_offset, "read-unsigned-16", UINT_16 );
 }
 
-INT_16 bvec_read_int16(  obj bvec, UINT_32 byte_offset )
+INT_16 bvec_read_int16(  obj bvec, UINT_WORD byte_offset )
 {
   return *BVEC_ACCESS( bvec, byte_offset, "read-signed-16", INT_16 );
 }
 
-INT_32 bvec_read_int32(  obj bvec, UINT_32 byte_offset )
+INT_32 bvec_read_int32(  obj bvec, UINT_WORD byte_offset )
 {
   return *BVEC_ACCESS( bvec, byte_offset, "read-signed-32", INT_32 );
 }
 
-INT_64 bvec_read_int64(  obj bvec, UINT_32 byte_offset )
+INT_64 bvec_read_int64(  obj bvec, UINT_WORD byte_offset )
 {
   return *BVEC_ACCESS( bvec, byte_offset, "read-signed-64", INT_64 );
 }
 
-IEEE_32 bvec_read_ieee32(  obj bvec, UINT_32 byte_offset )
+IEEE_32 bvec_read_ieee32(  obj bvec, UINT_WORD byte_offset )
 {
   return *BVEC_ACCESS( bvec, byte_offset, "read-ieee-32", IEEE_32 );
 }
 
-IEEE_64 bvec_read_ieee64(  obj bvec, UINT_32 byte_offset )
+IEEE_64 bvec_read_ieee64(  obj bvec, UINT_WORD byte_offset )
 {
   return *BVEC_ACCESS( bvec, byte_offset, "read-signed-16", IEEE_64 );
 }
 
-void bvec_write_uint8(  obj bvec, UINT_32 byte_offset, UINT_8 v )
+void bvec_write_uint8(  obj bvec, UINT_WORD byte_offset, UINT_8 v )
 {
   *BVEC_ACCESS( bvec, byte_offset, "write-unsigned-8", UINT_8 ) = v;
 }
 
-void bvec_write_int8(   obj bvec, UINT_32 byte_offset, INT_8 v )
+void bvec_write_int8(   obj bvec, UINT_WORD byte_offset, INT_8 v )
 {
   *BVEC_ACCESS( bvec, byte_offset, "write-signed-8", INT_8 ) = v;
 }
 
-void bvec_write_uint16( obj bvec, UINT_32 byte_offset, UINT_16 v )
+void bvec_write_uint16( obj bvec, UINT_WORD byte_offset, UINT_16 v )
 {
   *BVEC_ACCESS( bvec, byte_offset, "write-unsigned-16", UINT_16 ) = v;
 }
 
-void bvec_write_int16(  obj bvec, UINT_32 byte_offset, INT_16 v )
+void bvec_write_int16(  obj bvec, UINT_WORD byte_offset, INT_16 v )
 {
   *BVEC_ACCESS( bvec, byte_offset, "write-signed-16", INT_16 ) = v;
 }
 
-void bvec_write_int32(  obj bvec, UINT_32 byte_offset, INT_32 v )
+void bvec_write_int32(  obj bvec, UINT_WORD byte_offset, INT_32 v )
 {
   *BVEC_ACCESS( bvec, byte_offset, "write-signed-32", INT_32 ) = v;
 }
 
-void bvec_write_int64(  obj bvec, UINT_32 byte_offset, INT_64 v )
+void bvec_write_int64(  obj bvec, UINT_WORD byte_offset, INT_64 v )
 {
   *BVEC_ACCESS( bvec, byte_offset, "write-signed-64", INT_64 ) = v;
 }
 
-void bvec_write_ieee32(  obj bvec, UINT_32 byte_offset, IEEE_32 v )
+void bvec_write_ieee32(  obj bvec, UINT_WORD byte_offset, IEEE_32 v )
 {
   *BVEC_ACCESS( bvec, byte_offset, "write-ieee-32", IEEE_32 ) = v;
 }
 
-void bvec_write_ieee64(  obj bvec, UINT_32 byte_offset, IEEE_64 v )
+void bvec_write_ieee64(  obj bvec, UINT_WORD byte_offset, IEEE_64 v )
 {
   *BVEC_ACCESS( bvec, byte_offset, "write-ieee-64", IEEE_64 ) = v;
 }
@@ -351,7 +351,7 @@ int rs_relocate_objects( obj tbl )
 
 struct item_ent { 
   obj item; 
-  UINT_32 offset; 
+  UINT_WORD offset; 
 };
 
 struct all_bucket {
@@ -366,7 +366,7 @@ struct all_list {
   obj  seek;
 };
 
-static void add_to_list( void *info, obj item, UINT_32 offset )
+static void add_to_list( void *info, obj item, UINT_WORD offset )
 {
   struct all_list *list = (struct all_list *)info;
   struct all_bucket *buck;
@@ -406,7 +406,7 @@ static int check_1_ptrs( void *info, void *ptr )
   if (CLASS_GVEC_P(p->pob_class))
     {
       obj *s = (obj *)(p+1);
-      UINT_32 i;
+      UINT_WORD i;
 
       for (i=0; i<p->pob_size; i+=SLOT(1))
 	{
@@ -543,7 +543,7 @@ obj clone( obj from )
 obj clone2( obj from, obj new_class )
 {
 obj htype, the_class, newobj = FALSE_OBJ;
-UINT_32 length, i;
+UINT_WORD length, i;
 
     if (!OBJ_ISA_PTR(from))
       scheme_error( "clone2: ~s not a heap object", 1, from );
@@ -590,12 +590,12 @@ UINT_32 length, i;
  *   default allocation implementation  
  */
 
-obj default_alloc_obj( AllocArea *area, obj obj_class, UINT_32 bytes )
+obj default_alloc_obj( AllocArea *area, obj obj_class, UINT_WORD bytes )
 {
   return alloc( bytes, obj_class );
 }
 
-obj make_gvec( obj the_class, UINT_32 size, obj fill )
+obj make_gvec( obj the_class, UINT_WORD size, obj fill )
 {
   obj item = alloc( size, the_class );
 
@@ -616,7 +616,7 @@ obj make_gvec( obj the_class, UINT_32 size, obj fill )
 
 obj subvector( obj vec, obj start, obj end )
 {
-  UINT_32 k;
+  UINT_WORD k;
   obj result, len;
 
   assert( VECTOR_P(vec) );
@@ -643,12 +643,12 @@ obj subvector( obj vec, obj start, obj end )
   return result;
 }
 
-obj alloc_in_area( AllocArea *area, obj the_class, UINT_32 size )
+obj alloc_in_area( AllocArea *area, obj the_class, UINT_WORD size )
 {
   return area->allocfn( area, the_class, size );
 }
 
-obj make_gvec_in_area( obj area, obj the_class, UINT_32 size, obj fill )
+obj make_gvec_in_area( obj area, obj the_class, UINT_WORD size, obj fill )
 {
   obj item;
 
@@ -683,7 +683,7 @@ obj make_gvec_in_area( obj area, obj the_class, UINT_32 size, obj fill )
   return item;
 }
 
-obj make_bvec_in_area( obj in_area, obj the_class, UINT_32 size, UINT_8 fill )
+obj make_bvec_in_area( obj in_area, obj the_class, UINT_WORD size, UINT_8 fill )
 {
   obj item;
 
@@ -701,7 +701,7 @@ obj make_bvec_in_area( obj in_area, obj the_class, UINT_32 size, UINT_8 fill )
  *  called from smemory.ci:alloc()
  */
 
-void rs_profile_alloc( obj the_class, UINT_32 bytes )
+void rs_profile_alloc( obj the_class, UINT_WORD bytes )
 {
   rs_profile1( loading_image
 	      ? "<*from-system-image*>"

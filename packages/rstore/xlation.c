@@ -38,7 +38,7 @@ struct LocationRef create_LR_on_page( RStore *in_store,
   lr.base_page_num = vmpr->ref.base_page_num;
   lr.nth_page = vmpr->ref.nth_page;
   lr.first = vmpr->ref.first;
-  lr.offset = VAL(item) - (UINT_32)vmpr->mem_address;
+  lr.offset = VAL(item) - (UINT_WORD)vmpr->mem_address;
   lr.indirect = 0;
   return lr;
 }
@@ -115,7 +115,7 @@ struct LocationRef create_LR_first( RStore *in_store, obj item )
   lr.base_page_num = vmpr->ref.base_page_num;
   lr.nth_page = vmpr->ref.nth_page;
   lr.first = vmpr->ref.first;
-  lr.offset = VAL(item) - (UINT_32)vmpr->mem_address;
+  lr.offset = VAL(item) - (UINT_WORD)vmpr->mem_address;
   lr.indirect = 0;
   return lr;
 }
@@ -174,7 +174,7 @@ obj translate_LR( RStore *in_store, struct LocationRef lr )
 		       int2fx( lr.offset ) );
 
 	}
-      return OBJ( (UINT_32)vmpr->mem_address + lr.offset );
+      return OBJ( (UINT_WORD)vmpr->mem_address + lr.offset );
     }
 }
 
@@ -191,7 +191,7 @@ obj map_pers_to_local( struct VMPageRecord **prt, obj item )
 	}
 	else
 	{
-	  UINT_32 val;
+	  UINT_WORD val;
 	  UINT_16 offset = VAL(item) & 0xFFFF;
 
 	  /* [CR 600] special hack to read rstores corrupted with 
@@ -201,7 +201,7 @@ obj map_pers_to_local( struct VMPageRecord **prt, obj item )
 	  if (offset == 0x3)
 	    offset = 0x2003;
 
-	  val = (UINT_32)pr->mem_address + offset;
+	  val = (UINT_WORD)pr->mem_address + offset;
 	  return OBJ(val);
 	}
     }
@@ -229,7 +229,7 @@ void mk_persistent_addr( RStore *store,
 	  scheme_error( "transient->persistent: indirect pointers not supported: ~s", 1, item );
 	}
       pa->base_page_num = vmpr->ref.base_page_num;
-      pa->offset = OBJ(VAL(item)-(UINT_32)vmpr->mem_address);
+      pa->offset = OBJ(VAL(item)-(UINT_WORD)vmpr->mem_address);
       pa->nth_page = vmpr->ref.nth_page;
     }
   else

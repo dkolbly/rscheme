@@ -22,15 +22,15 @@ int flock( int fd, int style );
 
 int fsync( int fd );
 
-static struct LSS_Record *find_entry( LSS_V2 *lss, UINT_32 rec_num );
+static struct LSS_Record *find_entry( LSS_V2 *lss, UINT_WORD rec_num );
 
 #define NUM_CAPACITIES  (9)
 
-static UINT_32 index_capacities[NUM_CAPACITIES] =
+static UINT_WORD index_capacities[NUM_CAPACITIES] =
 	{11, 71, 541, 1223, 2741, 6133, 13499, 29443, 63809};
 
 
-static UINT_32 next_higher_capacity( UINT_32 old_cap )
+static UINT_WORD next_higher_capacity( UINT_WORD old_cap )
 {
 unsigned i;
 
@@ -51,7 +51,7 @@ unsigned i;
     return ((old_cap * 3) / 2) | 15;
 }
 
-static void alloc_new_index( LSS_V2 *lss, UINT_32 new_cap )
+static void alloc_new_index( LSS_V2 *lss, UINT_WORD new_cap )
 {
   lss->index_capacity = new_cap;
   lss->index = ALLOCN( struct LSS_Record, new_cap );
@@ -64,7 +64,7 @@ static void alloc_new_index( LSS_V2 *lss, UINT_32 new_cap )
 static void increase_index_capacity( LSS_V2 *lss )
 {
   struct LSS_Record *src, *old_index;
-  UINT_32 i, old_count, spotted, new_cap, old_cap;
+  UINT_WORD i, old_count, spotted, new_cap, old_cap;
 
   /* save the old index */
   
@@ -189,10 +189,10 @@ static UINT_8 hash_permutation[256] = {
 206, 232, 173, 183, 51, 199, 196, 190, 248, 209, 7, 111, 90, 202, 13,
 189, 69, 195, 60, 28, 92, 254, 83, 187, 138, 194, 123, 77, 18 };
 
-static struct LSS_Record *find_entry( LSS_V2 *lss, UINT_32 rec_num )
+static struct LSS_Record *find_entry( LSS_V2 *lss, UINT_WORD rec_num )
 {
 struct LSS_Record *p;
-UINT_32 i;
+UINT_WORD i;
 
     /* hash */
 
@@ -244,8 +244,8 @@ UINT_32 i;
     }
 }
 
-static void do_writev( LSS_V2 *lss, struct iovec *vec, int nv, UINT_32 rec,
-		       UINT_32 tot_len )
+static void do_writev( LSS_V2 *lss, struct iovec *vec, int nv, UINT_WORD rec,
+		       UINT_WORD tot_len )
 {
   int n;
   
@@ -271,7 +271,7 @@ static void do_writev( LSS_V2 *lss, struct iovec *vec, int nv, UINT_32 rec,
     }
 }
 
-static void do_write( LSS_V2 *lss, void *data, UINT_32 bytes, UINT_32 rec )
+static void do_write( LSS_V2 *lss, void *data, UINT_WORD bytes, UINT_WORD rec )
 {
   struct iovec v[1];
 
@@ -280,7 +280,7 @@ static void do_write( LSS_V2 *lss, void *data, UINT_32 bytes, UINT_32 rec )
   do_writev( lss, v, 1, rec, bytes );
 }
 
-static void lssi_writev( LSS *gp, UINT_32 rec, zipbuf *vec, 
+static void lssi_writev( LSS *gp, UINT_WORD rec, zipbuf *vec, 
 			 zip_algorithm *use )
 {
   LSS_V2 *lss = (LSS_V2 *)gp;
@@ -312,7 +312,7 @@ static void lssi_writev( LSS *gp, UINT_32 rec, zipbuf *vec,
       struct iovec temp[20];
       struct LSS_Record *r = find_entry( lss, rec );
       int n, fill;
-      UINT_32 bytes = 0;
+      UINT_WORD bytes = 0;
       static char zeros[3] = { 0, 0, 0 };
 
       r->offset = lseek( lss->fd, 0, SEEK_END );
@@ -339,7 +339,7 @@ static void lssi_writev( LSS *gp, UINT_32 rec, zipbuf *vec,
     }
 }
 
-static LSSAccess *lssi_read_access( LSS *gp, UINT_32 record_num )
+static LSSAccess *lssi_read_access( LSS *gp, UINT_WORD record_num )
 {
   LSS_V2 *lss = (LSS_V2 *)gp;
   LSSAccess *a = ALLOC( LSSAccess ); /* could make this cheaper ... */
@@ -402,12 +402,12 @@ static void lssi_read_release( LSS *gp, LSSAccess *a )
 }
 
 
-static UINT_32 lssi_commit( LSS *gp, int flag )
+static UINT_WORD lssi_commit( LSS *gp, int flag )
 {
   LSS_V2 *lss = (LSS_V2 *)gp;
 
   void *client_info = lss->rec0;
-  UINT_32 client_len = lss->rec0_len;
+  UINT_WORD client_len = lss->rec0_len;
 
   char temp[512];
   
@@ -475,7 +475,7 @@ static UINT_32 lssi_commit( LSS *gp, int flag )
 
 
 #if 0
-void *lss_get_client_commit_info( LSS *lss, UINT_32 *len )
+void *lss_get_client_commit_info( LSS *lss, UINT_WORD *len )
 {
   if (len)
     *len = lss->last_commit.client_info_len;
@@ -489,12 +489,12 @@ void lss_get_lss_commit_info( LSS *lss, commit_info_t *ci )
 #endif
 
 
-static UINT_32 *lssi_get_index( LSS *gp, UINT_32 *cnt )
+static UINT_WORD *lssi_get_index( LSS *gp, UINT_WORD *cnt )
 {
   LSS_V2 *lss = (LSS_V2 *)gp;
 
-  UINT_32 *ix = ALLOCN( UINT_32, 1 + (lss->index_count) );
-  UINT_32 i, j = 0;
+  UINT_WORD *ix = ALLOCN( UINT_WORD, 1 + (lss->index_count) );
+  UINT_WORD i, j = 0;
   
   for (i=0; i<lss->index_capacity; i++)
     {
@@ -511,7 +511,7 @@ static UINT_32 *lssi_get_index( LSS *gp, UINT_32 *cnt )
   return ix;
 }
 
-static void lssi_get_info( LSS *gp, UINT_32 rec, struct LSSRecordInfo *info )
+static void lssi_get_info( LSS *gp, UINT_WORD rec, struct LSSRecordInfo *info )
 {
   LSS_V2 *lss = (LSS_V2 *)gp;
   if (rec == 0)
@@ -532,7 +532,7 @@ static void lssi_get_info( LSS *gp, UINT_32 rec, struct LSSRecordInfo *info )
 
 
 static void lssi_raw_write( LSS *generic_ptr,
-			    UINT_32 recnum,
+			    UINT_WORD recnum,
 			    void *data,
 			    size_t unz_len,
 			    zip_algorithm *used,
@@ -543,7 +543,7 @@ static void lssi_raw_write( LSS *generic_ptr,
 
 static size_t lssi_copy_record( LSS *generic_ptr,
 			        LSS *dest,
-			        UINT_32 recnum )
+			        UINT_WORD recnum )
 {
   lssi_signal_error( generic_ptr, LSSERR_NOT_IMPL, "" );
   return 0;
@@ -555,7 +555,7 @@ LSS *lss_open( const char *path, int mode,
 	       void *info,
 	       off_t CR_offset )
 */
-LSS *lssv2_open( const char *file, int fd, int writable, UINT_32 CR_offset )
+LSS *lssv2_open( const char *file, int fd, int writable, UINT_WORD CR_offset )
 {
   LSS_V2 *s;
   commit_info_t x;
@@ -589,9 +589,9 @@ static const char *lssi_filename( LSS *lss, int vol_num )
   return "unknown:lss-v2";
 }
 
-static UINT_32 lssi_find_vrecord( LSS *generic_ptr, unsigned mask, int pass )
+static UINT_WORD lssi_find_vrecord( LSS *generic_ptr, unsigned mask, int pass )
 {
-  return ~(UINT_32)0;
+  return ~(UINT_WORD)0;
 }
 
 static int lssi_delete( LSS *generic_ptr, unsigned rec )
@@ -600,7 +600,7 @@ static int lssi_delete( LSS *generic_ptr, unsigned rec )
 }
 
 static int lssi_alloc_recs( LSS *generic_ptr, unsigned minr, unsigned cnt,
-                            UINT_32 *rec )
+                            UINT_WORD *rec )
 {
   return -EINVAL;
 }

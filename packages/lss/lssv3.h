@@ -8,10 +8,10 @@
 #define REALLOCN(v,t,n) ((v) = (t *)realloc( (v), sizeof(t) * (n) ))
 
 struct LSSRecordHeader {
-  UINT_32   magic;
-  UINT_32   recnum;         /* typ. use depends on record type */
-  UINT_32   space_word;     /* size in granules + compression alg. # */
-  UINT_32   length;         /* uncompressed size in bytes */
+  UINT_WORD   magic;
+  UINT_WORD   recnum;         /* typ. use depends on record type */
+  UINT_WORD   space_word;     /* size in granules + compression alg. # */
+  UINT_WORD   length;         /* uncompressed size in bytes */
 };
 
 /*  A `space' word contains low four bits which specify the
@@ -35,10 +35,10 @@ struct LSSRecordHeader {
 #define MAX_ZIP_ALGORITHMS                     (16) /* includes 0=null */
 
 struct LSSSegmentTrailer {
-  UINT_32   magic;
-  UINT_32   length;         /* including trailer, ie a multiple of IO_SIZE */
-  UINT_32   trailer_space_w;/* 16 */
-  UINT_32   trailer_len;    /* 0 */
+  UINT_WORD   magic;
+  UINT_WORD   length;         /* including trailer, ie a multiple of IO_SIZE */
+  UINT_WORD   trailer_space_w;/* 16 */
+  UINT_WORD   trailer_len;    /* 0 */
 };
 
 #define HEADER_SIZE  (sizeof( struct LSSRecordHeader ))
@@ -72,9 +72,9 @@ struct LSSSegmentTrailer {
 
 struct IOBuf {
   UINT_8        *base, *ptr, *limit;
-  UINT_32       num_accesses;           /* # currently open accesses */
-  UINT_32       base_offset;            /* in bytes */
-  UINT_32       vol_base;               /* volume # encoded as 0-locator */
+  UINT_WORD       num_accesses;           /* # currently open accesses */
+  UINT_WORD       base_offset;            /* in bytes */
+  UINT_WORD       vol_base;               /* volume # encoded as 0-locator */
   LSSAccess     *last_access;
 };
 
@@ -106,7 +106,7 @@ struct IOBuf {
 struct LSSVolume {
   int                filedes;
   int                flags;     /* so far, only LSS_RDWR defined */
-  UINT_32            cr_offset;
+  UINT_WORD            cr_offset;
   UINT_64            serial_num;
   char              *file;
   struct IOBuf      *auxbuf;   /* auxillary output buffer for compaction */
@@ -125,19 +125,19 @@ struct LSSVolume {
     index line.  Something like:
 
     struct LSSIndexLinePtr {
-      UINT_32  at;
-      UINT_32  line_key;
+      UINT_WORD  at;
+      UINT_WORD  line_key;
     };
 */
 
 #define INDEX_LINE_SIZE  (64)
 
 struct LSSIndexEntries {
-  UINT_32    entry[INDEX_LINE_SIZE];
+  UINT_WORD    entry[INDEX_LINE_SIZE];
 };
 
 struct LSSIndexLine {
-  UINT_32                 line_key; /* stored in header's recnum */
+  UINT_WORD                 line_key; /* stored in header's recnum */
   struct LSSIndexEntries  entries;
 };
 
@@ -205,9 +205,9 @@ struct LSSIndexLine {
 ========================================================================*/
 
 struct MasterIndexEntry {
-  UINT_32   line_key;
-  UINT_32   line_offset;     /* really a LOCATOR */
-  UINT_32   vol_flags;
+  UINT_WORD   line_key;
+  UINT_WORD   line_offset;     /* really a LOCATOR */
+  UINT_WORD   vol_flags;
 };
 
 #define VOLFLAG_VOL(k)      (1<<(k))
@@ -215,8 +215,8 @@ struct MasterIndexEntry {
 #define VOLFLAG_HAS_FREE    (1<<17)     /* cache line has a free entry */
 
 struct MasterIndexEntryNOVF {
-  UINT_32   line_key;
-  UINT_32   line_offset;
+  UINT_WORD   line_key;
+  UINT_WORD   line_offset;
 };
 
 typedef struct IndexEntry {
@@ -231,30 +231,30 @@ typedef struct IndexEntry {
 #define NUM_BOOKMARKS (10)
 
 struct LSSCommitRecord {
-  UINT_32    magic;             /* 1st 4 words look like a record header */
-  UINT_32    generation;
-  UINT_32    cr_space_w;
-  UINT_32    cr_length;         /* 0 */
+  UINT_WORD    magic;             /* 1st 4 words look like a record header */
+  UINT_WORD    generation;
+  UINT_WORD    cr_space_w;
+  UINT_WORD    cr_length;         /* 0 */
 
   UINT_64    commit_time_ms;
 
-  UINT_32    minor_version;     /* a potentially useful minor rev. check */
-  UINT_32    prev_cr_at;
-  UINT_32    self_cr_at;
+  UINT_WORD    minor_version;     /* a potentially useful minor rev. check */
+  UINT_WORD    prev_cr_at;
+  UINT_WORD    self_cr_at;
 
   /**  information about the index lines   **/
 
-  UINT_32    mix_cnt;        /* # entries in MIDX table */
-  UINT_32    mix_offset;     /* offset of MIDX table (0==>write it out) */
+  UINT_WORD    mix_cnt;        /* # entries in MIDX table */
+  UINT_WORD    mix_offset;     /* offset of MIDX table (0==>write it out) */
 
   int        vh_fuel;           /* amount of fuel left for volume header */
 
   /**  information about the index diffs   **/
 
-  UINT_32    num_diffs;
+  UINT_WORD    num_diffs;
   struct {
-    UINT_32    diff_recnum;
-    UINT_32    diff_offset;
+    UINT_WORD    diff_recnum;
+    UINT_WORD    diff_offset;
   } diffs[MAX_DIFFS];
 
   /*   bookmarks are links to _other_ commit records.
@@ -263,7 +263,7 @@ struct LSSCommitRecord {
    *   reachable via any of these bookmarks.
    */
     
-  UINT_32      bookmarks[NUM_BOOKMARKS];
+  UINT_WORD      bookmarks[NUM_BOOKMARKS];
 };
 
 #define CR_SPACE ROUND_UP( sizeof( struct LSSCommitRecord ) )
@@ -276,16 +276,16 @@ typedef struct LSS_V3 {
   struct LSSSegmentTrailer *trailer;        /* at the end of `trailing_buf' */
 
   IndexEntry           *mindex;
-  UINT_32               mindex_cap;    /* size of hash table */
+  UINT_WORD               mindex_cap;    /* size of hash table */
 
   /* taken from the volume header, used to determine
    * when to update the volume header
    */
-  UINT_32               vh_last_cr_at;
-  UINT_32               vh_last_cr_generation;
+  UINT_WORD               vh_last_cr_at;
+  UINT_WORD               vh_last_cr_generation;
 
   int                num_vols;
-  UINT_32            tip_base;  /* base locator */
+  UINT_WORD            tip_base;  /* base locator */
   struct LSSVolume  *tip_vol;   /* may not be the last volume, in LSS_V3X */
 
   struct {
@@ -312,21 +312,21 @@ typedef struct LSS_V3 {
 
 struct LSSVolumeHeader {
 
-  UINT_32    vol_number;
-  UINT_32    num_vols;
-  UINT_32    vh_generation;
-  UINT_32    last_cr_at;        /* where to start looking for last CR */
-  UINT_32    last_cr_generation;
+  UINT_WORD    vol_number;
+  UINT_WORD    num_vols;
+  UINT_WORD    vh_generation;
+  UINT_WORD    last_cr_at;        /* where to start looking for last CR */
+  UINT_WORD    last_cr_generation;
   UINT_64    vol_create_time_ms;/* creation time (Java-style, 64 bit ms) */
 
-  UINT_32    zip_alg_at[MAX_ZIP_ALGORITHMS-1]; /* [0] is not stored */
+  UINT_WORD    zip_alg_at[MAX_ZIP_ALGORITHMS-1]; /* [0] is not stored */
 
   struct {
-    UINT_32  vol_file_at;       /* locator to volume filename */
-    UINT_32  cr_offset;         /* CR offset in that volume */
+    UINT_WORD  vol_file_at;       /* locator to volume filename */
+    UINT_WORD  cr_offset;         /* CR offset in that volume */
     UINT_64  vol_serial_num;    /* serial number */
-    UINT_32  spare1;
-    UINT_32  spare2;
+    UINT_WORD  spare1;
+    UINT_WORD  spare2;
   } vol_info[MAX_VOLUMES];
 };
 

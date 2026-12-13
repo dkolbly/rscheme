@@ -253,7 +253,7 @@ static rs_bool flush_buffer( struct OutputCursor *c, rs_bool wflush )
 /* q_big_write() allows writing a substring of a larger string */
 
 static void q_big_write( struct OutputCursor *c, 
-			 obj str, UINT_8 *ptr, UINT_32 len )
+			 obj str, UINT_8 *ptr, UINT_WORD len )
 {
   obj from, to;
 
@@ -289,7 +289,7 @@ static void q_big_write( struct OutputCursor *c,
  */
 
 static void write_bytes_ov( struct OutputCursor *c, 
-			    obj str, UINT_8 *ptr, UINT_32 len )
+			    obj str, UINT_8 *ptr, UINT_WORD len )
 {
   if (len >= GET_BLOCK_SIZE(c->port))
     {
@@ -333,7 +333,7 @@ static void write_bytes_ov( struct OutputCursor *c,
     }
   else
     {
-      UINT_32 m = c->lim - c->ptr;
+      UINT_WORD m = c->lim - c->ptr;
 
       do {
 	/* `m' is the space we have before the end of the buffer;
@@ -373,7 +373,7 @@ static void write_bytes_ov( struct OutputCursor *c,
 }
 
 static _rs_inline void write_bytes( struct OutputCursor *c, 
-                                    obj str, UINT_8 *ptr, UINT_32 len )
+                                    obj str, UINT_8 *ptr, UINT_WORD len )
 {
   if (c->flush == LOOK_FOR_NL) {
     if (memchr( ptr, '\n', len )) {
@@ -415,7 +415,7 @@ static _rs_inline void write_byte( struct OutputCursor *c, UINT_8 ch )
 
 static void c_writev( struct OutputCursor *c, obj vec )
 {
-  UINT_32 i;
+  UINT_WORD i;
 
   for (i=0; i<SIZEOF_PTR(vec); i+=SLOT(1))
     {

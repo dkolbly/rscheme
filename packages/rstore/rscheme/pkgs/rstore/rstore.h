@@ -34,7 +34,7 @@ obj rstore_scan_pob( RStore *store, obj ptr, obj other_failures,
 */
 
 struct VMPageRecord *register_indirect_page( RStore *store,
-					     UINT_32 page_num,
+					     UINT_WORD page_num,
 					     obj itemv );
 
 void write_indirect_page_data( RStore *store,
@@ -83,7 +83,7 @@ int parea_dealloc_lr( RStore *store,
  */
 
 struct LocationRef {
-  UINT_32         base_page_num;
+  UINT_WORD         base_page_num;
   UINT_16         nth_page;
   unsigned        first : 1;
   unsigned        indirect : 1;
@@ -92,7 +92,7 @@ struct LocationRef {
 
 struct PAddrVec {
   RStore               *owner;
-  UINT_32               spare;  /* align to 64-bit boundary */
+  UINT_WORD               spare;  /* align to 64-bit boundary */
   struct LocationRef    vec[1];
 };
 

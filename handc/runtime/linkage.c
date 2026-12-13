@@ -46,7 +46,7 @@ void install_module( struct module_descr *new_module )
   unsigned i, n, x;
 
   new_module->name_hash = h;
-  x = ((UINT_32)fx2int(h)) % UNIT_HASHDIR_SIZE;
+  x = ((UINT_WORD)fx2int(h)) % UNIT_HASHDIR_SIZE;
 
   new_module->next = unit_hashdir[x];
   unit_hashdir[x] = new_module;
@@ -67,7 +67,7 @@ static struct module_descr *find_module1( const char *module )
   unsigned x;
   obj h = raw_bytes_hash( module, strlen(module) );
 
-  x = ((UINT_32)fx2int(h)) % UNIT_HASHDIR_SIZE;
+  x = ((UINT_WORD)fx2int(h)) % UNIT_HASHDIR_SIZE;
 
   for (m=unit_hashdir[x]; m; m=m->next)
     {

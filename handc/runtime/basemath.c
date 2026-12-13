@@ -639,7 +639,7 @@ static long int bignum_to_int( mpz_t a )
 static obj bignum_compact(mpz_t a)
 {
     INT_64 b;
-    UINT_32 c;
+    UINT_WORD c;
 
     if(abs(a[0]._mp_size) > 64/mp_bits_per_limb)
       return mpz_to_bignum(a);
@@ -1290,11 +1290,11 @@ double basic_raw_float_conv( obj a )
 }
 
 
-UINT_32 basic_raw_uint_conv( obj a )
+UINT_WORD basic_raw_uint_conv( obj a )
 {
   if (FIXNUM_P(a)) {
     if (FX_LT( a, ZERO )) {
-      scheme_error( "fixnum value ~s is negative, not a valid UINT_32", 1, a );
+      scheme_error( "fixnum value ~s is negative, not a valid UINT_WORD", 1, a );
     }
     return fx2int( a );
   } else if (LONG_INT_P( a )) {
@@ -1302,7 +1302,7 @@ UINT_32 basic_raw_uint_conv( obj a )
     if ((p->digits[0] == 0) && (p->digits[1] == 0)) {
       return (p->digits[2] << 16) + p->digits[3];
     } else {
-      scheme_error( "longint value ~s is not a valid UINT_32", 1, a );
+      scheme_error( "longint value ~s is not a valid UINT_WORD", 1, a );
     }
 #if FULL_NUMERIC_TOWER
   } else if (BIGNUM_P( a )) {
@@ -1313,7 +1313,7 @@ UINT_32 basic_raw_uint_conv( obj a )
     
     cmp = mpz_sgn( z );
     if (cmp < 0) {
-      scheme_error( "bignum value ~s is negative, not a valid UINT_32", 1, a );
+      scheme_error( "bignum value ~s is negative, not a valid UINT_WORD", 1, a );
     }
     if (cmp == 0) {
       return 0;
@@ -1321,12 +1321,12 @@ UINT_32 basic_raw_uint_conv( obj a )
     
     cmp = mpz_cmp_ui( z, 0xFFFFFFFFUL );
     if (cmp > 0) {
-      scheme_error( "bignum value ~s is too big for a UINT_32", 1, a );
+      scheme_error( "bignum value ~s is too big for a UINT_WORD", 1, a );
     }
     return mpz_get_ui( z );
 #endif
   } else {
-    scheme_error( "non-basic-integer value ~s is not a valid UINT_32", 1, a );
+    scheme_error( "non-basic-integer value ~s is not a valid UINT_WORD", 1, a );
   }
   return 0;
 }

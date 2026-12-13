@@ -36,11 +36,11 @@ void init_stack_cache( void )
 
 void flush_stack_cache( void )
 {
-UINT_32 cr = VAL(continuation_reg);
+UINT_WORD cr = VAL(continuation_reg);
 #define x  ((obj *)(cr-POINTER_TAG))
 obj n, prev, next, first;
 rs_bool more;
-UINT_32 i, size_in_bytes;
+UINT_WORD i, size_in_bytes;
 
     if (!in_stack_cache(continuation_reg))
 	return; /* nothing to do... already a real object */
@@ -114,7 +114,7 @@ UINT_32 i, size_in_bytes;
 unsigned get_partcont_size( obj cro )
 {
 #define x ((obj *)(cr - POINTER_TAG))
-  UINT_32 cr = VAL(cro), size_in_bytes, next;
+  UINT_WORD cr = VAL(cro), size_in_bytes, next;
   unsigned n;
 
   if (cr < cache_upper_limit && cr >= cache_lower_limit) {
@@ -143,7 +143,7 @@ int process_stack_roots( process_root_fn *fn, void *info )
 {
 obj *p;
 obj item, *stop;
-UINT_32 cr = VAL(continuation_reg);
+UINT_WORD cr = VAL(continuation_reg);
 int rc;
 
     p = (obj *)(cache_upper_limit - POINTER_TAG);

@@ -48,8 +48,8 @@ struct swiz_mode_handler {
   /* Pass I on the write side */
   void (*trav_notice)( struct swiz_mode_handler *self,
 		       struct PHeapHdr *hdr,
-		       void *src, UINT_32 from_start, 
-		       UINT_32 len,
+		       void *src, UINT_WORD from_start, 
+		       UINT_WORD len,
 		       struct Scanning *info,
 		       void (*notice_obj)( struct Scanning *info, 
 					   obj *ref ) );
@@ -57,8 +57,8 @@ struct swiz_mode_handler {
   /* Pass II on the write side */
   void (*trav_write)( struct swiz_mode_handler *self,
 		      struct PHeapHdr *hdr,
-		      void *src, UINT_32 from_start, 
-		      UINT_32 len,
+		      void *src, UINT_WORD from_start, 
+		      UINT_WORD len,
 		      void *info,
 		      void (*unswiz_and_compress)( void *info, obj ref ) );
 
@@ -66,11 +66,11 @@ struct swiz_mode_handler {
   void (*swizzle)( struct swiz_mode_handler *self,
 		   RStore *store,
 		   struct PHeapHdr *hdr,
-		   UINT_32 *dst,
-		   UINT_32 from_start,
-		   UINT_32 N,
+		   UINT_WORD *dst,
+		   UINT_WORD from_start,
+		   UINT_WORD N,
 		   void *info,
-		   UINT_32 (*get_word)( void *info ),
+		   UINT_WORD (*get_word)( void *info ),
 		   obj (*get_obj)( void *info ) );
 
   /* misc. */

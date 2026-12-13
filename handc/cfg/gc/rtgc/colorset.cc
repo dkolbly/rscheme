@@ -66,7 +66,7 @@ color_set::color_set(int gen_num, int size_class_num) {
 
    my_object_manager = new object_manager(0,size_class);
 
-   UINT_32 object_size = 1 << size_class;
+   UINT_WORD object_size = 1 << size_class;
    // This size is set to the maximum object size including the header.
    size = object_size;
    my_generation = gen_num;
@@ -504,7 +504,7 @@ void color_set::sanity_check() {
 // This routine allocates space from a free page for one object
 // by linking the object into the appropriate freelist.
 
-void color_set::allocate_one_object(UINT_32 object_size)
+void color_set::allocate_one_object(UINT_WORD object_size)
 {
    gc_object_base *cur_obj, *start;
 
@@ -563,9 +563,9 @@ void color_set::allocate_one_object(UINT_32 object_size)
 
 void color_set::snarf_more_memory()
 {
-   UINT_32 i;
+   UINT_WORD i;
    char *memory_area;
-   UINT_32 object_size = 1 << size_class;
+   UINT_WORD object_size = 1 << size_class;
    INT_32 num_objects_snarfed;
 
    if (object_size > GC_PAGE_SIZE) {

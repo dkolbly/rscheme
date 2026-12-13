@@ -5,30 +5,30 @@
 
 struct FASL_Header {
   UINT_8      skip[128];
-  XUINT_32    image_magic;       /* 'RSfz' */
-  XUINT_32    fasl_version;
+  UINT_32    image_magic;       /* 'RSfz' */
+  UINT_32    fasl_version;
   UINT_16     for_arch;
   UINT_16     fasl_magic_2;
   UINT_16     spare;
 
-  UINT_32     build_date;
-  UINT_32     total_size;
+  UINT_WORD     build_date;
+  UINT_WORD     total_size;
   void       *pre_loaded_at;
   
   void      **root_list;
-  UINT_32     num_roots;
+  UINT_WORD     num_roots;
   
   /* alloc areas are chained together through their ALLOCFN ptr */
   
   AllocArea  *first_alloc_area;
   
   struct FASL_ModuleHdr *module_header_table;
-  UINT_32     num_modules;
+  UINT_WORD     num_modules;
   
   IRC_Heap   *heap;  /* stored heap */
 
   /* needs 32-bit insns even on Alpha */
-  XUINT_32     stub_proc[32];
+  UINT_32     stub_proc[32];
 };
 
 /*
@@ -53,8 +53,8 @@ struct FASL_ModuleHdr {
 };
 
 struct FASL_PartHdr {
-    UINT_32  stub_part_flag;   /* == STUB_PART_TAG */
-    UINT_32  part_tag;
+    UINT_WORD  stub_part_flag;   /* == STUB_PART_TAG */
+    UINT_WORD  part_tag;
     unsigned  num_fns;
     struct FASL_UnswizzledFnDescr *fnds;
     struct FASL_ModuleHdr *container;

@@ -21,14 +21,14 @@
 #include <rscheme/linktype.h>
 #include "saveimg.h"
 
-#define ROUND_UP(n) (((n) + sizeof(XUINT_32) - 1) & (~(sizeof(XUINT_32)-1)))
+#define ROUND_UP(n) (((n) + sizeof(UINT_32) - 1) & (~(sizeof(UINT_32)-1)))
 
 #define XNAME_INDEX(xn)  ((VAL(xn) - POINTER_TAG) >> PRIMARY_TAG_SIZE)
 
 #define DEBUG_SAVE  0  /* define to 1 for some trace info */
 
 typedef struct {
-  XUINT_32 val;
+  UINT_32 val;
 } xobj;
 
 static xobj mk_xobj( obj a )
@@ -39,13 +39,13 @@ static xobj mk_xobj( obj a )
 }
 
 #define XOBJ(o) mk_xobj(o)
-#define XINT(v) ((XUINT_32)(v))
+#define XINT(v) ((UINT_32)(v))
 
 static obj *ref_str_tbl;
 static struct file_header hdr;
-static UINT_32 num_objects;
-static UINT_32 known_num_objects;
-static UINT_32 ref_str_tbl_size;
+static UINT_WORD num_objects;
+static UINT_WORD known_num_objects;
+static UINT_WORD ref_str_tbl_size;
 
 /************************************************************************
  **
@@ -57,14 +57,14 @@ static char *output_ptr;
 static char *output_buffer;
 static char *output_limit;
 static FILE *output_file;
-static UINT_32 output_bytes_written;
+static UINT_WORD output_bytes_written;
 
-static UINT_32 output_posn( void )
+static UINT_WORD output_posn( void )
 {
   return output_bytes_written + (output_ptr - output_buffer);
 }
 
-static void init_output( FILE *f, UINT_32 len )
+static void init_output( FILE *f, UINT_WORD len )
 {
   output_buffer = output_ptr = (char *)malloc( len );
   output_limit = output_buffer + len;
@@ -72,9 +72,9 @@ static void init_output( FILE *f, UINT_32 len )
   output_bytes_written = 0;
 }
 
-static void output_flush( UINT_32 len )
+static void output_flush( UINT_WORD len )
 {
-  UINT_32 flsh = output_ptr - output_buffer;
+  UINT_WORD flsh = output_ptr - output_buffer;
 
   /*printf( "** flushing %u bytes\n", flsh );*/
   if (flsh && (fwrite( output_buffer, 1, flsh, output_file ) != flsh))
@@ -87,7 +87,7 @@ static void output_flush( UINT_32 len )
   output_ptr = output_buffer;
   if (output_ptr + len > output_limit)
     {
-      UINT_32 elbow_room = len + 1024;
+      UINT_WORD elbow_room = len + 1024;
       free( output_buffer ); /* free+malloc saves the copy in realloc */
       output_buffer = (char *)malloc( elbow_room );
       output_ptr = output_buffer;
@@ -103,7 +103,7 @@ static void output_close( void )
 }
 
 
-static _rs_inline void *output_alloc( UINT_32 len )
+static _rs_inline void *output_alloc( UINT_WORD len )
 {
   if (output_ptr + len <= output_limit)
     {
@@ -147,16 +147,16 @@ static _rs_inline obj unswizzle( obj item )
 
 static void write_part_ref( struct part_descr *pd );
 
-static void *alloc_output_frame( UINT_32 size_in_bytes, 
+static void *alloc_output_frame( UINT_WORD size_in_bytes, 
 				 obj preamble,
 				 enum load1_mode mode )
 {
-  XUINT_32 *p;
-  UINT_32 alen;
+  UINT_32 *p;
+  UINT_WORD alen;
 
-  alen = ROUND_UP( size_in_bytes + 3*sizeof(XUINT_32) );
+  alen = ROUND_UP( size_in_bytes + 3*sizeof(UINT_32) );
 
-  p = (XUINT_32 *)output_alloc( alen );
+  p = (UINT_32 *)output_alloc( alen );
 
   *p++ = HOST_TO_BIG_ENDIAN_32( size_in_bytes );
   *p++ = HOST_TO_BIG_ENDIAN_32( mode );
@@ -171,17 +171,17 @@ static void *alloc_output_frame( UINT_32 size_in_bytes,
  *  in loadimage.c (e.g., see the LOAD1_BIGNUM entry in load_image_file())
  */
 
-static void *alloc_output_frame2( UINT_32 size_in_bytes, 
+static void *alloc_output_frame2( UINT_WORD size_in_bytes, 
                                   obj pre1,
                                   obj pre2,
                                   enum load1_mode mode )
 {
-  XUINT_32 *p;
-  UINT_32 alen;
+  UINT_32 *p;
+  UINT_WORD alen;
 
-  alen = ROUND_UP( size_in_bytes + 4*sizeof(XUINT_32) );
+  alen = ROUND_UP( size_in_bytes + 4*sizeof(UINT_32) );
 
-  p = (XUINT_32 *)output_alloc( alen );
+  p = (UINT_32 *)output_alloc( alen );
 
   *p++ = HOST_TO_BIG_ENDIAN_32( size_in_bytes );
   *p++ = HOST_TO_BIG_ENDIAN_32( mode );
@@ -196,7 +196,7 @@ static void write_gvec( obj gvec, obj orig_class )
 {
 obj *s, *limit;
 xobj *d;
-UINT_32 len;
+UINT_WORD len;
 
     len = SIZEOF_PTR( gvec );
     s = (obj *)PTR_TO_DATAPTR( gvec );
@@ -210,12 +210,12 @@ UINT_32 len;
       *d++ = XOBJ( unswizzle( *s++ ) );
 }
 
-static void write_mixvec( obj mixvec, obj orig_class, UINT_32 nslots )
+static void write_mixvec( obj mixvec, obj orig_class, UINT_WORD nslots )
 {
 obj *s;
 xobj *d;
-UINT_32 i, len, *s_word, *limit_word;
-XUINT_32 *d_word;
+UINT_WORD i, len, *s_word, *limit_word;
+UINT_32 *d_word;
 
     s = (obj *)PTR_TO_DATAPTR( mixvec );
 
@@ -230,9 +230,9 @@ XUINT_32 *d_word;
 
     /* write the rest as an array of 32bits */
 
-    limit_word = (UINT_32 *)(((char *)s) + SIZEOF_PTR(mixvec));
-    s_word = (UINT_32 *)s;
-    d_word = (XUINT_32 *)d;
+    limit_word = (UINT_WORD *)(((char *)s) + SIZEOF_PTR(mixvec));
+    s_word = (UINT_WORD *)s;
+    d_word = (UINT_32 *)d;
 
     while (s_word < limit_word)
 	*d_word++ = HOST_TO_BIG_ENDIAN_32( *s_word++ );
@@ -251,7 +251,7 @@ obj link2;
 struct function_descr *fn;
 obj *s, *limit;
 xobj *d;
-UINT_32 len;
+UINT_WORD len;
 struct function_descr **pfns;
 unsigned i;
 
@@ -335,15 +335,15 @@ unsigned i;
 
 void write_array_32( obj item, obj orig_class )
 {
-UINT_32 *s, *limit, len;
-XUINT_32 *d;
+UINT_WORD *s, *limit, len;
+UINT_32 *d;
 
     len = SIZEOF_PTR( item );
-    s = (UINT_32 *)PTR_TO_DATAPTR( item );
-    limit = (UINT_32 *)(((char *)s) + len);
+    s = (UINT_WORD *)PTR_TO_DATAPTR( item );
+    limit = (UINT_WORD *)(((char *)s) + len);
 
-    len = (len / sizeof(UINT_32)) * sizeof(XUINT_32);
-    d = (XUINT_32 *)alloc_output_frame( len, orig_class, LOAD1_ARRAY32 );
+    len = (len / sizeof(UINT_WORD)) * sizeof(UINT_32);
+    d = (UINT_32 *)alloc_output_frame( len, orig_class, LOAD1_ARRAY32 );
     
     while (s < limit)
 	*d++ = HOST_TO_BIG_ENDIAN_32( *s++ );
@@ -352,7 +352,7 @@ XUINT_32 *d;
 
 void write_array_64( obj item, obj orig_class )
 {
-UINT_32 len;
+UINT_WORD len;
 IEEE_64 *s, *limit, *d;
 
     len = SIZEOF_PTR( item );
@@ -400,7 +400,7 @@ IEEE_64 *s, *limit, *d;
 static void write_string_frame( enum load1_mode mode, obj preamble, obj text )
 {
 void *d;
-UINT_32 len;
+UINT_WORD len;
 
     len = SIZEOF_PTR( text );
     d = alloc_output_frame( len, preamble, mode );
@@ -452,7 +452,7 @@ static void write_bignum( obj item, obj orig_class )
 {
   extern rs_bool loading_image;
   void *d;
-  UINT_32 len;
+  UINT_WORD len;
   obj bigstr;
 
   /* bignum_to_string_obj() is going to allocate a string,
@@ -497,7 +497,7 @@ static void write_part( obj item, obj orig_class )
 static void write_part_ref( struct part_descr *pd )
 {
 char *d;
-UINT_32 len;
+UINT_WORD len;
 
 /* 
  printf( "write_part_ref %s %s %u\n", 
@@ -506,7 +506,7 @@ UINT_32 len;
          (unsigned)pd->tag );
 */
 #ifdef DEBUG_0
-    printf( "Writing part %#x", (UINT_32)pd );
+    printf( "Writing part %#x", (UINT_WORD)pd );
     fflush(stdout);
     printf( " (%s) as %#x\n", pd->name, pd->unswizzled_as );
 #endif /* DEBUG_0 */
@@ -540,7 +540,7 @@ UINT_32 len;
 static void queue_write( SaveQueue *q, 
 			 void (*proc)( obj item, obj orig_class ) )
 {
-  UINT_32 i, n = q->count;
+  UINT_WORD i, n = q->count;
   struct queue_entry *p;
 
   num_objects += n;
@@ -567,7 +567,7 @@ static obj alloc_hash_table( void )
 void hi_init_output( FILE *f,
 		     obj refs_vec, obj ref_names, obj root, 
 		     SaveQueue *used_refs,
-		     UINT_32 n_obj )
+		     UINT_WORD n_obj )
 {
   unsigned i;
 
@@ -591,7 +591,7 @@ void hi_init_output( FILE *f,
       
       if (!EQ(ext_name,int2fx(1)))
 	{
-	  UINT_32 xname = XNAME_INDEX( ext_name );
+	  UINT_WORD xname = XNAME_INDEX( ext_name );
 
 	  assert( OBJ_ISA_PTR(ext_name) );
 	  assert( xname < used_refs->count );
@@ -637,13 +637,13 @@ void hi_done_output( void )
 void hi_output_mode2( enum load2_mode mode2,
 		      SaveQueue **queues, unsigned num_queues )
 {
-  UINT_32 i, cnt = 0;
+  UINT_WORD i, cnt = 0;
   unsigned k;
   xobj *d;
 
   if (!hdr.data_area_length)
     {
-      UINT_32 dalen = output_posn() - FILE_DATA_OFFSET;
+      UINT_WORD dalen = output_posn() - FILE_DATA_OFFSET;
       hdr.data_area_length = HOST_TO_BIG_ENDIAN_32( dalen );
     }
 
@@ -656,7 +656,7 @@ void hi_output_mode2( enum load2_mode mode2,
 
   for (k=0; k<num_queues; k++)
     {
-      UINT_32 n = queues[k]->count;
+      UINT_WORD n = queues[k]->count;
       struct queue_entry *p = queues[k]->contents;
 
       for (i=0; i<n; i++, p++)

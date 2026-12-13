@@ -28,24 +28,24 @@ enum {
 };
 
 struct image_header {
-    UINT_32	num_objects;
-    UINT_32	root_object;
+    UINT_WORD	num_objects;
+    UINT_WORD	root_object;
 };
 
 struct section_header {
-    UINT_32	num_objects;
-    UINT_32	sectn_length;
+    UINT_WORD	num_objects;
+    UINT_WORD	sectn_length;
 };
 
 struct iob_hdr {
-    UINT_32	iob_size;
+    UINT_WORD	iob_size;
     obj		iob_class;
 };
 
 
 struct buffer_chain {
     obj		cur_buffer;
-    UINT_32	total_len;
+    UINT_WORD	total_len;
     char	*buf_ptr;	/* these should stay word aligned */
     char	*buf_lim;
     obj		first_cell;
@@ -82,9 +82,9 @@ obj id;
     return id;
 }
 
-#define BUF_DATA(p) ((char *)PTR_TO_DATAPTR(p) + sizeof(UINT_32))
+#define BUF_DATA(p) ((char *)PTR_TO_DATAPTR(p) + sizeof(UINT_WORD))
 
-static UINT_32 buf_posn( struct buffer_chain *buf )
+static UINT_WORD buf_posn( struct buffer_chain *buf )
 {
     if (EQ(buf->cur_buffer,ZERO))
 	return 0;
@@ -98,7 +98,7 @@ static UINT_32 buf_posn( struct buffer_chain *buf )
 static void flush( struct buffer_chain *buf )
 {
 /* flush the current buffer */
-UINT_32 N, *p;
+UINT_WORD N, *p;
 obj cell;
     
     if (EQ(buf->cur_buffer,ZERO))
@@ -106,7 +106,7 @@ obj cell;
 	
     cell = cons( buf->cur_buffer, NIL_OBJ );
     
-    p = (UINT_32 *)PTR_TO_DATAPTR(buf->cur_buffer);
+    p = (UINT_WORD *)PTR_TO_DATAPTR(buf->cur_buffer);
     N = buf->buf_ptr - (char *)(p+1);
     p[0] = N;
     buf->total_len += N;
@@ -118,23 +118,23 @@ obj cell;
     buf->prev_cell = cell;
 }
 
-static void *reserve( struct buffer_chain *buf, UINT_32 bytes )
+static void *reserve( struct buffer_chain *buf, UINT_WORD bytes )
 {
-UINT_32 *place;
+UINT_WORD *place;
 
     if (buf->buf_ptr + bytes >= buf->buf_lim)
     {
-    UINT_32 n;
+    UINT_WORD n;
     
 	flush( buf );
 	n = ((bytes < MIN_BUF_ALLOC) ? MIN_BUF_ALLOC : bytes);
 	
-	buf->cur_buffer = bvec_alloc( n + sizeof(UINT_32), byte_vector_class );
+	buf->cur_buffer = bvec_alloc( n + sizeof(UINT_WORD), byte_vector_class );
 	buf->buf_ptr = BUF_DATA(buf->cur_buffer);
 	memset( buf->buf_ptr, 0, n );
 	buf->buf_lim = buf->buf_ptr + n;
     }
-    place = (UINT_32 *)buf->buf_ptr;
+    place = (UINT_WORD *)buf->buf_ptr;
     buf->buf_ptr += bytes;
     return place;
 }
@@ -166,7 +166,7 @@ struct iob_hdr *h;
 static void write_gvecs( save_ctx_t *ctx, obj sectn )
 {
 obj *body, item, rewrites, rplc = ZERO;
-UINT_32 i, j, n, nxtj;
+UINT_WORD i, j, n, nxtj;
 
     for (i=0; i<SIZEOF_PTR(sectn); i+=SLOT(1))
     {
@@ -231,7 +231,7 @@ UINT_32 i, j, n, nxtj;
     }
 }
 
-static UINT_32 round_up( UINT_32 n )
+static UINT_WORD round_up( UINT_WORD n )
 {
     return ((n-1)|3)+1;
 }
@@ -239,7 +239,7 @@ static UINT_32 round_up( UINT_32 n )
 static void write_bvecs( save_ctx_t *ctx, obj sectn )
 {
 obj item;
-UINT_32 i, reserve_len, *p;
+UINT_WORD i, reserve_len, *p;
 void *body;
 
     for (i=0; i<SIZEOF_PTR(sectn); i+=SLOT(1))
@@ -253,7 +253,7 @@ void *body;
 	  	0,
 		reserve_len - SIZEOF_PTR(item) );
 #ifdef PLATFORM_IS_LITTLE_ENDIAN
-	for (p = body; p < (UINT_32 *)((char *)body + reserve_len); p++)
+	for (p = body; p < (UINT_WORD *)((char *)body + reserve_len); p++)
 	  *p = BIG_ENDIAN_TO_HOST_32(*p);
 #endif
     }
@@ -263,7 +263,7 @@ obj rs_save_image( obj sections, obj marshall_table,
 			      obj fix_slot_table, obj root )
 {
 save_ctx_t ctx;
-UINT_32 i, num_sects;
+UINT_WORD i, num_sects;
 struct image_header *ihdr;
 
     init_buf_chain( &ctx.buf );
@@ -278,7 +278,7 @@ struct image_header *ihdr;
     for (i=0; i<num_sects; i++)
     {
     obj s = gvec_read( sections, SLOT(i) );
-    UINT_32 start_posn, num_items;
+    UINT_WORD start_posn, num_items;
     struct section_header *sh;
     
 	num_items = SIZEOF_PTR(s)/SLOT(1);
@@ -325,7 +325,7 @@ struct image_header *ihdr;
 #include "compres.ci"
 #include "uncompr.ci"
 
-obj rs_extract( UINT_8 *source, UINT_32 source_cnt )
+obj rs_extract( UINT_8 *source, UINT_WORD source_cnt )
 {
 struct image_source src;
 struct buffer_chain buf;
@@ -338,9 +338,9 @@ struct buffer_chain buf;
     
     while (src.ptr < src.limit)
     {
-    UINT_32 *w;
+    UINT_WORD *w;
     
-	get_words( &src, w=(UINT_32*)reserve( &buf, 4 ), 4 );
+	get_words( &src, w=(UINT_WORD*)reserve( &buf, 4 ), 4 );
 #ifdef DEBUG_COMPRESSION
 	printf( " %08x\n", *w );
 #endif /* DEBUG_COMPRESSION */
@@ -353,7 +353,7 @@ struct buffer_chain buf;
 
 #include "imaglod.ci"
 
-obj rs_load_image( UINT_8 *source, UINT_32 source_cnt, obj refs )
+obj rs_load_image( UINT_8 *source, UINT_WORD source_cnt, obj refs )
 {
 struct image_source src;
 

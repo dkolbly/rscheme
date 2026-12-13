@@ -188,29 +188,29 @@ static int inflate( z_stream *z, int mode )
 	  VICTIM_0_SHIFT(c,w)
 
 
-static inline int valid_8( UINT_32 w )
+static inline int valid_8( UINT_WORD w )
 {
   INT_32 sw = w;
 
   return ((sw >= -128) && (sw <= 127));
 }
 
-static inline int valid_16( UINT_32 w )
+static inline int valid_16( UINT_WORD w )
 {
   return (w <= 0xFFFF);
 }
 
-static inline UINT_8 encode_4x2( UINT_32 w )
+static inline UINT_8 encode_4x2( UINT_WORD w )
 {
   return ((w >> 12) & 0xF0) + ((w >> 3) & 0xF);
 }
 
-static inline UINT_32 decode_4x2( UINT_8 b )
+static inline UINT_WORD decode_4x2( UINT_8 b )
 {
   return ((b << 12) & 0xF0000) + ((b & 0xF) << 3) + 3;
 }
 
-static inline int valid_4x2( UINT_32 w )
+static inline int valid_4x2( UINT_WORD w )
 {
   return (decode_4x2( encode_4x2( w ) ) == w);
 }
@@ -218,7 +218,7 @@ static inline int valid_4x2( UINT_32 w )
 #define SIM_MASK (0xFFFFF807)
 #define SIM_SHIFT (3)
 
-static int hash( UINT_32 k )
+static int hash( UINT_WORD k )
 {
   return ((k >> 16) + (k >> 12) + (k & 3)) & (CACHE_LINES-1);
 }
@@ -278,9 +278,9 @@ void init_compressor( struct Compressor *c )
 }
 
 
-void compress_word( struct Compressor *c, UINT_32 word )
+void compress_word( struct Compressor *c, UINT_WORD word )
 {
-  UINT_32 w = word;
+  UINT_WORD w = word;
 
   if (verbose)
     printf( "- %08lx  ", w );
@@ -307,7 +307,7 @@ void compress_word( struct Compressor *c, UINT_32 word )
     {
       int k, h = hash( w );
       unsigned diff;
-      UINT_32 near;
+      UINT_WORD near;
 
       for (k=0; k<4; k++)
 	{
@@ -425,7 +425,7 @@ void close_compressor( struct Compressor *c )
 {
 }
 
-UINT_32 write_compressed( struct Compressor *c, LSS *lss, UINT_32 rec )
+UINT_WORD write_compressed( struct Compressor *c, LSS *lss, UINT_WORD rec )
 {
   LSSAccess a;
   UINT_16 header[3];
@@ -447,7 +447,7 @@ UINT_32 write_compressed( struct Compressor *c, LSS *lss, UINT_32 rec )
   n3 = c->long_ptr - c->long_b;
   if (verbose)
     printf( "%u used: %d + %d + 4 * %d", 
-	    n1 + n2 + n3 * sizeof(UINT_32), n1, n2, n3 );
+	    n1 + n2 + n3 * sizeof(UINT_WORD), n1, n2, n3 );
 
   /* compress and write out the 3-short header */
 
@@ -501,7 +501,7 @@ UINT_32 write_compressed( struct Compressor *c, LSS *lss, UINT_32 rec )
   if (n3 > 0)
     {
       strm.next_in = (void *)c->long_b;
-      strm.avail_in = n3 * sizeof(UINT_32);
+      strm.avail_in = n3 * sizeof(UINT_WORD);
       rc = deflate( &strm, 0 );
       assert( rc == Z_OK );
     }
@@ -553,7 +553,7 @@ UINT_32 write_compressed( struct Compressor *c, LSS *lss, UINT_32 rec )
 
 #define c    (&d->cstate)
 
-void init_decompressor( struct Decompressor *d, LSS *lss, UINT_32 rec )
+void init_decompressor( struct Decompressor *d, LSS *lss, UINT_WORD rec )
 {
   LSSAccess a;
   z_stream strm;
@@ -606,7 +606,7 @@ void init_decompressor( struct Decompressor *d, LSS *lss, UINT_32 rec )
     {
       assert( rc == Z_OK );
       strm.next_out = (void *)c->long_b;
-      strm.avail_out = header[2] * sizeof( UINT_32 ); /* n3 * (b/w) */
+      strm.avail_out = header[2] * sizeof( UINT_WORD ); /* n3 * (b/w) */
       rc = inflate( &strm, 0 );
     }
 
@@ -642,10 +642,10 @@ void init_decompressor( struct Decompressor *d, LSS *lss, UINT_32 rec )
         return w;                                                    \
       }
 
-UINT_32 decompress_word( struct Decompressor *d )
+UINT_WORD decompress_word( struct Decompressor *d )
 {
   UINT_8 b = *c->cntl_ptr++;
-  UINT_32 w;
+  UINT_WORD w;
   unsigned h;
 
   switch (b)

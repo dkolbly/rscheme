@@ -55,7 +55,7 @@ rs_bool mapf_open( const char *path )
   return YES;
 }
 
-void mapf_seek( UINT_32 offset )
+void mapf_seek( UINT_WORD offset )
 {
   if (image_file)
     {
@@ -70,7 +70,7 @@ void mapf_seek( UINT_32 offset )
     }
 }
 
-void *mapf_read( UINT_32 bytes )
+void *mapf_read( UINT_WORD bytes )
 {
   if (image_file)
     {

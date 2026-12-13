@@ -29,7 +29,7 @@ typedef struct IRC_Header {
     struct IRC_Header	 *next;
     struct IRC_Header	 *prev;
     struct IRC_SizeClass *sizeClass;
-    UINT_32		  flagBits;
+    UINT_WORD		  flagBits;
 } IRC_Header;
 
 #define WATCHED  0
@@ -149,12 +149,12 @@ void IRC_freePtrList( struct IRC_PtrList *ptrlist );
 typedef struct IRC_SizeClass {
     IRC_Header		marker;		/* circular list seperator */
     IRC_Header 		*free;		/* free list */
-    UINT_32		initFlagBits;	/* initial flag bits */
+    UINT_WORD		initFlagBits;	/* initial flag bits */
     IRC_Header 		*white;		/* allocated list (not seen yet) */
     IRC_Header 		*gray;		/* seen but not scanned */
     IRC_Header 		*black;		/* allocated list (seen already) */
-    UINT_32		itemSize;	/* how big each item is */
-    UINT_32		chunkSize;	/* how big a chunk is */
+    UINT_WORD		itemSize;	/* how big each item is */
+    UINT_WORD		chunkSize;	/* how big a chunk is */
     int			isLargeObject;	/* large-object behavior? */
     struct IRC_Gen	*gen;		/* the generation we belong to */
     struct IRC_Heap	*heap;		/* the heap we live in */
@@ -192,7 +192,7 @@ struct IRC_Gen {
     void              (*flip_hook)( void *info, int state );     /* arrange to be called when Gen 0 flips */
     void               *flip_hook_info;
     void              (*igp_hook)( void *info, 
-                                   void *lvalue, UINT_32 offset,
+                                   void *lvalue, UINT_WORD offset,
                                    void *rvalue );
     void               *igp_hook_info;
 };
@@ -202,11 +202,11 @@ struct IRC_Heap {
     IRC_SizeClass	*(sizeClassesIndex[NUM_LOGICAL_SIZE_CLASSES]);
     UINT_8		writeBarrierTable[256];
     void		*moreSpacePtr;
-    UINT_32		spaceLeft;
-    UINT_32             allocedInChunks;
-    UINT_32             curAllocsInBig;
+    UINT_WORD		spaceLeft;
+    UINT_WORD             allocedInChunks;
+    UINT_WORD             curAllocsInBig;
     void                (*alloc_chunk_meth)( struct IRC_Heap * );
-    IRC_Header         *(*alloc_big_meth)( struct IRC_Heap *, UINT_32 size );
+    IRC_Header         *(*alloc_big_meth)( struct IRC_Heap *, UINT_WORD size );
     void                (*free_big_meth)( struct IRC_Heap *, IRC_Header *ptr );
     struct IRC_Gen	theGenerations[NUM_GENERATIONS];
 };
@@ -218,7 +218,7 @@ void irc_init_gen( IRC_Heap *owner,
 
 IRC_Heap *irc_init_heap( IRC_Heap *h );
 void irc_std_alloc_chunk( struct IRC_Heap *h );
-IRC_Header *irc_std_alloc_big( struct IRC_Heap *h, UINT_32 size );
+IRC_Header *irc_std_alloc_big( struct IRC_Heap *h, UINT_WORD size );
 
 void irc_init_pstore_gen( struct IRC_Gen *gen );
 void irc_close_pstore_gen( struct IRC_Gen *gen );
@@ -233,7 +233,7 @@ void irc_init_pstore_writebarrier( void *info,
                                    int (*trapfn)( void *info,
                                                   IRC_Heap *heap,
                                                   void *lvalue, 
-                                                  UINT_32 offset, 
+                                                  UINT_WORD offset, 
                                                   void *rvalue ) );
 
 int irc_grayify( void *gcptr );

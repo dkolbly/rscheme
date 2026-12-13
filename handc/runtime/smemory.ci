@@ -35,7 +35,7 @@ CI_DECL gc_obj_addr PTR_TO_GCPTR( obj x )
 
 CI_DECL obj GCPTR_TO_PTR( gc_obj_addr x )
 {
-    return OBJ(((UINT_32)x) + sizeof(POBHeader) 
+    return OBJ(((UINT_WORD)x) + sizeof(POBHeader) 
 			    + POINTER_TAG );
 }
 
@@ -54,10 +54,10 @@ CI_DECL POBHeader *PTR_TO_HDRPTR( obj ptr )
 CI_DECL obj HDRPTR_TO_PTR( POBHeader *hdr )
 {
     assert( (((unsigned)hdr) & 3) == 0 );
-    return OBJ( ((UINT_32)hdr) + sizeof(POBHeader) + POINTER_TAG );
+    return OBJ( ((UINT_WORD)hdr) + sizeof(POBHeader) + POINTER_TAG );
 }
 
-CI_DECL UINT_32 SIZEOF_PTR( obj ptr )
+CI_DECL UINT_WORD SIZEOF_PTR( obj ptr )
 {
     return PTR_TO_HDRPTR(ptr)->pob_size;
 }
@@ -72,19 +72,19 @@ CI_DECL obj CLASSOF_PTR( obj ptr )
 /*  Low-level storage allocator.  Returns uninitialized bits.  */
 
 #ifdef RS_PROFILE
-void rs_profile_alloc( obj the_class, UINT_32 size );
+void rs_profile_alloc( obj the_class, UINT_WORD size );
 #endif
 
-CI_DECL obj alloc( UINT_32 bytes, obj obj_class )
+CI_DECL obj alloc( UINT_WORD bytes, obj obj_class )
 {
 POBHeader *p;
-UINT_32 *mem;
+UINT_WORD *mem;
 #ifndef INLINES /* can't forward reference CLASS_P if doing inlining */
 extern rs_bool CLASS_P( obj );
 
     assert( loading_image || CLASS_P(obj_class) );
 #endif
-    mem = (UINT_32 *)gc_alloc( bytes + sizeof(POBHeader) );
+    mem = (UINT_WORD *)gc_alloc( bytes + sizeof(POBHeader) );
 #ifndef NDEBUG
     {
       /* fill the object with a particular bit pattern which, if
@@ -93,7 +93,7 @@ extern rs_bool CLASS_P( obj );
        * `initializing write' case from other writes)
        */
 
-      UINT_32 i;
+      UINT_WORD i;
       
       for (i=(bytes + sizeof(POBHeader))/SLOT(1) ; i>0;)
 	mem[--i] = VAL(DEBUG_TRAP_OBJ);
@@ -121,22 +121,22 @@ CI_DECL obj alloc9( obj obj_class ) { return alloc( SLOT(9), obj_class ); }
 /*  Allocate a bvec, with last word set to zeros */
 /*  if num_bytes = 0, there is no last word (because there are NO words) */
 
-CI_DECL obj bvec_alloc( UINT_32 num_bytes, obj bvec_class )
+CI_DECL obj bvec_alloc( UINT_WORD num_bytes, obj bvec_class )
 {
 obj bvec;
-UINT_32 *lastw;
+UINT_WORD *lastw;
 
     bvec = alloc( num_bytes, bvec_class );
     if (num_bytes)
     {
-	lastw = (UINT_32 *)((char *)PTR_TO_DATAPTR(bvec) 
-				+ ((num_bytes-1) & ~(sizeof(UINT_32)-1)));
+	lastw = (UINT_WORD *)((char *)PTR_TO_DATAPTR(bvec) 
+				+ ((num_bytes-1) & ~(sizeof(UINT_WORD)-1)));
 	*lastw = 0;
     }
     return bvec;
 }
 
-CI_DECL void safe_point( UINT_32 headroom )
+CI_DECL void safe_point( UINT_WORD headroom )
 {
     gc_safe_point( headroom );
 }
@@ -146,14 +146,14 @@ struct aligned_header {
 };
 
 
-CI_DECL void *malloc_aligned_32( UINT_32 bytes )
+CI_DECL void *malloc_aligned_32( UINT_WORD bytes )
 {
 void *mem;
 struct aligned_header *ch;
 
-    OUT_CALL( mem = malloc( bytes + sizeof(UINT_32) + sizeof( struct aligned_header ) ); );
+    OUT_CALL( mem = malloc( bytes + sizeof(UINT_WORD) + sizeof( struct aligned_header ) ); );
     
-    ch = (struct aligned_header *)((((UINT_32)mem)|((sizeof(UINT_32)-1)))+1);
+    ch = (struct aligned_header *)((((UINT_WORD)mem)|((sizeof(UINT_WORD)-1)))+1);
     ch->os_ptr = mem;
     return (void *)(ch + 1);
 }
