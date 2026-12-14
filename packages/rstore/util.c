@@ -1104,7 +1104,7 @@ static obj do_commit( struct RStore *store, obj root )
 
   /* printf( "committed lss => %lu\n", key ); */
 
-  return int_64_compact( int_32_to_int_64( key ) );
+  return int_64_compact( rawint_to_int_64( key ) );
 }
 
 obj rstore_get_scheme_object( RStore *owner )

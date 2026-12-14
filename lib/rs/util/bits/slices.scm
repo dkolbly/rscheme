@@ -132,7 +132,7 @@
           (format p "    if (a < (1<<29)) {\n")
           (format p "        REG0 = rawint2fx( a );\n")
           (format p "    } else {\n")
-          (format p "        REG0 = int_64_compact( int_32_to_int_64( a ) );\n")
+          (format p "        REG0 = int_64_compact( rawint_to_int_64( a ) );\n")
           (format p "    }\n")))
 
     (format p " ok:\n")

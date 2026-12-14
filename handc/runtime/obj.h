@@ -53,17 +53,20 @@ typedef void *(*jump_addr)( void );
  *  but it's not portable
  *
  *  the data type is `obj' and the low-level operations
- *  are convert 32-bit int to one of them,
- *  convert one to a 32-bit unsigned int (VAL)
- *              or a 32-bit signed int (IVAL)
+ *  convert word ints to one of them,
+ *  convert one to a unsigned int word (VAL)
+ *              or a signed int word (IVAL)
  */
+
+// TODO: VAL+IVAL violates convention: should be VAL and UVAL,
+// or IVAL+UVAL or SVAL+UVAL.
 
 #ifdef USE_CONSTRUCTOR_EXPRS
 
 typedef struct _obj { UINT_WORD v; } obj;
 
 #define VAL(x)			((x).v)
-#define IVAL(x)			((INT_32)(x).v)
+#define IVAL(x)			((INT_WORD)(x).v)
 #define OBJ(x)			((obj){x})
 
 #else
@@ -71,7 +74,7 @@ typedef struct _obj { UINT_WORD v; } obj;
 typedef UINT_WORD obj;
 
 #define VAL(x)			(x)
-#define IVAL(x)			((INT_32)(x))
+#define IVAL(x)			((INT_WORD)(x))
 #define OBJ(x)			(x)
 
 #endif
@@ -112,6 +115,8 @@ typedef enum {
 #define COMBINED_TAG_MASK	((1<<COMBINED_TAG_SIZE)-1)
 
 #define SECONDARY_TAG_MASK	(COMBINED_TAG_MASK & ~PRIMARY_TAG_MASK)
+
+#define RAWINT_SIZE_BITS        (WORD_SIZE_BITS - PRIMARY_TAG_SIZE)
 
 /*  define the tag values  */
 
@@ -286,8 +291,8 @@ enum unique_object_tag {
 #define JUMP_ADDR_TO_OBJ(x)	OBJ((UINT_WORD)(x))
 #define OBJ_TO_JUMP_ADDR(x)	((jump_addr)VAL(x))
 #else
-#define JUMP_ADDR_TO_OBJ(x)	OBJ((((INT_32)(x))-((INT_32)main))<<2)
-#define OBJ_TO_JUMP_ADDR(x)	((jump_addr)((IVAL(x)>>2)+((INT_32)main)))
+#define JUMP_ADDR_TO_OBJ(x)	OBJ((((INT_WORD)(x))-((INT_WORD)main))<<2)
+#define OBJ_TO_JUMP_ADDR(x)	((jump_addr)((IVAL(x)>>2)+((INT_WORD)main)))
 #endif
 
 #define RAW_PTR_TO_OBJ(x)	OBJ((UINT_WORD)(x))

@@ -228,7 +228,7 @@ obj basic_quotient(obj x, obj y)
       scheme_error("type check failed: expected a fixnum, saw: ~s\n", 1, y);
       return ZERO;
     }
-    return int_quotient(fx2rawint(x), fx2rawint(y));
+    return rawint_quotient(fx2rawint(x), fx2rawint(y));
 }
 
 obj basic_remainder(obj x, obj y)
@@ -241,7 +241,7 @@ obj basic_remainder(obj x, obj y)
       scheme_error("type check failed: expected a fixnum, saw: ~s\n", 1, y);
       return ZERO;
     }
-    return int_remainder(fx2rawint(x), fx2rawint(y));
+    return rawint_remainder(fx2rawint(x), fx2rawint(y));
 }
 
 obj basic_modulo(obj x, obj y)
@@ -254,5 +254,5 @@ obj basic_modulo(obj x, obj y)
       scheme_error("type check failed: expected a fixnum, saw: ~s\n", 1, y);
       return ZERO;
     }
-    return int_modulo(fx2rawint(x), fx2rawint(y));
+    return rawint_modulo(fx2rawint(x), fx2rawint(y));
 }

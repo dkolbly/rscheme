@@ -47,13 +47,11 @@ int main()
 
   if ((a%b == 1) && (-a%b == -1) && (a%-b == 1) && (-a%-b == -1))
     {
-      /* apparently, this system (RS/6000, or something similar),
-	 has % take on the sign of the dividend (in dividend % divisor)
+      /* Apparently, this system (RS/6000, or something similar),
+	 has % take on the sign of the dividend (in dividend % divisor).
+	 This works for both 32 and 64 bit types.
       */
       printf("#define REMDR(x,y) ((x)%%(y))\n");
-      printf( 
-	     "#define MOD(x,y) (((x)%%(y))+((x)<0?((y)<0?0:y):((y)<0?y:0)))\n"
-	     );
     }
   else
     {
@@ -62,6 +60,9 @@ int main()
       printf( "#define UMOD(x,y) ((int)((unsigned)x %% (unsigned)y))\n");
       printf( "#define XFER_SIGN(x,y) ((y < 0) ? -x : x)\n");
       printf( "#define REMDR(x,y) XFER_SIGN(UMOD(x,y),x)\n");
-      printf( "#define MOD(x,y) XFER_SIGN(UMOD(x,y),y)\n");
     }
+
+  // This operation is complicated enough that we punt to a C function.
+  printf("#define RAWINT_MOD(x,y) rawint_modulo_impl((x), (y))\n");
+  printf("#define INT64_MOD(x,y) int_64_modulo((x), (y))\n");
 }

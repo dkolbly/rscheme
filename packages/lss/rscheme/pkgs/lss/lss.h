@@ -17,13 +17,13 @@
 #define _H_LSS
 
 #include <stdarg.h>
+#include <stdint.h>
 #include <stdlib.h>
-
-typedef unsigned long long UINT_64;
 
 #ifdef LSS_STANDALONE
 
 typedef unsigned long UINT_WORD;
+typedef uint64_t UINT_64;
 typedef unsigned short UINT_16;
 typedef unsigned char UINT_8;
 
@@ -32,6 +32,7 @@ typedef unsigned char UINT_8;
 #include <rscheme/obj.h>
 
 #endif
+
 #include <rscheme/pkgs/lss/lsszips.h>
 
 typedef struct LSS LSS;

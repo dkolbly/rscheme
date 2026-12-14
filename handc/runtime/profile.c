@@ -621,12 +621,7 @@ RS_pr_tstamp rsprof_time( void )
   RS_pr_tstamp r;
 
   gettimeofday( &tv, NULL );
-#if RS_PROF_TSTAMP_IS_LONGLONG
   r = (((RS_pr_tstamp)tv.tv_sec) << 32) + ((RS_pr_tstamp)tv.tv_usec);
-#else
-  r.t1 = tv.tv_sec;
-  r.t2 = tv.tv_usec;
-#endif
   return r;
 }
 #endif
@@ -650,12 +645,7 @@ RS_pr_tstamp rsprof_time( void )
 obj rsprof_tstamp_to_obj( RS_pr_tstamp tstamp, obj t_class )
 {
 #if USE_i586_CLOCK
-  INT_64 t;
-
-  t.digits[0] = tstamp >> 48;
-  t.digits[1] = tstamp >> 32;
-  t.digits[2] = tstamp >> 16;
-  t.digits[3] = tstamp >> 0;
+  INT_64 t = tstamp;
   return int_64_compact( t );
 #else
   obj ptr;

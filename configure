@@ -6129,88 +6129,33 @@ esac
 fi
 
 
+# This sets SIZEOF_VOIDP in config.h.
 # The cast to long int works around a bug in the HP C Compiler
 # version HP92453-01 B.11.11.23709.GP, which incorrectly rejects
 # declarations like 'int a3[[(sizeof (unsigned char)) >= 0]];'.
 # This bug is HP SR number 8606223364.
-{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking size of unsigned short" >&5
-printf %s "checking size of unsigned short... " >&6; }
-if test ${ac_cv_sizeof_unsigned_short+y}
+{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking size of void*" >&5
+printf %s "checking size of void*... " >&6; }
+if test ${ac_cv_sizeof_voidp+y}
 then :
   printf %s "(cached) " >&6
 else case e in #(
-  e) if ac_fn_cxx_compute_int "$LINENO" "(long int) (sizeof (unsigned short))" "ac_cv_sizeof_unsigned_short"        "$ac_includes_default"
+  e) if ac_fn_cxx_compute_int "$LINENO" "(long int) (sizeof (void*))" "ac_cv_sizeof_voidp"        "$ac_includes_default"
 then :
 
 else case e in #(
-  e) ac_cv_sizeof_unsigned_short=0 ;;
+  e) ac_cv_sizeof_voidp=0 ;;
 esac
 fi
  ;;
 esac
 fi
-{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: $ac_cv_sizeof_unsigned_short" >&5
-printf '%s\n' "$ac_cv_sizeof_unsigned_short" >&6; }
+{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: $ac_cv_sizeof_voidp" >&5
+printf '%s\n' "$ac_cv_sizeof_voidp" >&6; }
 
 
 
-printf '%s\n' "#define SIZEOF_UNSIGNED_SHORT $ac_cv_sizeof_unsigned_short" >>confdefs.h
-
-
-# The cast to long int works around a bug in the HP C Compiler
-# version HP92453-01 B.11.11.23709.GP, which incorrectly rejects
-# declarations like 'int a3[[(sizeof (unsigned char)) >= 0]];'.
-# This bug is HP SR number 8606223364.
-{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking size of unsigned" >&5
-printf %s "checking size of unsigned... " >&6; }
-if test ${ac_cv_sizeof_unsigned+y}
-then :
-  printf %s "(cached) " >&6
-else case e in #(
-  e) if ac_fn_cxx_compute_int "$LINENO" "(long int) (sizeof (unsigned))" "ac_cv_sizeof_unsigned"        "$ac_includes_default"
-then :
-
-else case e in #(
-  e) ac_cv_sizeof_unsigned=0 ;;
-esac
-fi
- ;;
-esac
-fi
-{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: $ac_cv_sizeof_unsigned" >&5
-printf '%s\n' "$ac_cv_sizeof_unsigned" >&6; }
-
-
-
-printf '%s\n' "#define SIZEOF_UNSIGNED $ac_cv_sizeof_unsigned" >>confdefs.h
-
-
-# The cast to long int works around a bug in the HP C Compiler
-# version HP92453-01 B.11.11.23709.GP, which incorrectly rejects
-# declarations like 'int a3[[(sizeof (unsigned char)) >= 0]];'.
-# This bug is HP SR number 8606223364.
-{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking size of unsigned long" >&5
-printf %s "checking size of unsigned long... " >&6; }
-if test ${ac_cv_sizeof_unsigned_long+y}
-then :
-  printf %s "(cached) " >&6
-else case e in #(
-  e) if ac_fn_cxx_compute_int "$LINENO" "(long int) (sizeof (unsigned long))" "ac_cv_sizeof_unsigned_long"        "$ac_includes_default"
-then :
-
-else case e in #(
-  e) ac_cv_sizeof_unsigned_long=0 ;;
-esac
-fi
- ;;
-esac
-fi
-{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: $ac_cv_sizeof_unsigned_long" >&5
-printf '%s\n' "$ac_cv_sizeof_unsigned_long" >&6; }
-
-
-
-printf '%s\n' "#define SIZEOF_UNSIGNED_LONG $ac_cv_sizeof_unsigned_long" >>confdefs.h
+printf '%s\n' "#define SIZEOF_VOIDP $ac_cv_sizeof_voidp" >>confdefs.h
 
 
 

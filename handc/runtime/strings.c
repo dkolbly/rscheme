@@ -157,8 +157,8 @@ void string_set( obj str, UINT_WORD index, obj ch )
     ((char *)string_text(str))[index] = GET_IMMEDIATE_VALUE(ch);
 }
 
-void bvec_copy(obj dst, INT_32 dst_offset,
-	       obj src, INT_32 src_offset, INT_32 len )
+void bvec_copy(obj dst, INT_WORD dst_offset,
+	       obj src, INT_WORD src_offset, INT_WORD len )
 {
   char *dst_p;
   const char *src_p;
@@ -173,7 +173,7 @@ void bvec_copy(obj dst, INT_32 dst_offset,
   memmove( dst_p, src_p, len );
 }
 
-obj bvec_hash( obj bvec, INT_32 offset, INT_32 len )
+obj bvec_hash( obj bvec, INT_WORD offset, INT_WORD len )
 {
   const char *p;
 
@@ -184,7 +184,7 @@ obj bvec_hash( obj bvec, INT_32 offset, INT_32 len )
   return raw_bytes_hash( p + offset, len );
 }
 
-obj bvec_ci_hash( obj bvec, INT_32 offset, INT_32 len )
+obj bvec_ci_hash( obj bvec, INT_WORD offset, INT_WORD len )
 {
   const char *p;
 
@@ -247,7 +247,7 @@ rs_str_search(rs_bu_search,UINT_8,UINT_16)
 rs_str_search(rs_ub_search,UINT_16,UINT_8)
 rs_str_search(rs_uu_search,UINT_16,UINT_16)
 
-obj rs_string_search( obj str, obj seek, INT_32 skipn )
+obj rs_string_search( obj str, obj seek, INT_WORD skipn )
 {
   if (BYTE_STRING_P(str))
     {

@@ -82,7 +82,7 @@
 (define-lss-glue (lss-get-generation (lss <lss>))
 {
   UINT_WORD g = lss_current_generation( lss );
-  REG0 = int_64_compact( int_32_to_int_64( g ) );
+  REG0 = int_64_compact( rawint_to_int_64( g ) );
   RETURN1();
 })
 

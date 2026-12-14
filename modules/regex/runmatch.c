@@ -130,8 +130,8 @@ UINT_8 *run_match( UINT_8 *str, UINT_WORD pc )
           {
             UINT_8 reg = machine[pc++];
             bound[reg].count++;
-            printf( "-- [%02u] inc r%u [%u,%u] now %u\n",
-                    pc-2, reg, bound[reg].min, bound[reg].max,
+            printf( "-- [%02lu] inc r%u [%u,%u] now %u\n",
+                    (long) (pc-2), reg, bound[reg].min, bound[reg].max,
                     bound[reg].count );
             break;
           }
@@ -148,29 +148,29 @@ UINT_8 *run_match( UINT_8 *str, UINT_WORD pc )
 	    pc += 2;
 
             save = bound[reg].count;
-            printf( "-- [%02u] <%p> boundloop r%u (count %u, [%u,%u])\n", 
-                    pcsave, &subr, reg, save, bound[reg].min, bound[reg].max );
+            printf( "-- [%02lu] <%p> boundloop r%u (count %u, [%u,%u])\n", 
+                    (long) pcsave, &subr, reg, save, bound[reg].min, bound[reg].max );
 
             if (save < bound[reg].max) {
               result = run_match( str, subr );
               if (result) {
-                printf( "-- [%02u] <%p> boundloop run_match OK\n",
-                        pcsave, &subr );
+                printf( "-- [%02lu] <%p> boundloop run_match OK\n",
+                        (long) pcsave, &subr );
                 return result;
               }
-              printf( "-- [%02u] <%p> boundloop run_match failed (fix n=%u)\n",
-                      pcsave, &subr, save );
+              printf( "-- [%02lu] <%p> boundloop run_match failed (fix n=%u)\n",
+                      (long) pcsave, &subr, save );
               bound[reg].count = save;
               if (save < bound[reg].min) {
-                printf( "-- [%02u] <%p> boundloop total failure w/%u\n",
-                        pcsave, &subr, save );
+                printf( "-- [%02lu] <%p> boundloop total failure w/%u\n",
+                        (long) pcsave, &subr, save );
                 FAILED;
               }
-              printf( "-- [%02u] <%p> boundloop continue w/%u (no match)\n",
-                      pcsave, &subr, save );
+              printf( "-- [%02lu] <%p> boundloop continue w/%u (no match)\n",
+                      (long) pcsave, &subr, save );
             } else {
-              printf( "-- [%02u] <%p> boundloop continue w/%u (hit max)\n",
-                      pcsave, &subr, save );
+              printf( "-- [%02lu] <%p> boundloop continue w/%u (hit max)\n",
+                      (long) pcsave, &subr, save );
             }
             break;
           }
@@ -184,8 +184,8 @@ UINT_8 *run_match( UINT_8 *str, UINT_WORD pc )
             bound[reg].min = (machine[pc] << 8) + machine[pc+1];
             bound[reg].max = (machine[pc+2] << 8) + machine[pc+3];
             pc += 4;
-            printf( "-- [%02u] setbound r%u [%u,%u]\n",
-                    pcsave, reg, bound[reg].min, bound[reg].max );
+            printf( "-- [%02lu] setbound r%u [%u,%u]\n",
+                    (long) pcsave, reg, bound[reg].min, bound[reg].max );
             break;
           }
 

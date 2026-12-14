@@ -506,9 +506,9 @@ UINT_WORD len;
          (unsigned)pd->tag );
 */
 #ifdef DEBUG_0
-    printf( "Writing part %#x", (UINT_WORD)pd );
+    printf( "Writing part %#lx", (long) pd );
     fflush(stdout);
-    printf( " (%s) as %#x\n", pd->name, pd->unswizzled_as );
+    printf( " (%s) as %#lx\n", pd->name, (long) pd->unswizzled_as );
 #endif /* DEBUG_0 */
 
 

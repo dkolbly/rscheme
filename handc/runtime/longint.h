@@ -15,79 +15,48 @@
 #ifndef _H_RS_LONGINT
 #define _H_RS_LONGINT
 
-#ifndef HAVE_INT_64
-typedef struct _int64 {
-   UINT_16 digits[4];
-} INT_64;
+#include <rscheme/platform.h>
+#include <rscheme/modulo.h>
 
 rs_bool LONG_INT_P( obj thing );
 
-INT_64 int_64_add( INT_64 a, INT_64 b );
-INT_64 int_64_sub( INT_64 a, INT_64 b );
-INT_64 int_64_mul( INT_64 a, INT_64 b );
-INT_64 int_64_quotient( INT_64 a, INT_64 b );
-INT_64 int_64_modulo( INT_64 a, INT_64 b );
-INT_64 int_64_remainder( INT_64 a, INT_64 b );
-INT_64 int_64_and(INT_64 a, INT_64 b);
-INT_64 int_64_or(INT_64 a, INT_64 b);
-INT_64 int_64_xor(INT_64 a, INT_64 b);
-INT_64 int_64_not(INT_64 a);
-INT_64 int_64_ashr(INT_64 a, int b);
-INT_64 int_64_lshr(INT_64 a, int b);
-INT_64 int_64_shl(INT_64 a, int b);
-
-INT_64 int_64_neg( INT_64 a );
-rs_bool int_64_neg_q( INT_64 a );
-rs_bool int_64_zero_q( INT_64 a );
-rs_bool int_64_eq( INT_64 a, INT_64 b );
-
-int int_64_cmp( INT_64 a, INT_64 b );
-rs_bool int_64_gt( INT_64 a, INT_64 b );
-rs_bool int_64_ge( INT_64 a, INT_64 b );
-#define int_64_lt(a,b) int_64_gt(b,a)
-#define int_64_le(a,b) int_64_ge(b,a)
-
-IEEE_64 int_64_to_float( INT_64 a );
-INT_32 int_64_to_int_32( INT_64 a );
-INT_64 int_32_to_int_64( INT_32 a );
-INT_64 float_to_int_64( IEEE_64 a );   /* trunc */
-
-#else
 #define int_64_add(a,b) ((a)+(b))
 #define int_64_sub(a,b) ((a)-(b))
 #define int_64_mul(a,b) ((a)*(b))
 #define int_64_quotient(a,b) ((a)/(b))
-#define int_64_modulo(a,b) MOD(a,b)
+INT_64 int_64_modulo(INT_64 a, INT_64 b);
 #define int_64_remainder(a,b) REMDR(a,b)
 #define int_64_and(a, b) ((a) & (b))
 #define int_64_or(a, b) ((a) | (b))
 #define int_64_xor(a, b) ((a) ^ (b))
 #define int_64_not(a) (~(a))
-#define int_64_ashr(a, b) (((signed INT_64)(a))>>(b))
-#define int_64_lshr(a, b)  (((unsigned INT_64)(a))>>(b))
-#define int_64_shl(a, b)   ((a)<<(b))
+#define int_64_ashr(a, b) (((INT_64)(a))>>(b))
+#define int_64_lshr(a, b) (((UINT_64)(a))>>(b))
+#define int_64_shl(a, b)  ((a)<<(b))
 
 #define int_64_neg(a) (-(a))
 #define int_64_neg_q(a) (((a)<0)?YES:NO)
 #define int_64_zero_q(a) (((a)==0)?YES:NO)
-#define int_64_eq(a,b) (rb_to_bo((a)==(b)))
-#define int_64_gt(a,b) (rb_to_bo((a)>(b)))
-#define int_64_ge(a,b) (rb_to_bo((a)>=(b)))
-#define int_64_lt(a,b) (rb_to_bo((a)<(b)))
-#define int_64_le(a,b) (rb_to_bo((a)<=(b)))
+#define int_64_eq(a,b) (((a)==(b)) ? YES : NO)
+#define int_64_gt(a,b) (((a)>(b)) ? YES : NO)
+#define int_64_ge(a,b) (((a)>=(b)) ? YES : NO)
+#define int_64_lt(a,b) (((a)<(b)) ? YES : NO)
+#define int_64_le(a,b) (((a)<=(b)) ? YES : NO)
 
-#define int_64_to_int_32(x)   ((INT_32)(x))
-#define int_32_to_int_64(x)   ((INT_64)(x))
+#ifndef NDEBUG
+INT_64 rawint_to_int_64( INT_WORD a );
+#else
+#define rawint_to_int_64(x)   ((INT_64)(x))
+#endif
+INT_WORD int_64_to_rawint( INT_64 a );
 #define int_64_to_float(a)    ((IEEE_64)(a))
 #define float_to_int_64(x)    ((INT_64)(x))
-#endif
 
-#define fx2int64(x)  int_32_to_int_64(fx2rawint(x))
+#define fx2int64(x)  rawint_to_int_64(fx2rawint(x))
 
 obj int_64_compact( INT_64 a );
 
-rs_bool int_64_fit_in_30_q( INT_64 a );
-rs_bool int_64_fit_in_32_q( INT_64 a );
+rs_bool int_64_fit_in_rawint_q( INT_64 a );
 
 obj make_long_int( INT_64 a );
 

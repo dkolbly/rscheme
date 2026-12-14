@@ -37,14 +37,7 @@ struct timeval {
 
 typedef obj RS_pr_tag;
 
-
-#if HAVE_LONG_LONG
-typedef unsigned long long RS_pr_tstamp;
-#define RS_PROF_TSTAMP_IS_LONGLONG (1)
-#else
-typedef struct { UINT_WORD t1, t2; } RS_pr_tstamp;
-#define RS_PROF_TSTAMP_IS_LONGLONG (0)
-#endif
+typedef UINT_64 RS_pr_tstamp;
 
 RS_pr_tstamp rsprof_time( void );
 obj rsprof_tstamp_to_obj( RS_pr_tstamp tstamp, obj t_class );

@@ -122,7 +122,7 @@ void rs_add_heap_type( int type, struct HeapTypeDecl *info )
 
 void gc_work( UINT_WORD amt )
 {
-  INT_32 t = amt;
+  INT_WORD t = amt;
 
   while (amt > 0) {
     /*

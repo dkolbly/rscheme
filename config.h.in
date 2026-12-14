@@ -8,7 +8,6 @@
 /* rewritten to be PLATFORM_FOO where FOO is the platform name,
    like AIX, WINNT, LINUX, etc.
 */
-
 #define PLATFORM_ANSI 1
 
 /* possible architectures (CPU types) we know about... */
@@ -132,6 +131,7 @@
 */
 #define DEBUG_BCI  0
 
+// This is overwritten by configure.
 #undef WORDS_BIGENDIAN
 
 // The INT_N, UINT_N types are historical.
@@ -146,29 +146,18 @@ typedef int32_t INT_32;
 typedef int16_t INT_16;
 typedef int8_t INT_8;
 
-#if PLATFORM_ARCH_ALPHA
-#define WORD_SIZE_BITS   (64)
-#else
-#define WORD_SIZE_BITS   (32)
-#endif
-
-#if PLATFORM_ARCH_S390
-typedef INT_64   DItype;
-#endif
+// All modern platforms have int64_t, even 32-bit platforms.
+typedef uint64_t UINT_64;
+typedef int64_t INT_64;
 
 // uintptr_t is provided at configure time if not provided by stdint.h.
 // However, all modern platforms provide uintptr_t.
 typedef uintptr_t UINT_WORD;
 typedef intptr_t INT_WORD;
 
-/* these get configured: */
-
-#define SIZEOF_UNSIGNED_SHORT      (2)
-#define SIZEOF_UNSIGNED            (4)
-#define SIZEOF_UNSIGNED_LONG       (4)
-#define SIZEOF_UNSIGNED_LONG_LONG  (8)
-
-#define WORD_IS_32_BITS  (SIZEOF_UNSIGNED_LONG == 4)
+#define SIZEOF_VOIDP overwritten-by-configure
+#define WORD_SIZE_BITS (SIZEOF_VOIDP * 8)
+#define WORD_IS_32_BITS (WORD_SIZE_BITS == 32)
 
 typedef double IEEE_64;
 typedef float IEEE_32;

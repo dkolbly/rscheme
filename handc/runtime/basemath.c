@@ -12,26 +12,90 @@
  * Purpose:          Arithmetic for basic (built-in) number system
  *------------------------------------------------------------------------*/
 
+/*
+  32-bit platform integer tower:
+    rawint (= fixnum = 30 bits)
+    longint (int64_t)
+    bignum -- if FULL_NUMERIC_TOWER
+
+  64-bit platform integer tower:
+    rawint (= fixnum = 62 bits)
+    longint (int64_t)
+    bignum -- if FULL_NUMERIC_TOWER
+
+  Note that in either case 32-bit ints are not used.
+  This does waste space for things like a vector of 32-bit ints on 64-bit
+  platforms, but `obj' is 64 bits, so why not use the extra bits?
+  If/when having space-efficient uint_N_t is needed, provide their own class.
+
+  ************************************************************************
+  *** N.B. Rawints (which are signed) when recorded in INT_WORDs are   ***
+  *** required to be properly sign-extended to the full word. The rest ***
+  *** of the code requires this.                                       ***
+  ************************************************************************
+
+  TODO: Rename int_foo() to rawint_foo().
+*/
+
 #include <rscheme/scheme.h>
 #include <rscheme/smemory.h>
 #include <rscheme/longint.h>
 #include <stdlib.h>
 #include <string.h>
 
-#define WORD_BITS (sizeof(UINT_32)*8)
+// These rawint_* functions are used later by numsimpl.ci, numtower.ci.
 
-static _rs_inline obj int_quotient(INT_32 a, INT_32 b )
+static _rs_inline obj rawint_quotient(INT_WORD a, INT_WORD b )
 {
   return rawint2fx(a/b);
 }
-static _rs_inline obj int_remainder(INT_32 a, INT_32 b )
+
+static _rs_inline obj rawint_remainder(INT_WORD a, INT_WORD b )
 {
   return rawint2fx(REMDR(a,b));
 }
 
-static _rs_inline obj int_modulo(INT_32 a, INT_32 b )
+// See longint.c:int_64_modulo for information on the algorithm here.
+// This function is referenced by the configure-time generated MOD routine.
+INT_WORD rawint_modulo_impl(INT_WORD a, INT_WORD b)
 {
-  return rawint2fx(MOD(a,b));
+  UINT_WORD abs_b;
+  int a_neg = a < 0;
+  int b_neg = b < 0;
+  INT_WORD rem;
+
+  if (a_neg)
+    a = -a;
+
+  if (b_neg)
+    abs_b = -b;
+  else
+    abs_b = b;
+
+  rem = ((UINT_WORD) a) % abs_b;
+
+  if (rem == 0)
+    return rem;
+
+  if (a_neg)
+    {
+      if (b_neg)
+	return -rem;
+      else
+	return b - rem;
+    }
+  else
+    {
+      if (b_neg)
+	return b + rem;
+      else
+	return rem;
+    }
+}
+
+static _rs_inline obj rawint_modulo(INT_WORD a, INT_WORD b)
+{
+  return rawint2fx(rawint_modulo_impl(a, b));
 }
 
 
@@ -49,10 +113,10 @@ void init_math( void )
 
 void init_math2( void )
 {
-  INT_32 x = (((INT_32)1)<<(WORD_BITS-1));
+  INT_WORD x = (((UINT_WORD) ~0UL) << (RAWINT_SIZE_BITS - 1));
 
-  min_machine_int = make_long_int( int_32_to_int_64( x ) );
-  max_machine_int = make_long_int( int_32_to_int_64( ~x ) );
+  min_machine_int = make_long_int( x );
+  max_machine_int = make_long_int( ~x );
 }
 
 #define STUBBED_OUT(r)  scheme_error( "basemath.c:~d: function stubbed out", 1, rawint2fx(__LINE__) ); return r
@@ -110,6 +174,7 @@ obj float_truncate( IEEE_64 longfloat )
 #include "numsimpl.ci"
 
 #else /* FULL_NUMERIC_TOWER */
+
 #include <gmp.h>
 #include <limits.h>
 #include <string.h>
@@ -150,8 +215,7 @@ static obj mpz_to_bignum( mpz_t n )
 		DATAPTR_TO_PTR( n[0]._mp_d ) );
 }
 
-
-static _rs_inline obj int_32_to_bignum(INT_32 a)
+static _rs_inline obj rawint_to_bignum(INT_WORD a)
 {
   mpz_t n;
   mpz_init_set_si( n, a );
@@ -165,13 +229,13 @@ void init_math( void )
 
 void init_math2( void )
 {
-  INT_32 x = (((INT_32)1)<<(WORD_BITS-1));
+  INT_WORD x = (((UINT_WORD) ~0UL) << (RAWINT_SIZE_BITS - 1));
 
-  min_machine_int = int_32_to_bignum( x );
-  max_machine_int = int_32_to_bignum( ~x );
+  min_machine_int = rawint_to_bignum( x );
+  max_machine_int = rawint_to_bignum( ~x );
 }
 
-static _rs_inline obj int_32_to_bignum_u(INT_32 a)
+static _rs_inline obj rawint_to_bignum_u(INT_WORD a)
 {
   mpz_t n;
   mpz_init_set_ui( n, a );
@@ -180,14 +244,13 @@ static _rs_inline obj int_32_to_bignum_u(INT_32 a)
 
 static _rs_inline obj fx_to_bignum( obj x )
 {
-  return int_32_to_bignum(fx2rawint(x));
+  return rawint_to_bignum(fx2rawint(x));
 }
 
 static _rs_inline obj fx_to_bignum_u( obj x )
 {
-  return int_32_to_bignum_u(fx2rawint(x));
+  return rawint_to_bignum_u(fx2rawint(x));
 }
-
 
 static obj int64_to_bignum(INT_64 a);
 static obj bignum_to_rational( obj b );
@@ -195,8 +258,8 @@ static obj bignum_compact(mpz_t a);
 static _rs_inline obj bignum_minus( obj a, obj b );
 static _rs_inline obj bignum_plus( obj a, obj b );
 static _rs_inline obj bignum_mul( obj a, obj b );
-static obj bignum_shr( obj a, INT_32 b);
-static obj bignum_shl( obj a, INT_32 b );
+static obj bignum_shr( obj a, INT_WORD b);
+static obj bignum_shl( obj a, INT_WORD b );
 
 /*
 #define longint_to_rational(l) bignum_to_rational(longint_to_bignum(l))
@@ -251,16 +314,11 @@ static _rs_inline obj bignum_to_float(obj x)
 
 static obj int64_to_bignum(INT_64 a)
 {
-  INT_32 p_hi, p_lo;
+  INT_WORD p_hi, p_lo;
   mpz_t z1, z2, z3;
 
-#ifndef HAVE_INT_64
-  p_hi = a.digits[0] << 16 | a.digits[1];
-  p_lo = a.digits[2] << 16 | a.digits[3];
-#else
   p_hi = a >> 32;
   p_lo = a & 0xffffffff;
-#endif
 
   mpz_init_set_si(z1, p_hi);
   mpz_init(z2);
@@ -273,16 +331,11 @@ static obj int64_to_bignum(INT_64 a)
 
 static obj int64_to_bignum_u(INT_64 a)
 {
-  INT_32 p_hi, p_lo;
+  INT_WORD p_hi, p_lo;
   mpz_t z1, z2, z3;
 
-#ifndef HAVE_INT_64
-  p_hi = a.digits[0] << 16 | a.digits[1];
-  p_lo = a.digits[2] << 16 | a.digits[3];
-#else
   p_hi = ((unsigned)a) >> 32;
   p_lo = a & 0xffffffff;
-#endif
 
   mpz_init_set_ui(z1, p_hi);
   mpz_init(z2);
@@ -314,36 +367,38 @@ IEEE_64 rational_to_raw_float(obj r)
 #define STUBBED_OUT(r)  scheme_error( "basemath.c:~d: function stubbed out", 1, rawint2fx(__LINE__) ); return r
 
 
-/************************ INT_32 OPERATIONS ************************/
+/************************ RAW INT OPERATIONS ************************/
 
-#define HIGHBIT (1<<29)
+// The overflow bit in arithmetic operations.
+#define OVERFLOW_BITNUM RAWINT_SIZE_BITS
+#define OVERFLOW_BIT (1 << OVERFLOW_BITNUM)
 
-static _rs_inline obj int_plus( INT_32 a, INT_32 b )
+static _rs_inline obj int_plus( INT_WORD a, INT_WORD b )
 {
-  INT_32 c = a + b;
-  if ((~(a ^ b) & (c ^ a)) & HIGHBIT)
+  INT_WORD c = a + b;
+  if ((~(a ^ b) & (c ^ a)) & OVERFLOW_BIT)
     {
-      INT_64 a2 = int_32_to_int_64(a);
-      INT_64 b2 = int_32_to_int_64(b);
+      INT_64 a2 = rawint_to_int_64(a);
+      INT_64 b2 = rawint_to_int_64(b);
       INT_64 c2 = int_64_add( a2, b2 );
       return int_64_compact( c2 );
     }
   return rawint2fx( c );
 }
 
-static _rs_inline obj int_minus( INT_32 a, INT_32 b )
+static _rs_inline obj int_minus( INT_WORD a, INT_WORD b )
 {
-  INT_32 c = a - b;
-  if ((~(a ^ b) & (c ^ a)) & HIGHBIT)
+  INT_WORD c = a - b;
+  if ((~(a ^ b) & (c ^ a)) & OVERFLOW_BIT)
     {
-      INT_64 a2 = int_32_to_int_64(a);
-      INT_64 b2 = int_32_to_int_64(b);
+      INT_64 a2 = rawint_to_int_64(a);
+      INT_64 b2 = rawint_to_int_64(b);
       return int_64_compact( int_64_sub( a2, b2 ) );
     }
   return rawint2fx( a-b );
 }
 
-static _rs_inline obj int_mul( INT_32 a, INT_32 b )
+static _rs_inline obj int_mul( INT_WORD a, INT_WORD b )
 {
   INT_32 p_hi, p_lo;
   INT_64 a2, b2;
@@ -367,29 +422,24 @@ static _rs_inline obj int_mul( INT_32 a, INT_32 b )
 #endif
   if (p_hi == 0)
     {
-      if (p_lo < HIGHBIT)
+      if (p_lo < OVERFLOW_BIT)
 	{
 	  return rawint2fx( p_lo );
 	}
     }
   else if (p_hi == -1)
     {
-      if (p_lo >= -HIGHBIT)
+      if (p_lo >= -OVERFLOW_BIT)
 	{
 	  return rawint2fx( p_lo );
 	}
     }
-  a2 = int_32_to_int_64(a);
-  b2 = int_32_to_int_64(b);
+  a2 = rawint_to_int_64(a);
+  b2 = rawint_to_int_64(b);
   return int_64_compact( int_64_mul( a2, b2 ) );
 }
 
-static _rs_inline obj int_div( INT_32 a, INT_32 b )
-{
-  return make_float( (IEEE_64)a/(IEEE_64)b );
-}
-
-static _rs_inline int int_cmp( INT_32 a, INT_32 b )
+static _rs_inline int int_cmp( INT_WORD a, INT_WORD b )
 {
   if (a < b)
     return -1;
@@ -410,49 +460,46 @@ static _rs_inline int search_one32(long a)
   return i;
 }
 
-static _rs_inline obj int_ashr(INT_32 a, INT_32 b)
+static _rs_inline obj int_ashr(INT_WORD a, INT_32 b)
 {
   return rawint2fx(a >> b);
 }
 
-static _rs_inline obj int_lshr(INT_32 a, INT_32 b)
+static _rs_inline obj int_lshr(INT_WORD a, INT_32 b)
 {
-  return rawint2fx(((unsigned long)a) >> b);
+  return rawint2fx(((UINT_WORD)a) >> b);
 }
 
-static obj int_ashl(INT_32 a, INT_32 b)
+static obj int_ashl(INT_WORD a, INT_32 b)
 {
   int am;
 
   if(!a)
     return rawint2fx(0);
   if(b > 62 || (am = (b + search_one32(a))) > 62)
-    return bignum_shl(int_32_to_bignum(a), b);
-  if(am > 29)
-    return int_64_compact(int_64_shl(int_32_to_int_64(a), b));
+    return bignum_shl(rawint_to_bignum(a), b);
+  if(am >= OVERFLOW_BITNUM)
+    return int_64_compact(int_64_shl(rawint_to_int_64(a), b));
   return rawint2fx(a<<b);
 }
 
-static obj int_lshl(INT_32 a, INT_32 b)
+static obj int_lshl(INT_WORD a, INT_32 b)
 {
   int am;
 
   if(!a)
     return rawint2fx(0);
   if(b > 63 || (am = (b + search_one32(a))) > 63)
-    return bignum_shl(int_32_to_bignum_u(a), b);
-  if(am > 30)
-    return int_64_compact(int_64_shl(int_32_to_int_64(a), b));
+    return bignum_shl(rawint_to_bignum_u(a), b);
+  if(am > OVERFLOW_BITNUM)
+    return int_64_compact(int_64_shl(rawint_to_int_64(a), b));
   return rawint2fx(a<<b);
 }
 
 /************************ INT_64 OPERATIONS ************************/
 
-#if !HAVE_INT_64
-#define HI_TEST_64(a, b, c) (~((a).digits[0] ^ (b).digits[0]) & ((c).digits[0] ^ (a).digits[0]) & 0x8000)
-#else
 #define HI_TEST_64(a, b, c) (~((a) ^ (b)) & ((c) ^ (a)) & (((quad_t)1)<<63)
-#endif
+
 static _rs_inline obj long_plus( INT_64 a, INT_64 b )
 {
   INT_64 c = int_64_add(a, b);
@@ -463,7 +510,7 @@ static _rs_inline obj long_plus( INT_64 a, INT_64 b )
 
 static _rs_inline obj long_minus( INT_64 a, INT_64 b )
 {
-    INT_64 c = int_64_sub(a,b);
+  INT_64 c = int_64_sub(a,b);
   if(HI_TEST_64(a, b, c))
     return bignum_minus(int64_to_bignum(a), int64_to_bignum(b));
   return int_64_compact( c );
@@ -473,30 +520,14 @@ static int search_one_sub(INT_64 a, int signed_p)
 {
   if(signed_p && int_64_neg_q(a))
     a = int_64_neg(a);
-#if !HAVE_INT_64
   {
-      int msk = 0x8000;
-      int m,n;
-      for(m = 0; m < 4; m++)
-	if(a.digits[m])
-	  break;
-      if(m >= 4)
-	return -1;
-      for(n=15; n >= 0; n--,msk>>=1)
-	if(a.digits[m] & msk)
-	  break;
-      return 16*(3-m) + n;
-  }
-#else
-  {
-    INT_64 msk = 1 << 63;
+    INT_64 msk = (INT_64)1 << 63;
     int n;
     for(n = 63; n >= 0; n--,msk >>= 1)
       if(a & msk)
 	break;
     return n;
   }  
-#endif
 }
 #define search_one(a) (search_one_sub((a), 1))
 
@@ -512,10 +543,12 @@ static _rs_inline obj long_mul( INT_64 a, INT_64 b )
 }
 
 #if !FULL_NUMERIC_TOWER
+
 static _rs_inline obj long_div( INT_64 a, INT_64 b )
 {
   return make_float( int_64_to_float(a) / int_64_to_float(b) );
 }
+
 #else
 
 static _rs_inline obj long_quotient(INT_64 a, INT_64 b )
@@ -532,7 +565,8 @@ static _rs_inline obj long_modulo(INT_64 a, INT_64 b )
 {
   return int_64_compact(int_64_modulo(a, b));
 }
-#endif
+
+#endif // FULL_NUMERIC_TOWER
 
 static _rs_inline obj long_and(INT_64 a, INT_64 b)
 {
@@ -621,7 +655,7 @@ static _rs_inline int fl_cmp( IEEE_64 a, IEEE_64 b )
 
 /************************ BIGNUM OPERATIONS ************************/
 
-static int bignum_fit_in_32( mpz_t a )
+static int bignum_fit_in_rawint_q( mpz_t a )
 {
   mpz_t mn, mx;
 
@@ -653,21 +687,11 @@ static obj bignum_compact(mpz_t a)
 	if(mpz_sgn(a) > 0 && (c&(1<<(CHAR_BIT*sizeof(unsigned long int)-1))))
 	  return mpz_to_bignum(a);	  
     }
-#ifndef HAVE_INT_64
-    b.digits[0] = c >> 16;
-    b.digits[1] = c & 0xffff;
-    c = mpz_get_ui(a);
-    b.digits[2] = c >> 16;
-    b.digits[3] = c & 0xffff;
-    if(mpz_sgn(a) < 0)
-      b = int_64_neg(b);
-#else
     b = c;
     b <<= 32;
     b |= mpz_get_ui(a);
     if(mpz_sgn(a) < 0)
       b = -b;
-#endif
     return int_64_compact(b);
 }
 
@@ -833,7 +857,7 @@ static obj bignum_modulo( obj a, obj b )
     return mpz_to_bignum(r);
 }
 
-static obj bignum_shr( obj a, INT_32 b)
+static obj bignum_shr( obj a, INT_WORD b)
 {
   mpz_t r, a1;
   OBJ_TO_MPZ(a1, a);
@@ -843,7 +867,7 @@ static obj bignum_shr( obj a, INT_32 b)
   return bignum_compact(r);
 }
 
-static obj bignum_shl( obj a, INT_32 b )
+static obj bignum_shl( obj a, INT_WORD b )
 {
   mpz_t r, a1;
   OBJ_TO_MPZ(a1, a);
@@ -1224,9 +1248,9 @@ INT_WORD basic_raw_int_conv( obj a )
     {
       INT_64 i = extract_int_64( a );
 
-      if (int_64_fit_in_32_q( i ))
+      if (int_64_fit_in_rawint_q( i ))
 	{
-	  return int_64_to_int_32( i );
+	  return int_64_to_rawint( i );
 	}
       else
 	{
@@ -1240,7 +1264,7 @@ INT_WORD basic_raw_int_conv( obj a )
       mpz_t z;
       OBJ_TO_MPZ( z, a );
 
-      if (bignum_fit_in_32( z ))
+      if (bignum_fit_in_rawint_q( z ))
 	{
 	  return bignum_to_int( z );
 	}
@@ -1289,21 +1313,28 @@ double basic_raw_float_conv( obj a )
   return 0;
 }
 
-
+// TODO: Change UINT32_MAX to RAWUINT_MAX?
 UINT_WORD basic_raw_uint_conv( obj a )
 {
   if (FIXNUM_P(a)) {
     if (FX_LT( a, ZERO )) {
       scheme_error( "fixnum value ~s is negative, not a valid UINT_WORD", 1, a );
     }
-    return fx2rawint( a );
+    INT_WORD val = fx2rawint( a );
+    if (val > UINT32_MAX) {
+      scheme_error( "fixnum value ~s is not a valid UINT_WORD", 1, a );
+    }
+    return val;
   } else if (LONG_INT_P( a )) {
     INT_64 *p = (INT_64 *)PTR_TO_DATAPTR( a );
-    if ((p->digits[0] == 0) && (p->digits[1] == 0)) {
-      return (p->digits[2] << 16) + p->digits[3];
-    } else {
+    INT_64 val = *p;
+    if (val < 0) {
+      scheme_error( "longint value ~s is negative, not a valid UINT_WORD", 1, a );
+    }
+    if (val > UINT32_MAX) {
       scheme_error( "longint value ~s is not a valid UINT_WORD", 1, a );
     }
+    return val;
 #if FULL_NUMERIC_TOWER
   } else if (BIGNUM_P( a )) {
     mpz_t z;
@@ -1318,8 +1349,7 @@ UINT_WORD basic_raw_uint_conv( obj a )
     if (cmp == 0) {
       return 0;
     }
-    
-    cmp = mpz_cmp_ui( z, 0xFFFFFFFFUL );
+    cmp = mpz_cmp_ui( z, UINT32_MAX );
     if (cmp > 0) {
       scheme_error( "bignum value ~s is too big for a UINT_WORD", 1, a );
     }

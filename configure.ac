@@ -481,9 +481,8 @@ AC_CHECK_TYPE(socklen_t,[AC_DEFINE(HAVE_SOCKLEN_T,1)],[AC_DEFINE(HAVE_SOCKLEN_T,
 #include <sys/socket.h>
 #endif])
 
-AC_CHECK_SIZEOF(unsigned short)
-AC_CHECK_SIZEOF(unsigned)
-AC_CHECK_SIZEOF(unsigned long)
+# This sets SIZEOF_VOIDP in config.h.
+AC_CHECK_SIZEOF([void*])
 
 # We assume all current platforms support 64 bit ints, even 32-bit platforms.
 AC_TYPE_INT64_T
