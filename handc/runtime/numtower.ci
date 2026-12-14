@@ -1,7 +1,8 @@
+
 /*-----------------------------------------------------------------*-C-*---
  * File:    %p%
  *
- *          Copyright (C)1997 Donovan Kolbly <d.kolbly@rscheme.org>
+ *          Copyright (C)1997, 2026 Donovan Kolbly <d.kolbly@rscheme.org>
  *          as part of the RScheme project, licensed for free use.
  *          See <http://www.rscheme.org/> for the latest information.
  *
@@ -184,7 +185,7 @@ obj basic_plus( obj x, obj y )
     else if (LONGFLOAT_P(y))
     {
       /*  trying to do: obj basic_plus( <bignum>, <double-float> )
-       *  using: fl_plus( <double_float>, <double_float> )
+       *  using: fl_plus( <double-float>, <double-float> )
        */
       CALC(IEEE_64, bignum_to_raw_float, extract_float, fl_plus, noconv);
     }
@@ -251,7 +252,7 @@ obj basic_plus( obj x, obj y )
       /*  trying to do: obj basic_plus( <rational>, <bignum> )
        *  using: rational_plus( <rational>, <rational> )
        */
-      CALC(obj, noconv,  bignum_to_rational, rational_plus, noconv);
+      CALC(obj, noconv, bignum_to_rational, rational_plus, noconv);
     }
     else if (RATIONAL_P(y))
     {
@@ -332,6 +333,8 @@ obj basic_plus( obj x, obj y )
     return ZERO;
   }
 }
+
+
 obj basic_minus( obj x, obj y )
 {
   if (FIXNUM_P(x))
@@ -647,6 +650,8 @@ obj basic_minus( obj x, obj y )
     return ZERO;
   }
 }
+
+
 obj basic_mul( obj x, obj y )
 {
   if (FIXNUM_P(x))
@@ -809,7 +814,7 @@ obj basic_mul( obj x, obj y )
       /*  trying to do: obj basic_mul( <bignum>, <fixnum> )
        *  using: bignum_mul( <bignum>, <bignum> )
        */
-      CALC(obj,noconv,  fx_to_bignum, bignum_mul, noconv);
+      CALC(obj, noconv, fx_to_bignum, bignum_mul, noconv);
     }
     else if (LONGFLOAT_P(y))
     {
@@ -823,14 +828,14 @@ obj basic_mul( obj x, obj y )
       /*  trying to do: obj basic_mul( <bignum>, <long-int> )
        *  using: bignum_mul( <bignum>, <bignum> )
        */
-      CALC(obj,noconv,  longint_to_bignum, bignum_mul, noconv);
+      CALC(obj, noconv, longint_to_bignum, bignum_mul, noconv);
     }
     else if (BIGNUM_P(y))
     {
       /*  trying to do: obj basic_mul( <bignum>, <bignum> )
        *  using: bignum_mul( <bignum>, <bignum> )
        */
-      CALC(obj,noconv,  noconv, bignum_mul, noconv);
+      CALC(obj, noconv, noconv, bignum_mul, noconv);
     }
     else if (RATIONAL_P(y))
     {
@@ -874,14 +879,14 @@ obj basic_mul( obj x, obj y )
       /*  trying to do: obj basic_mul( <rational>, <long-int> )
        *  using: rational_mul( <rational>, <rational> )
        */
-      CALC(obj,noconv,  longint_to_rational, rational_mul, noconv);
+      CALC(obj, noconv, longint_to_rational, rational_mul, noconv);
     }
     else if (BIGNUM_P(y))
     {
       /*  trying to do: obj basic_mul( <rational>, <bignum> )
        *  using: rational_mul( <rational>, <rational> )
        */
-      CALC(obj,noconv,  bignum_to_rational, rational_mul, noconv);
+      CALC(obj, noconv, bignum_to_rational, rational_mul, noconv);
     }
     else if (RATIONAL_P(y))
     {
@@ -962,6 +967,7 @@ obj basic_mul( obj x, obj y )
     return ZERO;
   }
 }
+
 
 obj basic_div( obj x, obj y )
 {
@@ -1278,6 +1284,8 @@ obj basic_div( obj x, obj y )
     return ZERO;
   }
 }
+
+
 int basic_cmp( obj x, obj y )
 {
   if (FIXNUM_P(x))
@@ -1440,28 +1448,28 @@ int basic_cmp( obj x, obj y )
       /*  trying to do: int basic_cmp( <bignum>, <fixnum> )
        *  using: bignum_cmp( <bignum>, <bignum> )
        */
-      CALC(obj,noconv,  fx_to_bignum, bignum_cmp, noconv);
+      CALC(obj, noconv, fx_to_bignum, bignum_cmp, noconv);
     }
     else if (LONGFLOAT_P(y))
     {
       /*  trying to do: int basic_cmp( <bignum>, <double-float> )
        *  using: bignum_cmp( <bignum>, <bignum> )
        */
-      CALC(obj,noconv,  noconv, bignum_cmp, noconv);
+      CALC(obj, noconv, noconv, bignum_cmp, noconv);
     }
     else if (LONG_INT_P(y))
     {
       /*  trying to do: int basic_cmp( <bignum>, <long-int> )
        *  using: bignum_cmp( <bignum>, <bignum> )
        */
-      CALC(obj,noconv,  longint_to_bignum, bignum_cmp, noconv);
+      CALC(obj, noconv, longint_to_bignum, bignum_cmp, noconv);
     }
     else if (BIGNUM_P(y))
     {
       /*  trying to do: int basic_cmp( <bignum>, <bignum> )
        *  using: bignum_cmp( <bignum>, <bignum> )
        */
-      CALC(obj,noconv,  noconv, bignum_cmp, noconv);
+      CALC(obj, noconv, noconv, bignum_cmp, noconv);
     }
     else if (RATIONAL_P(y))
     {
@@ -1505,21 +1513,21 @@ int basic_cmp( obj x, obj y )
       /*  trying to do: int basic_cmp( <rational>, <long-int> )
        *  using: rational_cmp( <rational>, <rational> )
        */
-      CALC(obj,noconv,  longint_to_rational, rational_cmp, noconv);
+      CALC(obj, noconv, longint_to_rational, rational_cmp, noconv);
     }
     else if (BIGNUM_P(y))
     {
       /*  trying to do: int basic_cmp( <rational>, <bignum> )
        *  using: rational_cmp( <rational>, <rational> )
        */
-      CALC(obj,noconv,  bignum_to_rational, rational_cmp, noconv);
+      CALC(obj, noconv, bignum_to_rational, rational_cmp, noconv);
     }
     else if (RATIONAL_P(y))
     {
       /*  trying to do: int basic_cmp( <rational>, <rational> )
        *  using: rational_cmp( <rational>, <rational> )
        */
-      CALC(obj,noconv,  noconv, rational_cmp, noconv);
+      CALC(obj, noconv, noconv, rational_cmp, noconv);
     }
     else if (COMPLEX_P(y))
     {
@@ -1594,6 +1602,7 @@ int basic_cmp( obj x, obj y )
   }
 }
 
+
 obj basic_quotient( obj x, obj y )
 {
   if (FIXNUM_P(x))
@@ -1601,9 +1610,9 @@ obj basic_quotient( obj x, obj y )
     if (FIXNUM_P(y))
     {
       /*  trying to do: obj basic_quotient( <fixnum>, <fixnum> )
-       *  using: int_quotient( <fixnum>, <fixnum> )
+       *  using: rawint_quotient( <fixnum>, <fixnum> )
        */
-       CALC(INT_32, fx2rawint, fx2rawint, int_quotient, noconv);
+       CALC(INT_32, fx2rawint, fx2rawint, rawint_quotient, noconv);
     }
     else if (LONGFLOAT_P(y))
     {
@@ -1622,9 +1631,9 @@ obj basic_quotient( obj x, obj y )
     else if (BIGNUM_P(y))
     {
       /*  trying to do: obj basic_quotient( <fixnum>, <bignum> )
-       *  using: bignum_div( <bignum>, <bignum> )
+       *  using: bignum_quotient( <bignum>, <bignum> )
        */
-      CALC(obj, fx_to_bignum, noconv, bignum_div, noconv);
+      CALC(obj, fx_to_bignum, noconv, bignum_quotient, noconv);
     }
     else if (RATIONAL_P(y))
     {
@@ -1722,16 +1731,16 @@ obj basic_quotient( obj x, obj y )
     else if (BIGNUM_P(y))
     {
       /*  trying to do: obj basic_quotient( <long-int>, <bignum> )
-       *  using: bignum_div( <bignum>, <bignum> )
+       *  using: bignum_quotient( <bignum>, <bignum> )
        */
       CALC(obj, longint_to_bignum, noconv, bignum_quotient, noconv);
     }
     else if (RATIONAL_P(y))
     {
       /*  trying to do: obj basic_quotient( <long-int>, <rational> )
-       *  using: bignum_to_float(bignum_div( <bignum>, <bignum> ))
+       *  using: bignum_to_float(bignum_quotient( <bignum>, <bignum> ))
        */
-      CALC(obj, longint_to_bignum, rational_to_bignum, bignum_div, noconv);
+      CALC(obj, longint_to_bignum, rational_to_bignum, bignum_quotient, noconv);
     }
     else if (COMPLEX_P(y))
     {
@@ -1751,9 +1760,9 @@ obj basic_quotient( obj x, obj y )
     if (FIXNUM_P(y))
     {
       /*  trying to do: obj basic_quotient( <bignum>, <fixnum> )
-       *  using: bignum_div( <bignum>, <bignum> )
+       *  using: bignum_quotient( <bignum>, <bignum> )
        */
-      CALC(obj, noconv, fx_to_bignum, bignum_div, noconv);
+      CALC(obj, noconv, fx_to_bignum, bignum_quotient, noconv);
     }
     else if (LONGFLOAT_P(y))
     {
@@ -1765,16 +1774,16 @@ obj basic_quotient( obj x, obj y )
     else if (LONG_INT_P(y))
     {
       /*  trying to do: obj basic_quotient( <bignum>, <long-int> )
-       *  using: bignum_div( <bignum>, <bignum> )
+       *  using: bignum_quotient( <bignum>, <bignum> )
        */
-      CALC(obj, noconv, longint_to_bignum, bignum_div, noconv);
+      CALC(obj, noconv, longint_to_bignum, bignum_quotient, noconv);
     }
     else if (BIGNUM_P(y))
     {
       /*  trying to do: obj basic_quotient( <bignum>, <bignum> )
-       *  using: bignum_div( <bignum>, <bignum> )
+       *  using: bignum_quotient( <bignum>, <bignum> )
        */
-      CALC(obj, noconv,  noconv, bignum_div, noconv);
+      CALC(obj, noconv, noconv, bignum_quotient, noconv);
     }
     else if (RATIONAL_P(y))
     {
@@ -1803,7 +1812,7 @@ obj basic_quotient( obj x, obj y )
       /*  trying to do: obj basic_quotient( <rational>, <fixnum> )
        *  using: bignum_to_float(bignum_quotient( <bignum>, <bignum> ))
        */
-      CALC(obj, rational_to_bignum,  fx_to_bignum, bignum_quotient, noconv);
+      CALC(obj, rational_to_bignum, fx_to_bignum, bignum_quotient, noconv);
     }
     else if (LONGFLOAT_P(y))
     {
@@ -1860,41 +1869,42 @@ obj basic_quotient( obj x, obj y )
   }
 }
 
+
 obj basic_remainder( obj x, obj y )
 {
   if (FIXNUM_P(x))
   {
     if (FIXNUM_P(y))
     {
-      /*  trying to do: obj basic_div( <fixnum>, <fixnum> )
-       *  using: int_remainder( <fixnum>, <fixnum> )
+      /*  trying to do: obj basic_remainder( <fixnum>, <fixnum> )
+       *  using: rawint_remainder( <fixnum>, <fixnum> )
        */
-       CALC(INT_32, fx2rawint, fx2rawint, int_remainder, noconv);
+       CALC(INT_32, fx2rawint, fx2rawint, rawint_remainder, noconv);
     }
     else if (LONGFLOAT_P(y))
     {
-      /*  trying to do: obj basic_div( <fixnum>, <double-float> )
-       *  using: bignum_remainder( <bignum>, <bignum> )
+      /*  trying to do: obj basic_remainder( <fixnum>, <double-float> )
+       *  using: bignum_to_float(bignum_remainder( <bignum>, <bignum> ))
        */
       CALC(obj, fx_to_bignum, float_to_bignum, bignum_remainder, noconv);
     }
     else if (LONG_INT_P(y))
     {
-      /*  trying to do: obj basic_div( <fixnum>, <long-int> )
-       *  using: long_div( <raw-int-64>, <raw-int-64> )
+      /*  trying to do: obj basic_remainder( <fixnum>, <long-int> )
+       *  using: long_remainder( <raw-int-64>, <raw-int-64> )
        */
        CALC(INT_64, fx2int64, extract_int_64, long_remainder, noconv);
     }
     else if (BIGNUM_P(y))
     {
-      /*  trying to do: obj basic_div( <fixnum>, <bignum> )
+      /*  trying to do: obj basic_remainder( <fixnum>, <bignum> )
        *  using: bignum_remainder( <bignum>, <bignum> )
        */
       CALC(obj, fx_to_bignum, noconv, bignum_remainder, noconv);
     }
     else if (RATIONAL_P(y))
     {
-      /*  trying to do: obj basic_div( <fixnum>, <rational> )
+      /*  trying to do: obj basic_remainder( <fixnum>, <rational> )
        *  using: bignum_to_float(bignum_remainder( <bignum>, <bignum> )) ... inexact
        */
       CALC(obj, fx_to_bignum, rational_to_bignum, bignum_remainder, noconv);
@@ -1916,35 +1926,35 @@ obj basic_remainder( obj x, obj y )
   {
     if (FIXNUM_P(y))
     {
-      /*  trying to do: obj basic_div( <double-float>, <fixnum> )
+      /*  trying to do: obj basic_remainder( <double-float>, <fixnum> )
        *  using: bignum_to_float(bignum_remainder( <bignum>, <bignum> )) ... inexact
        */
       CALC(obj, float_to_bignum, fx_to_bignum, bignum_remainder, noconv);
     }
     else if (LONGFLOAT_P(y))
     {
-      /*  trying to do: obj basic_div( <double-float>, <double-float> )
+      /*  trying to do: obj basic_remainder( <double-float>, <double-float> )
        *  using: bignum_to_float(bignum_remainder( <bignum>, <bignum> )) ... inexact
        */
       CALC(obj, float_to_bignum, float_to_bignum, bignum_remainder, noconv);
     }
     else if (LONG_INT_P(y))
     {
-      /*  trying to do: obj basic_div( <double-float>, <long-int> )
+      /*  trying to do: obj basic_remainder( <double-float>, <long-int> )
        *  using: bignum_to_float(bignum_remainder( <bignum>, <bignum> )) ... inexact
        */
       CALC(obj, float_to_bignum, longint_to_bignum, bignum_remainder, noconv);
     }
     else if (BIGNUM_P(y))
     {
-      /*  trying to do: obj basic_div( <double-float>, <bignum> )
+      /*  trying to do: obj basic_remainder( <double-float>, <bignum> )
        *  using: bignum_to_float(bignum_remainder( <bignum>, <bignum> )) ... inexact
        */
       CALC(obj, float_to_bignum, noconv, bignum_remainder, noconv);
     }
     else if (RATIONAL_P(y))
     {
-      /*  trying to do: obj basic_div( <double-float>, <rational> )
+      /*  trying to do: obj basic_remainder( <double-float>, <rational> )
        *  using: bignum_to_float(bignum_remainder( <bignum>, <bignum> )) ... inexact
        */
       CALC(obj, float_to_bignum, rational_to_bignum, bignum_remainder, noconv);
@@ -1966,38 +1976,38 @@ obj basic_remainder( obj x, obj y )
   {
     if (FIXNUM_P(y))
     {
-      /*  trying to do: obj basic_div( <long-int>, <fixnum> )
+      /*  trying to do: obj basic_remainder( <long-int>, <fixnum> )
        *  using: long_remainder( <long-int>, <long-int> )
        */
       CALC(INT_64, extract_int_64, fx2int64, long_remainder, noconv);
     }
     else if (LONGFLOAT_P(y))
     {
-      /*  trying to do: obj basic_div( <long-int>, <double-float> )
+      /*  trying to do: obj basic_remainder( <long-int>, <double-float> )
        *  using: bignum_to_float(bignum_remainder( <bignum>, <bignum> )
        */
       CALC(obj, longint_to_bignum, float_to_bignum, bignum_remainder, noconv);
     }
     else if (LONG_INT_P(y))
     {
-      /*  trying to do: obj basic_div( <long-int>, <long-int> )
+      /*  trying to do: obj basic_remainder( <long-int>, <long-int> )
        *  using: long_remainder( <raw-int-64>, <raw-int-64> )
        */
       CALC(INT_64, extract_int_64, extract_int_64, long_remainder, noconv);
     }
     else if (BIGNUM_P(y))
     {
-      /*  trying to do: obj basic_div( <long-int>, <bignum> )
+      /*  trying to do: obj basic_remainder( <long-int>, <bignum> )
        *  using: bignum_remainder( <bignum>, <bignum> )
        */
       CALC(obj, longint_to_bignum, noconv, bignum_remainder, noconv);
     }
     else if (RATIONAL_P(y))
     {
-      /*  trying to do: obj basic_div( <long-int>, <rational> )
-       *  using: bignum_remainder( <bignum>, <bignum> )
+      /*  trying to do: obj basic_remainder( <long-int>, <rational> )
+       *  using: bignum_to_float(bignum_remainder( <bignum>, <bignum> ))
        */
-      CALC(obj, longint_to_bignum, noconv, bignum_remainder, noconv);
+      CALC(obj, longint_to_bignum, rational_to_bignum, bignum_remainder, noconv);
     }
     else if (COMPLEX_P(y))
     {
@@ -2016,36 +2026,36 @@ obj basic_remainder( obj x, obj y )
   {
     if (FIXNUM_P(y))
     {
-      /*  trying to do: obj basic_div( <bignum>, <fixnum> )
+      /*  trying to do: obj basic_remainder( <bignum>, <fixnum> )
        *  using: bignum_remainder( <bignum>, <bignum> )
        */
       CALC(obj, noconv, fx_to_bignum, bignum_remainder, noconv);
     }
     else if (LONGFLOAT_P(y))
     {
-      /*  trying to do: obj basic_div( <bignum>, <double-float> )
+      /*  trying to do: obj basic_remainder( <bignum>, <double-float> )
        *  using: bignum_to_float(bignum_remainder( <bignum>, <bignum> ))
        */
       CALC(obj, noconv, float_to_bignum, bignum_remainder, noconv);
     }
     else if (LONG_INT_P(y))
     {
-      /*  trying to do: obj basic_div( <bignum>, <long-int> )
+      /*  trying to do: obj basic_remainder( <bignum>, <long-int> )
        *  using: bignum_remainder( <bignum>, <bignum> )
        */
       CALC(obj, noconv, longint_to_bignum, bignum_remainder, noconv);
     }
     else if (BIGNUM_P(y))
     {
-      /*  trying to do: obj basic_div( <bignum>, <bignum> )
+      /*  trying to do: obj basic_remainder( <bignum>, <bignum> )
        *  using: bignum_remainder( <bignum>, <bignum> )
        */
-      CALC(obj, noconv,  noconv, bignum_remainder, noconv);
+      CALC(obj, noconv, noconv, bignum_remainder, noconv);
     }
     else if (RATIONAL_P(y))
     {
-      /*  trying to do: obj basic_div( <bignum>, <rational> )
-       *  using: bignum_remainder( <rational>, <rational> )
+      /*  trying to do: obj basic_remainder( <bignum>, <rational> )
+       *  using: bignum_to_float(bignum_remainder( <bignum>, <bignum> ))
        */
       CALC(obj, noconv, rational_to_bignum, bignum_remainder, noconv);
     }
@@ -2066,35 +2076,35 @@ obj basic_remainder( obj x, obj y )
   {
     if (FIXNUM_P(y))
     {
-      /*  trying to do: obj basic_div( <rational>, <fixnum> )
+      /*  trying to do: obj basic_remainder( <rational>, <fixnum> )
        *  using: bignum_to_float(bignum_remainder( <bignum>, <bignum> ))
        */
-      CALC(obj, rational_to_bignum,  fx_to_bignum, bignum_remainder, noconv);
+      CALC(obj, rational_to_bignum, fx_to_bignum, bignum_remainder, noconv);
     }
     else if (LONGFLOAT_P(y))
     {
-      /*  trying to do: obj basic_div( <rational>, <double-float> )
+      /*  trying to do: obj basic_remainder( <rational>, <double-float> )
        *  using: bignum_to_float(bignum_remainder( <bignum>, <bignum> ))
        */
       CALC(obj, rational_to_bignum, float_to_bignum, bignum_remainder, noconv);
     }
     else if (LONG_INT_P(y))
     {
-      /*  trying to do: obj basic_div( <rational>, <long-int> )
+      /*  trying to do: obj basic_remainder( <rational>, <long-int> )
        *  using: bignum_to_float(bignum_remainder( <bignum>, <bignum> ))
        */
       CALC(obj, rational_to_bignum, longint_to_bignum, bignum_remainder, noconv);
     }
     else if (BIGNUM_P(y))
     {
-      /*  trying to do: obj basic_div( <rational>, <bignum> )
+      /*  trying to do: obj basic_remainder( <rational>, <bignum> )
        *  using: bignum_to_float(bignum_remainder( <bignum>, <bignum> ))
        */
       CALC(obj, rational_to_bignum, noconv, bignum_remainder, noconv);
     }
     else if (RATIONAL_P(y))
     {
-      /*  trying to do: obj basic_div( <rational>, <rational> )
+      /*  trying to do: obj basic_remainder( <rational>, <rational> )
        *  using: bignum_to_float(bignum_remainder( <bignum>, <bignum> ))
        */
       CALC(obj, rational_to_bignum, rational_to_bignum, bignum_remainder, noconv);
@@ -2125,41 +2135,43 @@ obj basic_remainder( obj x, obj y )
     return ZERO;
   }
 }
+
+
 obj basic_modulo( obj x, obj y )
 {
   if (FIXNUM_P(x))
   {
     if (FIXNUM_P(y))
     {
-      /*  trying to do: obj basic_div( <fixnum>, <fixnum> )
-       *  using: int_modulo( <fixnum>, <fixnum> )
+      /*  trying to do: obj basic_modulo( <fixnum>, <fixnum> )
+       *  using: rawint_modulo( <fixnum>, <fixnum> )
        */
-       CALC(INT_32, fx2rawint, fx2rawint, int_modulo, noconv);
+       CALC(INT_32, fx2rawint, fx2rawint, rawint_modulo, noconv);
     }
     else if (LONGFLOAT_P(y))
     {
-      /*  trying to do: obj basic_div( <fixnum>, <double-float> )
+      /*  trying to do: obj basic_modulo( <fixnum>, <double-float> )
        *  using: bignum_to_float(bignum_modulo( <bignum>, <bignum> ))
        */
       CALC(obj, fx_to_bignum, float_to_bignum, bignum_modulo, noconv);
     }
     else if (LONG_INT_P(y))
     {
-      /*  trying to do: obj basic_div( <fixnum>, <long-int> )
-       *  using: long_div( <raw-int-64>, <raw-int-64> )
+      /*  trying to do: obj basic_modulo( <fixnum>, <long-int> )
+       *  using: long_modulo( <raw-int-64>, <raw-int-64> )
        */
        CALC(INT_64, fx2int64, extract_int_64, long_modulo, noconv);
     }
     else if (BIGNUM_P(y))
     {
-      /*  trying to do: obj basic_div( <fixnum>, <bignum> )
+      /*  trying to do: obj basic_modulo( <fixnum>, <bignum> )
        *  using: bignum_modulo( <bignum>, <bignum> )
        */
       CALC(obj, fx_to_bignum, noconv, bignum_modulo, noconv);
     }
     else if (RATIONAL_P(y))
     {
-      /*  trying to do: obj basic_div( <fixnum>, <rational> )
+      /*  trying to do: obj basic_modulo( <fixnum>, <rational> )
        *  using: bignum_to_float(bignum_modulo( <bignum>, <bignum> )) ... inexact
        */
       CALC(obj, fx_to_bignum, rational_to_bignum, bignum_modulo, noconv);
@@ -2181,35 +2193,35 @@ obj basic_modulo( obj x, obj y )
   {
     if (FIXNUM_P(y))
     {
-      /*  trying to do: obj basic_div( <double-float>, <fixnum> )
+      /*  trying to do: obj basic_modulo( <double-float>, <fixnum> )
        *  using: bignum_to_float(bignum_modulo( <bignum>, <bignum> )) ... inexact
        */
       CALC(obj, float_to_bignum, fx_to_bignum, bignum_modulo, noconv);
     }
     else if (LONGFLOAT_P(y))
     {
-      /*  trying to do: obj basic_div( <double-float>, <double-float> )
+      /*  trying to do: obj basic_modulo( <double-float>, <double-float> )
        *  using: bignum_to_float(bignum_modulo( <bignum>, <bignum> )) ... inexact
        */
       CALC(obj, float_to_bignum, float_to_bignum, bignum_modulo, noconv);
     }
     else if (LONG_INT_P(y))
     {
-      /*  trying to do: obj basic_div( <double-float>, <long-int> )
+      /*  trying to do: obj basic_modulo( <double-float>, <long-int> )
        *  using: bignum_to_float(bignum_modulo( <bignum>, <bignum> )) ... inexact
        */
       CALC(obj, float_to_bignum, longint_to_bignum, bignum_modulo, noconv);
     }
     else if (BIGNUM_P(y))
     {
-      /*  trying to do: obj basic_div( <double-float>, <bignum> )
+      /*  trying to do: obj basic_modulo( <double-float>, <bignum> )
        *  using: bignum_to_float(bignum_modulo( <bignum>, <bignum> )) ... inexact
        */
       CALC(obj, float_to_bignum, noconv, bignum_modulo, noconv);
     }
     else if (RATIONAL_P(y))
     {
-      /*  trying to do: obj basic_div( <double-float>, <rational> )
+      /*  trying to do: obj basic_modulo( <double-float>, <rational> )
        *  using: bignum_to_float(bignum_modulo( <bignum>, <bignum> )) ... inexact
        */
       CALC(obj, float_to_bignum, rational_to_bignum, bignum_modulo, noconv);
@@ -2231,38 +2243,38 @@ obj basic_modulo( obj x, obj y )
   {
     if (FIXNUM_P(y))
     {
-      /*  trying to do: obj basic_div( <long-int>, <fixnum> )
+      /*  trying to do: obj basic_modulo( <long-int>, <fixnum> )
        *  using: long_modulo( <long-int>, <long-int> )
        */
       CALC(INT_64, extract_int_64, fx2int64, long_modulo, noconv);
     }
     else if (LONGFLOAT_P(y))
     {
-      /*  trying to do: obj basic_div( <long-int>, <double-float> )
+      /*  trying to do: obj basic_modulo( <long-int>, <double-float> )
        *  using: bignum_to_float(bignum_modulo( <bignum>, <bignum> )
        */
       CALC(obj, longint_to_bignum, float_to_bignum, bignum_modulo, noconv);
     }
     else if (LONG_INT_P(y))
     {
-      /*  trying to do: obj basic_div( <long-int>, <long-int> )
+      /*  trying to do: obj basic_modulo( <long-int>, <long-int> )
        *  using: long_modulo( <raw-int-64>, <raw-int-64> )
        */
       CALC(INT_64, extract_int_64, extract_int_64, long_modulo, noconv);
     }
     else if (BIGNUM_P(y))
     {
-      /*  trying to do: obj basic_div( <long-int>, <bignum> )
+      /*  trying to do: obj basic_modulo( <long-int>, <bignum> )
        *  using: bignum_modulo( <bignum>, <bignum> )
        */
       CALC(obj, longint_to_bignum, noconv, bignum_modulo, noconv);
     }
     else if (RATIONAL_P(y))
     {
-      /*  trying to do: obj basic_div( <long-int>, <rational> )
-       *  using: bignum_modulo( <bignum>, <bignum> )
+      /*  trying to do: obj basic_modulo( <long-int>, <rational> )
+       *  using: bignum_to_float(bignum_modulo( <bignum>, <bignum> ))
        */
-      CALC(obj, longint_to_bignum, noconv, bignum_modulo, noconv);
+      CALC(obj, longint_to_bignum, rational_to_bignum, bignum_modulo, noconv);
     }
     else if (COMPLEX_P(y))
     {
@@ -2281,36 +2293,36 @@ obj basic_modulo( obj x, obj y )
   {
     if (FIXNUM_P(y))
     {
-      /*  trying to do: obj basic_div( <bignum>, <fixnum> )
+      /*  trying to do: obj basic_modulo( <bignum>, <fixnum> )
        *  using: bignum_modulo( <bignum>, <bignum> )
        */
       CALC(obj, noconv, fx_to_bignum, bignum_modulo, noconv);
     }
     else if (LONGFLOAT_P(y))
     {
-      /*  trying to do: obj basic_div( <bignum>, <double-float> )
+      /*  trying to do: obj basic_modulo( <bignum>, <double-float> )
        *  using: bignum_to_float(bignum_modulo( <bignum>, <bignum> ))
        */
       CALC(obj, noconv, float_to_bignum, bignum_modulo, noconv);
     }
     else if (LONG_INT_P(y))
     {
-      /*  trying to do: obj basic_div( <bignum>, <long-int> )
+      /*  trying to do: obj basic_modulo( <bignum>, <long-int> )
        *  using: bignum_modulo( <bignum>, <bignum> )
        */
       CALC(obj, noconv, longint_to_bignum, bignum_modulo, noconv);
     }
     else if (BIGNUM_P(y))
     {
-      /*  trying to do: obj basic_div( <bignum>, <bignum> )
+      /*  trying to do: obj basic_modulo( <bignum>, <bignum> )
        *  using: bignum_modulo( <bignum>, <bignum> )
        */
-      CALC(obj, noconv,  noconv, bignum_modulo, noconv);
+      CALC(obj, noconv, noconv, bignum_modulo, noconv);
     }
     else if (RATIONAL_P(y))
     {
-      /*  trying to do: obj basic_div( <bignum>, <rational> )
-       *  using: bignum_modulo( <rational>, <rational> )
+      /*  trying to do: obj basic_modulo( <bignum>, <rational> )
+       *  using: bignum_to_float(bignum_modulo( <bignum>, <bignum> ))
        */
       CALC(obj, noconv, rational_to_bignum, bignum_modulo, noconv);
     }
@@ -2331,35 +2343,35 @@ obj basic_modulo( obj x, obj y )
   {
     if (FIXNUM_P(y))
     {
-      /*  trying to do: obj basic_div( <rational>, <fixnum> )
+      /*  trying to do: obj basic_modulo( <rational>, <fixnum> )
        *  using: bignum_to_float(bignum_modulo( <bignum>, <bignum> ))
        */
-      CALC(obj, rational_to_bignum,  fx_to_bignum, bignum_modulo, noconv);
+      CALC(obj, rational_to_bignum, fx_to_bignum, bignum_modulo, noconv);
     }
     else if (LONGFLOAT_P(y))
     {
-      /*  trying to do: obj basic_div( <rational>, <double-float> )
+      /*  trying to do: obj basic_modulo( <rational>, <double-float> )
        *  using: bignum_to_float(bignum_modulo( <bignum>, <bignum> ))
        */
       CALC(obj, rational_to_bignum, float_to_bignum, bignum_modulo, noconv);
     }
     else if (LONG_INT_P(y))
     {
-      /*  trying to do: obj basic_div( <rational>, <long-int> )
+      /*  trying to do: obj basic_modulo( <rational>, <long-int> )
        *  using: bignum_to_float(bignum_modulo( <bignum>, <bignum> ))
        */
       CALC(obj, rational_to_bignum, longint_to_bignum, bignum_modulo, noconv);
     }
     else if (BIGNUM_P(y))
     {
-      /*  trying to do: obj basic_div( <rational>, <bignum> )
+      /*  trying to do: obj basic_modulo( <rational>, <bignum> )
        *  using: bignum_to_float(bignum_modulo( <bignum>, <bignum> ))
        */
       CALC(obj, rational_to_bignum, noconv, bignum_modulo, noconv);
     }
     else if (RATIONAL_P(y))
     {
-      /*  trying to do: obj basic_div( <rational>, <rational> )
+      /*  trying to do: obj basic_modulo( <rational>, <rational> )
        *  using: bignum_to_float(bignum_modulo( <bignum>, <bignum> ))
        */
       CALC(obj, rational_to_bignum, rational_to_bignum, bignum_modulo, noconv);
@@ -2390,6 +2402,8 @@ obj basic_modulo( obj x, obj y )
     return ZERO;
   }
 }
+
+
 obj basic_bitwise_and( obj x, obj y )
 {
   if (FIXNUM_P(x))
@@ -2400,21 +2414,21 @@ obj basic_bitwise_and( obj x, obj y )
     }
     else if (LONG_INT_P(y))
     {
-      /*  trying to do: obj basic_div( <fixnum>, <long-int> )
-       *  using: long_div( <raw-int-64>, <raw-int-64> )
+      /*  trying to do: obj basic_bitwise_and( <fixnum>, <long-int> )
+       *  using: long_and( <raw-int-64>, <raw-int-64> )
        */
       CALC(INT_64, fx2int64, extract_int_64, long_and, noconv);
     }
     else if (BIGNUM_P(y))
     {
-      /*  trying to do: obj basic_div( <fixnum>, <bignum> )
-       *  using: bignum_modulo( <bignum>, <bignum> )
+      /*  trying to do: obj basic_bitwise_and( <fixnum>, <bignum> )
+       *  using: bignum_and( <bignum>, <bignum> )
        */
       CALC(obj, fx_to_bignum, noconv, bignum_and, noconv);
     }
     else
     {
-      scheme_error( "obj basic_and: argument ~s not basic",
+      scheme_error( "obj basic_bitwise_and: argument ~s not basic",
                     1, y );
       return ZERO;
     }
@@ -2423,28 +2437,28 @@ obj basic_bitwise_and( obj x, obj y )
   {
     if (FIXNUM_P(y))
     {
-      /*  trying to do: obj basic_div( <long-int>, <fixnum> )
-       *  using: long_modulo( <long-int>, <long-int> )
+      /*  trying to do: obj basic_bitwise_and( <long-int>, <fixnum> )
+       *  using: long_and( <long-int>, <long-int> )
        */
       CALC(INT_64, extract_int_64, fx2int64, long_and, noconv);
     }
     else if (LONG_INT_P(y))
     {
-      /*  trying to do: obj basic_div( <long-int>, <long-int> )
-       *  using: long_modulo( <raw-int-64>, <raw-int-64> )
+      /*  trying to do: obj basic_bitwise_and( <long-int>, <long-int> )
+       *  using: long_and( <raw-int-64>, <raw-int-64> )
        */
       CALC(INT_64, extract_int_64, extract_int_64, long_and, noconv);
     }
     else if (BIGNUM_P(y))
     {
-      /*  trying to do: obj basic_div( <long-int>, <bignum> )
-       *  using: bignum_modulo( <bignum>, <bignum> )
+      /*  trying to do: obj basic_bitwise_and( <long-int>, <bignum> )
+       *  using: bignum_and( <bignum>, <bignum> )
        */
       CALC(obj, longint_to_bignum, noconv, bignum_and, noconv);
     }
     else
     {
-      scheme_error( "obj basic_modulo: argument ~s not basic",
+      scheme_error( "obj basic_bitwise_and: argument ~s not basic",
                     1, y );
       return ZERO;
     }
@@ -2453,39 +2467,41 @@ obj basic_bitwise_and( obj x, obj y )
   {
     if (FIXNUM_P(y))
     {
-      /*  trying to do: obj basic_div( <bignum>, <fixnum> )
-       *  using: bignum_modulo( <bignum>, <bignum> )
+      /*  trying to do: obj basic_bitwise_and( <bignum>, <fixnum> )
+       *  using: bignum_and( <bignum>, <bignum> )
        */
       CALC(obj, noconv, fx_to_bignum, bignum_and, noconv);
     }
     else if (LONG_INT_P(y))
     {
-      /*  trying to do: obj basic_div( <bignum>, <long-int> )
-       *  using: bignum_modulo( <bignum>, <bignum> )
+      /*  trying to do: obj basic_bitwise_and( <bignum>, <long-int> )
+       *  using: bignum_and( <bignum>, <bignum> )
        */
       CALC(obj, noconv, longint_to_bignum, bignum_and, noconv);
     }
     else if (BIGNUM_P(y))
     {
-      /*  trying to do: obj basic_div( <bignum>, <bignum> )
-       *  using: bignum_modulo( <bignum>, <bignum> )
+      /*  trying to do: obj basic_bitwise_and( <bignum>, <bignum> )
+       *  using: bignum_and( <bignum>, <bignum> )
        */
-      CALC(obj, noconv,  noconv, bignum_and, noconv);
+      CALC(obj, noconv, noconv, bignum_and, noconv);
     }
     else
     {
-      scheme_error( "obj basic_and: argument ~s not basic",
+      scheme_error( "obj basic_bitwise_and: argument ~s not basic",
                     1, y );
       return ZERO;
     }
   }
   else
   {
-    scheme_error( "obj basic_and: argument ~s not basic",
+    scheme_error( "obj basic_bitwise_and: argument ~s not basic",
                   1, x );
     return ZERO;
   }
 }
+
+
 obj basic_bitwise_or( obj x, obj y )
 {
   if (FIXNUM_P(x))
@@ -2496,21 +2512,21 @@ obj basic_bitwise_or( obj x, obj y )
     }
     else if (LONG_INT_P(y))
     {
-      /*  trying to do: obj basic_div( <fixnum>, <long-int> )
-       *  using: long_div( <raw-int-64>, <raw-int-64> )
+      /*  trying to do: obj basic_bitwise_or( <fixnum>, <long-int> )
+       *  using: long_or( <raw-int-64>, <raw-int-64> )
        */
       CALC(INT_64, fx2int64, extract_int_64, long_or, noconv);
     }
     else if (BIGNUM_P(y))
     {
-      /*  trying to do: obj basic_div( <fixnum>, <bignum> )
-       *  using: bignum_modulo( <bignum>, <bignum> )
+      /*  trying to do: obj basic_bitwise_or( <fixnum>, <bignum> )
+       *  using: bignum_or( <bignum>, <bignum> )
        */
       CALC(obj, fx_to_bignum, noconv, bignum_or, noconv);
     }
     else
     {
-      scheme_error( "obj basic_or: argument ~s not basic",
+      scheme_error( "obj basic_bitwise_or: argument ~s not basic",
                     1, y );
       return ZERO;
     }
@@ -2519,28 +2535,28 @@ obj basic_bitwise_or( obj x, obj y )
   {
     if (FIXNUM_P(y))
     {
-      /*  trying to do: obj basic_div( <long-int>, <fixnum> )
-       *  using: long_modulo( <long-int>, <long-int> )
+      /*  trying to do: obj basic_bitwise_or( <long-int>, <fixnum> )
+       *  using: long_or( <long-int>, <long-int> )
        */
       CALC(INT_64, extract_int_64, fx2int64, long_or, noconv);
     }
     else if (LONG_INT_P(y))
     {
-      /*  trying to do: obj basic_div( <long-int>, <long-int> )
-       *  using: long_modulo( <raw-int-64>, <raw-int-64> )
+      /*  trying to do: obj basic_bitwise_or( <long-int>, <long-int> )
+       *  using: long_or( <raw-int-64>, <raw-int-64> )
        */
       CALC(INT_64, extract_int_64, extract_int_64, long_or, noconv);
     }
     else if (BIGNUM_P(y))
     {
-      /*  trying to do: obj basic_div( <long-int>, <bignum> )
-       *  using: bignum_modulo( <bignum>, <bignum> )
+      /*  trying to do: obj basic_bitwise_or( <long-int>, <bignum> )
+       *  using: bignum_or( <bignum>, <bignum> )
        */
       CALC(obj, longint_to_bignum, noconv, bignum_or, noconv);
     }
     else
     {
-      scheme_error( "obj basic_or: argument ~s not basic",
+      scheme_error( "obj basic_bitwise_or: argument ~s not basic",
                     1, y );
       return ZERO;
     }
@@ -2549,39 +2565,41 @@ obj basic_bitwise_or( obj x, obj y )
   {
     if (FIXNUM_P(y))
     {
-      /*  trying to do: obj basic_div( <bignum>, <fixnum> )
-       *  using: bignum_modulo( <bignum>, <bignum> )
+      /*  trying to do: obj basic_bitwise_or( <bignum>, <fixnum> )
+       *  using: bignum_or( <bignum>, <bignum> )
        */
       CALC(obj, noconv, fx_to_bignum, bignum_or, noconv);
     }
     else if (LONG_INT_P(y))
     {
-      /*  trying to do: obj basic_div( <bignum>, <long-int> )
-       *  using: bignum_modulo( <bignum>, <bignum> )
+      /*  trying to do: obj basic_bitwise_or( <bignum>, <long-int> )
+       *  using: bignum_or( <bignum>, <bignum> )
        */
       CALC(obj, noconv, longint_to_bignum, bignum_or, noconv);
     }
     else if (BIGNUM_P(y))
     {
-      /*  trying to do: obj basic_div( <bignum>, <bignum> )
-       *  using: bignum_modulo( <bignum>, <bignum> )
+      /*  trying to do: obj basic_bitwise_or( <bignum>, <bignum> )
+       *  using: bignum_or( <bignum>, <bignum> )
        */
-      CALC(obj, noconv,  noconv, bignum_or, noconv);
+      CALC(obj, noconv, noconv, bignum_or, noconv);
     }
     else
     {
-      scheme_error( "obj basic_or: argument ~s not basic",
+      scheme_error( "obj basic_bitwise_or: argument ~s not basic",
                     1, y );
       return ZERO;
     }
   }
   else
   {
-    scheme_error( "obj basic_or: argument ~s not basic",
+    scheme_error( "obj basic_bitwise_or: argument ~s not basic",
                   1, x );
     return ZERO;
   }
 }
+
+
 obj basic_bitwise_xor( obj x, obj y )
 {
   if (FIXNUM_P(x))
@@ -2592,21 +2610,21 @@ obj basic_bitwise_xor( obj x, obj y )
     }
     else if (LONG_INT_P(y))
     {
-      /*  trying to do: obj basic_div( <fixnum>, <long-int> )
-       *  using: long_div( <raw-int-64>, <raw-int-64> )
+      /*  trying to do: obj basic_bitwise_xor( <fixnum>, <long-int> )
+       *  using: long_xor( <raw-int-64>, <raw-int-64> )
        */
       CALC(INT_64, fx2int64, extract_int_64, long_xor, noconv);
     }
     else if (BIGNUM_P(y))
     {
-      /*  trying to do: obj basic_div( <fixnum>, <bignum> )
-       *  using: bignum_modulo( <bignum>, <bignum> )
+      /*  trying to do: obj basic_bitwise_xor( <fixnum>, <bignum> )
+       *  using: bignum_xor( <bignum>, <bignum> )
        */
       CALC(obj, fx_to_bignum, noconv, bignum_xor, noconv);
     }
     else
     {
-      scheme_error( "obj basic_xor: argument ~s not basic",
+      scheme_error( "obj basic_bitwise_xor: argument ~s not basic",
                     1, y );
       return ZERO;
     }
@@ -2615,28 +2633,28 @@ obj basic_bitwise_xor( obj x, obj y )
   {
     if (FIXNUM_P(y))
     {
-      /*  trying to do: obj basic_div( <long-int>, <fixnum> )
-       *  using: long_modulo( <long-int>, <long-int> )
+      /*  trying to do: obj basic_bitwise_xor( <long-int>, <fixnum> )
+       *  using: long_xor( <long-int>, <long-int> )
        */
       CALC(INT_64, extract_int_64, fx2int64, long_xor, noconv);
     }
     else if (LONG_INT_P(y))
     {
-      /*  trying to do: obj basic_div( <long-int>, <long-int> )
-       *  using: long_modulo( <raw-int-64>, <raw-int-64> )
+      /*  trying to do: obj basic_bitwise_xor( <long-int>, <long-int> )
+       *  using: long_xor( <raw-int-64>, <raw-int-64> )
        */
       CALC(INT_64, extract_int_64, extract_int_64, long_xor, noconv);
     }
     else if (BIGNUM_P(y))
     {
-      /*  trying to do: obj basic_div( <long-int>, <bignum> )
-       *  using: bignum_modulo( <bignum>, <bignum> )
+      /*  trying to do: obj basic_bitwise_xor( <long-int>, <bignum> )
+       *  using: bignum_xor( <bignum>, <bignum> )
        */
       CALC(obj, longint_to_bignum, noconv, bignum_xor, noconv);
     }
     else
     {
-      scheme_error( "obj basic_xor: argument ~s not basic",
+      scheme_error( "obj basic_bitwise_xor: argument ~s not basic",
                     1, y );
       return ZERO;
     }
@@ -2645,39 +2663,41 @@ obj basic_bitwise_xor( obj x, obj y )
   {
     if (FIXNUM_P(y))
     {
-      /*  trying to do: obj basic_div( <bignum>, <fixnum> )
-       *  using: bignum_modulo( <bignum>, <bignum> )
+      /*  trying to do: obj basic_bitwise_xor( <bignum>, <fixnum> )
+       *  using: bignum_xor( <bignum>, <bignum> )
        */
       CALC(obj, noconv, fx_to_bignum, bignum_xor, noconv);
     }
     else if (LONG_INT_P(y))
     {
-      /*  trying to do: obj basic_div( <bignum>, <long-int> )
-       *  using: bignum_modulo( <bignum>, <bignum> )
+      /*  trying to do: obj basic_bitwise_xor( <bignum>, <long-int> )
+       *  using: bignum_xor( <bignum>, <bignum> )
        */
       CALC(obj, noconv, longint_to_bignum, bignum_xor, noconv);
     }
     else if (BIGNUM_P(y))
     {
-      /*  trying to do: obj basic_div( <bignum>, <bignum> )
-       *  using: bignum_modulo( <bignum>, <bignum> )
+      /*  trying to do: obj basic_bitwise_xor( <bignum>, <bignum> )
+       *  using: bignum_xor( <bignum>, <bignum> )
        */
-      CALC(obj, noconv,  noconv, bignum_xor, noconv);
+      CALC(obj, noconv, noconv, bignum_xor, noconv);
     }
     else
     {
-      scheme_error( "obj basic_xor: argument ~s not basic",
+      scheme_error( "obj basic_bitwise_xor: argument ~s not basic",
                     1, y );
       return ZERO;
     }
   }
   else
   {
-    scheme_error( "obj basic_xor: argument ~s not basic",
+    scheme_error( "obj basic_bitwise_xor: argument ~s not basic",
                   1, x );
     return ZERO;
   }
 }
+
+
 obj basic_bitwise_not( obj x )
 {
   if (FIXNUM_P(x))
@@ -2699,6 +2719,8 @@ obj basic_bitwise_not( obj x )
     return ZERO;
   }
 }
+
+
 obj basic_lshr( obj x, int y)
 {
   if (FIXNUM_P(x))
@@ -2720,6 +2742,8 @@ obj basic_lshr( obj x, int y)
     return ZERO;
   }
 }
+
+
 obj basic_ashr( obj x, int y)
 {
   if (FIXNUM_P(x))
@@ -2736,11 +2760,13 @@ obj basic_ashr( obj x, int y)
   }
   else
   {
-    scheme_error( "obj basic_lshr: argument ~s not basic",
+    scheme_error( "obj basic_ashr: argument ~s not basic",
                   1, x );
     return ZERO;
   }
 }
+
+
 obj basic_ashl( obj x, int y)
 {
   if (FIXNUM_P(x))
@@ -2757,11 +2783,13 @@ obj basic_ashl( obj x, int y)
   }
   else
   {
-    scheme_error( "obj basic_lshr: argument ~s not basic",
+    scheme_error( "obj basic_ashl: argument ~s not basic",
                   1, x );
     return ZERO;
   }
 }
+
+
 obj basic_lshl( obj x, int y)
 {
   if (FIXNUM_P(x))
@@ -2778,10 +2806,12 @@ obj basic_lshl( obj x, int y)
   }
   else
   {
-    scheme_error( "obj basic_lshr: argument ~s not basic",
+    scheme_error( "obj basic_lshl: argument ~s not basic",
                   1, x );
     return ZERO;
   }
 }
+
+
 #undef CALC
 #undef noconv
