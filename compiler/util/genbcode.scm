@@ -324,7 +324,7 @@
        (values 2 "%d"))
       ((<int-32>)
        (format p "(pc[0]<<24) + (pc[1]<<16) + (pc[2] << 8) + pc[3];\n")
-       (values 4 "%ld")))))
+       (values 4 "%d")))))
 
 (define (gen-arg-extractor port v)
   (bind ((len fmt (gen-arg-extractor* port v))

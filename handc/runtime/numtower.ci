@@ -10,9 +10,9 @@
  * File mod date:    %E% %U%
  * System build:     %b%
  *
- * Note:
- *   This file was automatically generated using the procedures
- *   in `genbasemath.scm', located elsewhere.
+ * WARNING:
+ *   This file was generated using gen-numtower.scm, located in this directory.
+ *   To regenerate: rs -script gen-numtower.scm >numtower.ci
  *------------------------------------------------------------------------*/
 
 #define CALC(t, tr1, tr2, func, func2) t x_c = tr1(x); t y_c = tr2(y); return func2(func(x_c, y_c))
@@ -27,7 +27,7 @@ obj basic_plus( obj x, obj y )
       /*  trying to do: obj basic_plus( <fixnum>, <fixnum> )
        *  using: int_plus( <raw-int>, <raw-int> )
        */
-      CALC(INT_32, fx2rawint, fx2rawint, int_plus, noconv);
+      CALC(INT_WORD, fx2rawint, fx2rawint, int_plus, noconv);
     }
     else if (LONGFLOAT_P(y))
     {
@@ -344,7 +344,7 @@ obj basic_minus( obj x, obj y )
       /*  trying to do: obj basic_minus( <fixnum>, <fixnum> )
        *  using: int_minus( <raw-int>, <raw-int> )
        */
-      CALC(INT_32, fx2rawint, fx2rawint, int_minus, noconv);
+      CALC(INT_WORD, fx2rawint, fx2rawint, int_minus, noconv);
     }
     else if (LONGFLOAT_P(y))
     {
@@ -661,7 +661,7 @@ obj basic_mul( obj x, obj y )
       /*  trying to do: obj basic_mul( <fixnum>, <fixnum> )
        *  using: int_mul( <raw-int>, <raw-int> )
        */
-      CALC(INT_32, fx2rawint, fx2rawint, int_mul, noconv);
+      CALC(INT_WORD, fx2rawint, fx2rawint, int_mul, noconv);
     }
     else if (LONGFLOAT_P(y))
     {
@@ -1295,7 +1295,7 @@ int basic_cmp( obj x, obj y )
       /*  trying to do: int basic_cmp( <fixnum>, <fixnum> )
        *  using: int_cmp( <raw-int>, <raw-int> )
        */
-      CALC(INT_32, fx2rawint, fx2rawint, int_cmp, noconv);
+      CALC(INT_WORD, fx2rawint, fx2rawint, int_cmp, noconv);
     }
     else if (LONGFLOAT_P(y))
     {
@@ -1610,9 +1610,9 @@ obj basic_quotient( obj x, obj y )
     if (FIXNUM_P(y))
     {
       /*  trying to do: obj basic_quotient( <fixnum>, <fixnum> )
-       *  using: rawint_quotient( <fixnum>, <fixnum> )
+       *  using: rawint_quotient( <raw-int>, <raw-int> )
        */
-       CALC(INT_32, fx2rawint, fx2rawint, rawint_quotient, noconv);
+       CALC(INT_WORD, fx2rawint, fx2rawint, rawint_quotient, noconv);
     }
     else if (LONGFLOAT_P(y))
     {
@@ -1877,9 +1877,9 @@ obj basic_remainder( obj x, obj y )
     if (FIXNUM_P(y))
     {
       /*  trying to do: obj basic_remainder( <fixnum>, <fixnum> )
-       *  using: rawint_remainder( <fixnum>, <fixnum> )
+       *  using: rawint_remainder( <raw-int>, <raw-int> )
        */
-       CALC(INT_32, fx2rawint, fx2rawint, rawint_remainder, noconv);
+       CALC(INT_WORD, fx2rawint, fx2rawint, rawint_remainder, noconv);
     }
     else if (LONGFLOAT_P(y))
     {
@@ -2144,9 +2144,9 @@ obj basic_modulo( obj x, obj y )
     if (FIXNUM_P(y))
     {
       /*  trying to do: obj basic_modulo( <fixnum>, <fixnum> )
-       *  using: rawint_modulo( <fixnum>, <fixnum> )
+       *  using: rawint_modulo( <raw-int>, <raw-int> )
        */
-       CALC(INT_32, fx2rawint, fx2rawint, rawint_modulo, noconv);
+       CALC(INT_WORD, fx2rawint, fx2rawint, rawint_modulo, noconv);
     }
     else if (LONGFLOAT_P(y))
     {

@@ -302,14 +302,13 @@
 (define-primop arithmetic-shift-left (<obj> <raw-int> => <obj>)
   "basic_ashl")
 
-;;
-;;
+;; The implementations of these is determined at configure time.
 
 (define-primop int-remainder (<raw-int> <raw-int> => <raw-int>)
   "REMDR")
 
 (define-primop int-modulo (<raw-int> <raw-int> => <raw-int>)
-  "MOD")
+  "RAWINT_MOD")
 
 ;;
 ;;  other access to runtime system functions

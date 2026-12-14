@@ -21,9 +21,6 @@
 (define-primop raw-int-64->integer ((a <raw-int-64>) => <obj>)
   "int_64_compact")
 
-(define-primop raw-int-64->raw-int (<raw-int-64> => <raw-int>)
-  "int_64_to_int_32")
-
 (define-primop raw-int-64->long-int (<raw-int-64> => <long-int>)
   "make_long_int")
 
@@ -33,15 +30,14 @@
 (define-primop fixnum->raw-int-64 (<fixnum> => <raw-int-64>)
   "fx2int64")
 
-
 (define-primop raw-int-64->float ((a <raw-int-64>) => <raw-float>)
   "int_64_to_float")
 
 (define-primop raw-int-64->raw-int ((a <raw-int-64>) => <raw-int>)
-  "int_64_to_int_32")
+  "int_64_to_rawint")
 
 (define-primop raw-int->raw-int-64 ((a <raw-int>) => <raw-int-64>)
-  "int_32_to_int_64")
+  "rawint_to_int_64")
 
 
 (define-primop raw-int-64=? ((a <raw-int-64>) (b <raw-int-64>) => <raw-bool>)
@@ -59,7 +55,7 @@
   "int_64_zero_q")
 
 (define-primop raw-int-64-small? ((a <raw-int-64>) => <raw-bool>)
-  "int_64_fit_in_30_q")
+  "int_64_fit_in_rawint_q")
 
 (define-primop raw-int-64-negative? ((a <raw-int-64>) => <raw-bool>)
   "int_64_neg_q")

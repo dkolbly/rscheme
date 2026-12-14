@@ -456,7 +456,7 @@ int parallel_type_stack[500];
 #ifdef DEBUG_BYTECODES
   if (DEBUG_BYTECODES)
     {
-      printf( "---> continuing bytecoded template %#lx at +%d\n",
+      printf( "---> continuing bytecoded template %#lx at +%lu\n",
 	      (unsigned long)VAL(literals_reg), pc - base );
       printf( "     [%s]\n", procedure_name( literals_reg ) );
     }
@@ -497,15 +497,15 @@ int parallel_type_stack[500];
 
 #ifdef DEBUG_BYTECODES
    if (DEBUG_BYTECODES)
-     printf( "[%3d] byte code insn: %3d (stack: %d) ", 
-	    pc-base, pc[0], sp - eval_stack ); 
+     printf( "[%3ld] byte code insn: %3d (stack: %ld) ", 
+	    (long) (pc-base), pc[0], (long) (sp - eval_stack) ); 
 #endif
-   
+
    BCI_SWITCH(*(pc++))
      {
 #      include "bcfrags.ci"
        BCI_BREAK;
-       
+
 #if USE_COMPUTED_GOTO
        bco__error:
        bcp__error:

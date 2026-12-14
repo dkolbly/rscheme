@@ -42,6 +42,7 @@ rs_bool loading_image;
 /* #define PAUSE_IN_MODE2 */
 
 #ifdef LOADIMAGE_TRACE
+
 #define INCLUDE_COMMENTS 0
 
 #include <stdarg.h>
@@ -96,8 +97,9 @@ static void add_comment( obj key, char *cmt )
   comments[i].key = key;
 }
 
-#endif
 char *comment_str, info_buffer[1024*1024];
+
+#endif // LOADIMAGE_TRACE
 
 static void tri_printf( const char *msg, ... )
 {
@@ -824,7 +826,6 @@ UINT_16 *s, *d, *limit;
     assert( (len & (sizeof(UINT_16)-1)) == 0 );
     s = (UINT_16 *)src;
     limit = (UINT_16 *)(len + (char *)s);
-    
     d = (UINT_16 *)PTR_TO_DATAPTR(item);
 
     while (s < limit)
@@ -833,20 +834,21 @@ UINT_16 *s, *d, *limit;
     return item;
 }
 
+// FIXME: Why is `d' a pointer to 64 bit types?
 obj load_array_32( void *src, UINT_WORD len, obj preamble )
 {
   obj item = alloc( len * (SLOT(1) / 4), preamble );
   UINT_WORD *d;
   UINT_32 *s, *limit;
-  
+
   assert( (len & (sizeof(UINT_32)-1)) == 0 );
   s = (UINT_32 *)src;
   limit = (UINT_32 *)(len + (char *)s);
   d = (UINT_WORD *)PTR_TO_DATAPTR(item);
-  
+
   while (s < limit)
     *d++ = BIG_ENDIAN_TO_HOST_32(*s++);
-  
+
   return item;
 }
 

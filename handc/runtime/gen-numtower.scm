@@ -32,7 +32,7 @@ obj basic_@name@( obj x, obj y )
       /*  trying to do: obj basic_@name@( <fixnum>, <fixnum> )
        *  using: int_@name@( <raw-int>, <raw-int> )
        */
-      CALC(INT_32, fx2rawint, fx2rawint, int_@name@, noconv);
+      CALC(INT_WORD, fx2rawint, fx2rawint, int_@name@, noconv);
     }
     else if (LONGFLOAT_P(y))
     {
@@ -681,7 +681,7 @@ int basic_cmp( obj x, obj y )
       /*  trying to do: int basic_cmp( <fixnum>, <fixnum> )
        *  using: int_cmp( <raw-int>, <raw-int> )
        */
-      CALC(INT_32, fx2rawint, fx2rawint, int_cmp, noconv);
+      CALC(INT_WORD, fx2rawint, fx2rawint, int_cmp, noconv);
     }
     else if (LONGFLOAT_P(y))
     {
@@ -1003,9 +1003,9 @@ obj basic_@name@( obj x, obj y )
     if (FIXNUM_P(y))
     {
       /*  trying to do: obj basic_@name@( <fixnum>, <fixnum> )
-       *  using: rawint_@name@( <fixnum>, <fixnum> )
+       *  using: rawint_@name@( <raw-int>, <raw-int> )
        */
-       CALC(INT_32, fx2rawint, fx2rawint, rawint_@name@, noconv);
+       CALC(INT_WORD, fx2rawint, fx2rawint, rawint_@name@, noconv);
     }
     else if (LONGFLOAT_P(y))
     {

@@ -230,7 +230,7 @@ static INT_64 basic_to_s64( obj x )
   else
     {
       scheme_error( "basic_int64: ~s not basic", 1, x );
-      return int_32_to_int_64(0);
+      return rawint_to_int_64(0);
     }
 }
 

@@ -86,7 +86,7 @@
 
 (define-lss-glue (lss-commit* (lss <lss>) (flag <raw-int>))
 {
-  REG0 = int_64_compact( int_32_to_int_64( lss_commit( lss, flag ) ) );
+  REG0 = int_64_compact( rawint_to_int_64( lss_commit( lss, flag ) ) );
   RETURN1();
 })
 

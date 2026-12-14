@@ -129,10 +129,8 @@ void rsprof_app_defn_rec( obj key, obj val );
  */
 
 #ifdef RS_PROFILE
-
 void rs_profile_init( void );
 void rs_profile_close( void );
-
 void rs_profile2( const char *label, UINT_WORD value_1, UINT_WORD value_2 );
 #else
 #define rs_profile2(label,v1,v2) 0 /* do nothing */
@@ -171,6 +169,10 @@ obj basic_ashl(obj a, int b);
 obj basic_quotient(obj a, obj b);
 obj basic_remainder(obj a, obj b);
 obj basic_modulo(obj a, obj b);
+
+// Low-level routine to implement basic_modulo, exported here because it's
+// referenced by the configure-time rem/mod algorithm computation.
+INT_WORD rawint_modulo_impl(INT_WORD a, INT_WORD b);
 
 int basic_cmp( obj a, obj b );
 
@@ -282,11 +284,11 @@ obj make_string( const char *text );
 obj string_ref( obj str, UINT_WORD index );
 void string_set( obj str, UINT_WORD index, obj ch );
 
-void bvec_copy(obj dst, INT_32 dst_offset,
-	       obj src, INT_32 src_offset, INT_32 len );
-obj bvec_hash( obj bvec, INT_32 offset, INT_32 len );
-obj bvec_ci_hash( obj bvec, INT_32 offset, INT_32 len );
-obj rs_string_search( obj str, obj seek, INT_32 skipn );
+void bvec_copy(obj dst, INT_WORD dst_offset,
+	       obj src, INT_WORD src_offset, INT_WORD len );
+obj bvec_hash( obj bvec, INT_WORD offset, INT_WORD len );
+obj bvec_ci_hash( obj bvec, INT_WORD offset, INT_WORD len );
+obj rs_string_search( obj str, obj seek, INT_WORD skipn );
 
 #define byte_string_length(s) (SIZEOF_PTR(s)-1)
 #define byte_string_text(s)  ((UINT_8 *)PTR_TO_DATAPTR(s))

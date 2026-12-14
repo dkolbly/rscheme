@@ -17,8 +17,11 @@
 #include <rscheme/hashfn.h>
 
 #if WORD_IS_32_BITS
+
 #define SIGN_EXT_AS_32(x)  (x)
+
 #else
+
 #define SIGN_EXT_AS_32(x)  _sign_ext_as_32( x )
 
 static _rs_inline obj _sign_ext_as_32( obj x )
@@ -33,8 +36,8 @@ static _rs_inline obj _sign_ext_as_32( obj x )
       return x;
     }
 }
-#endif
 
+#endif // !WORD_IS_32_BITS
 
 #define UINT_WORD_TO_HASH(u) SIGN_EXT_AS_32( OBJ( ((u) & ~PRIMARY_TAG_MASK) \
 						+ FIXNUM_TAG ) )

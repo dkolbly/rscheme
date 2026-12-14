@@ -42,7 +42,7 @@ gc_alloc_time
 gc_arena
 immob_class
 indirect_subclass_p
-int_32_to_int_64
+rawint_to_int_64
 int_64_compact
 intern
 literals_reg
