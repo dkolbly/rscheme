@@ -19,7 +19,11 @@
 
 rs_bool string_eq( obj str1, obj str2 )
 {
-INT_32 n = SIZEOF_PTR(str1);
+// N.B. `n' must be signed. We compare a word at a time, and if the string is
+// not a multiple of sizeof(UINT_WORD) bytes then `n' will go negative on the
+// last iteration. Since the last word is zeroed during allocation, comparing
+// words at a time works.
+INT_WORD n = SIZEOF_PTR(str1);
 const UINT_WORD *s1 = (const UINT_WORD *)PTR_TO_DATAPTR(str1);
 const UINT_WORD *s2 = (const UINT_WORD *)PTR_TO_DATAPTR(str2);
 
@@ -30,8 +34,9 @@ const UINT_WORD *s2 = (const UINT_WORD *)PTR_TO_DATAPTR(str2);
     {
 	if (*s1++ != *s2++)
 	    return NO;
-	n -= SLOT(1);
+	n -= sizeof(UINT_WORD);
     }
+
     return YES;
 }
 
