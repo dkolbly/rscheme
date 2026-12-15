@@ -57,7 +57,7 @@ subproj-headers:
 clean:
 	for i in $(SUBPROJ_DIRS) ; do (cd $$i && $(MAKE) clean) ; done
 	rm -f subproj-ofiles.list
-	set -x ; if test $(STAGE0_SOURCE) != yes ; \
+	set -x ; if test "$(STAGE0_SOURCE)" != yes ; \
 	then rm -f subproj.mak ; \
 	fi
 

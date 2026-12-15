@@ -17,8 +17,6 @@ all: $(MI_STAMPS)
 # Use stamp files to provide a portable way to deal with compiler output
 # going in PKG_STAGING_MODULES_DIR and not ".".
 %.stamp: %.scm
-
-%.stamp: %.scm
 	$(RSC) -v -p --target-image-dir=$(PKG_STAGING_MODULES_DIR) $^
 	touch $@
 
