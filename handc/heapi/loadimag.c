@@ -191,7 +191,7 @@ static void *find_a_part( const char *module, int tag );
 static obj *obj_table, *obj_table_limit;
 static obj reference_table;
 
-static _rs_volatile void load_image_error( const char *msg )
+static void load_image_error( const char *msg ) _rs_noreturn
 {
     fprintf( stderr, "Load error: %s\n", msg );
     abort();

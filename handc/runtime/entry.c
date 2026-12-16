@@ -54,7 +54,7 @@ vpush_call_continuation(obj closure, unsigned num_args, va_list the_args)
 }
 
 /* The only way to get out of the interpretive loop. */
-_rs_volatile void
+void
 done_w_call_scheme(void)
 {
   if (arg_count_reg == 0)
@@ -143,7 +143,7 @@ restart:
   return 0; /* never reached */
 }
 
-_rs_volatile void
+void
 scheme_error(const char *msg, unsigned num_args, ...)
 {
   va_list x;
@@ -197,7 +197,7 @@ obj make_exception_stack( void )
 		envt_reg );
 }
 
-_rs_volatile void
+void
 raise_error( obj err_object )
 {
   if (instance_p( err_object, condition_class ))
@@ -226,7 +226,7 @@ make_function_place(int fplace_code)
 	       rawint2fx(fplace_code));
 }
 
-_rs_volatile void
+void
 type_check_error(obj thing, const char *class_name, int fplace_code)
 {
   raise_error( make4( type_check_failed_class, 
@@ -236,7 +236,7 @@ type_check_error(obj thing, const char *class_name, int fplace_code)
 		      make_function_place( fplace_code ) ) );
 }
 
-_rs_volatile void
+void
 raise_exception(int type, int argc, ...)
 {
   va_list args;

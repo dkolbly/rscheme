@@ -212,10 +212,10 @@ void lss_get_record_info( LSS *lss, UINT_WORD record_num,
   lss->fn->get_record_info_meth( lss, record_num, info );
 }
 
-static _rs_volatile void default_handler( LSS *lss,
-					  void *client_info,
-					  int code,
-					  char *fmt, va_list va )
+static void default_handler( LSS *lss,
+			     void *client_info,
+			     int code,
+			     char *fmt, va_list va ) _rs_noreturn
 {
   int i;
   int used[10];
@@ -306,8 +306,8 @@ static _rs_volatile void default_handler( LSS *lss,
   abort();
 }
 
-static _rs_volatile void call_handler( LSS *lss, int code, 
-				       char *fmt, va_list va )
+static void call_handler( LSS *lss, int code, 
+			  char *fmt, va_list va ) _rs_noreturn
 {
   lss_error_handler_t *errh;
 
@@ -318,7 +318,7 @@ static _rs_volatile void call_handler( LSS *lss, int code,
   errh( lss, lss->client_info, code, fmt, va );
 }
 
-_rs_volatile void lssi_signal_error( LSS *lss, int code, char *fmt, ... )
+void lssi_signal_error( LSS *lss, int code, char *fmt, ... ) _rs_noreturn
 {
   va_list va;
 
@@ -326,7 +326,7 @@ _rs_volatile void lssi_signal_error( LSS *lss, int code, char *fmt, ... )
   call_handler( lss, code, fmt, va );
 }
 
-_rs_volatile void lssi_sys_error( LSS *lss, char *fmt, ... )
+void lssi_sys_error( LSS *lss, char *fmt, ... ) _rs_noreturn
 {
   va_list va;
 

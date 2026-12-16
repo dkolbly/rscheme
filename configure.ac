@@ -751,11 +751,9 @@ then RS_CFLAGS="$RS_CFLAGS -Wall -Wno-unused"
      if $ASSERTIONS
      then AC_DEFINE([USE_CONSTRUCTOR_EXPRS], 1)
      fi
-     echo AC_DEFINE([_rs_volatile], [/* empty */])
      echo AC_DEFINE([_rs_inline], [inline])
      echo AC_DEFINE([_rs_noreturn], [__attribute__((__noreturn__))])
-else echo AC_DEFINE([_rs_volatile], [/* empty */])
-     echo AC_DEFINE([_rs_inline], [/* empty */])
+else echo AC_DEFINE([_rs_inline], [/* empty */])
      echo AC_DEFINE([_rs_noreturn], [/* empty */])
 fi
 

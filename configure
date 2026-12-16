@@ -7001,15 +7001,11 @@ then RS_CFLAGS="$RS_CFLAGS -Wall -Wno-unused"
      then printf '%s\n' "#define USE_CONSTRUCTOR_EXPRS 1" >>confdefs.h
 
      fi
-     echo printf '%s\n' "#define _rs_volatile /* empty */" >>confdefs.h
-
      echo printf '%s\n' "#define _rs_inline inline" >>confdefs.h
 
      echo printf '%s\n' "#define _rs_noreturn __attribute__((__noreturn__))" >>confdefs.h
 
-else echo printf '%s\n' "#define _rs_volatile /* empty */" >>confdefs.h
-
-     echo printf '%s\n' "#define _rs_inline /* empty */" >>confdefs.h
+else echo printf '%s\n' "#define _rs_inline /* empty */" >>confdefs.h
 
      echo printf '%s\n' "#define _rs_noreturn /* empty */" >>confdefs.h
 

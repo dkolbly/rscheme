@@ -121,7 +121,6 @@
 #undef STACK_CACHE
 #undef USE_CONSTRUCTOR_EXPRS
 
-#define _rs_volatile /* empty */
 #define _rs_inline /* empty */
 #define _rs_noreturn /* empty */
 

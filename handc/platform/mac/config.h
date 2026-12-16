@@ -62,7 +62,6 @@ typedef float IEEE_32;
 
 /* These are from the former buildsty.h. */
 #define STACK_CACHE
-#define _rs_volatile /* empty */
 #define _rs_inline /* empty */
 #define PLATFORM_TYPE "mac"
 
