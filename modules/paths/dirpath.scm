@@ -13,23 +13,29 @@
  | Purpose:          parsing to make <directory-name>'s and utilities
  `------------------------------------------------------------------------|#
 
+;; *current-dir* provides a thread-local value for the "current
+;; directory" (getpwd in posix parlance). Most file operations use this value
+;; for the current directory instead of *process-dir*. Here "." refers to
+;; *current-dir*.
 ;;
-;; *current-dir* is a high-level, conceptual "current place"
-;; for example, when loading a file, *current-dir* is the directory
-;; of the file
-;;
-;; (process-directory) accesses a low-level concept; where the process's
+;; *process-directory* is a low-level concept; where the process's
 ;; current working directory is, hence the directory to which 
-;; the os path "." refers
+;; the os path "." refers.
+;;
+;; TODO: The usage is not consistent and needs cleanup. Eg, function naming
+;; needs to be more consistent to distinguish *current-dir* from
+;; *process-directory* related functions. Suggestion: Use the prefix "os-"
+;; consistently for all process-directory related functions -> any function
+;; without the "os-" prefix uses *current-dir*.
 
-;;
-;;  this is cleared when the process-level wd is changed
-;;  by chdir.  Hence, it should never be referred to directly,
-;;  only via (process-directory)
-;;
+;; This is cleared when the process-level wd is changed
+;; by chdir.  Hence, it should never be referred to directly,
+;; only via (process-directory).
 
 (define *process-dir* #f)
 (set! *process-dir* #f)         ; reset to #f when image is reloaded
+
+;; Not thread-safe.
 
 (define (process-directory)
   (if (not *process-dir*)
@@ -37,24 +43,25 @@
   *process-dir*)
 
 ;; #[<dir> ./]
+;; rooted-at=#f means $dot-dir
+;; TODO: Create $dot-root -> relative to (process-directory) ?
 
 (%early-once-only
 (define $dot-dir (make <directory-name>
 		       rooted-at: #f
 		       steps: '())))
 
-(define-thread-var *current-dir* $dot-dir)
-
 ;; used to be an explicit fluid var, no longer
 
-;;  current-directory tries to return a path relative
-;;  to the process directory
+(define-thread-var *current-dir* $dot-dir)
+
+;; Return the most recent value passed to within-dir or $dot-dir.
 
 (define (current-directory)
   *current-dir*)
 
-;;  current-absolute-directory returns an absolute path
-;;  it will signal an error if it is unknown
+;; Return the absolute path of the current directory or signal an error if
+;; it is unknown.
 
 (define (current-absolute-directory)
   (let ((p (process-directory)))
@@ -63,14 +70,17 @@
 	(error "current-absolute-directory: absolute path not known"))))
 
 ;; Convert a directory name to a string, leaving special directories alone.
+
 (define-method pathname->string ((p <directory-name>))
   (dir->string p "/" root-name))
 
 ;; Convert a directory name to a string, expanding special directories.
+
 (define-method pathname->os-path ((self <directory-name>))
   (dir->string self "" expanded-name))
 
 ;; Return directory with special directories expanded.
+
 (define (dir->os-dir (dir <directory-name>))
   (cond ((not (rooted-at dir)) dir)
 	((string=? (root-name (rooted-at dir)) "/") dir)
@@ -98,8 +108,8 @@
 	(let ((m (string-join #\/ (map up->dot-dot (steps p)))))
 	  (string-append rx m suffix)))))
 
-; note that "/foo" relative to "../bleen" gives "/foo"
-; (which is what one should expect)
+;; note that "/foo" relative to "../bleen" gives "/foo"
+;; (which is what one should expect)
 
 (define (append-dirs p1 p2)
   (if (rooted-at p2)		;; if p2 is rooted, then forget relativity
@@ -130,12 +140,12 @@
 	      rooted-at: r
 	      steps: s))))
 
-; returns the NAME of the last directory in the given directory
-; or #f if the last directory is not named (ie, it is "..")
-;   for example:
-;	(last-directory (string->dir "/tmp/foo")) => "foo"
-;	(last-directory (string->dir "../bleen/foo")) => "foo"
-;	(last-directory (string->dir "../..")) => #f
+;; returns the NAME of the last directory in the given directory
+;; or #f if the last directory is not named (ie, it is "..")
+;;   for example:
+;;	(last-directory (string->dir "/tmp/foo")) => "foo"
+;;	(last-directory (string->dir "../bleen/foo")) => "foo"
+;;	(last-directory (string->dir "../..")) => #f
 
 (define (last-directory dir)
     (let ((p (steps dir)))
@@ -190,17 +200,14 @@
 						      from) 
 						 to)))))))))
 						
-
+;; Return a list of the directories above (and including) the given directory.
 ;;
-;;  return a list of the directories above (and including) the
-;;  given directory
-;;
-;;  for example
-;;    (dir-parents #[<dir> /tmp/foo/bar/quux/]) =>
-;;          (#[<dir> /tmp/]
-;;           #[<dir> /tmp/foo/]
-;;           #[<dir> /tmp/foo/bar/]
-;;           #[<dir> /tmp/foo/quux/])
+;; for example
+;;   (dir-parents #[<dir> /tmp/foo/bar/quux/]) =>
+;;         (#[<dir> /tmp/]
+;;          #[<dir> /tmp/foo/]
+;;          #[<dir> /tmp/foo/bar/]
+;;          #[<dir> /tmp/foo/quux/])
 
 (define (dir-parents (dir <directory-name>))
   (let loop ((d (reverse (steps dir)))
@@ -216,7 +223,8 @@
 			    steps: (reverse d))
 		      r))))))
 
-;;;
+;; Convert a current-dir-relative path to a process-directory-relative
+;; path, expanding any present <root-dir> directory.
 
 (define-method relative-file ((file <string>))
   (pathname->os-path (append-path (current-directory) 
@@ -228,9 +236,7 @@
 (define-method relative-file ((dir <directory-name>))
   (pathname->os-path (append-dirs (current-directory) dir)))
 
-;;;
-;;;  Remove the common prefix directory from a file name
-;;;
+;; Remove the common prefix directory from a file name.
 
 (define (file-relative-to-dir (f <file-name>) (dir <directory-name>))
   (make <file-name>
