@@ -373,7 +373,7 @@ char *int_64_to_string( char *buffer, INT_64 value, unsigned radix )
 
 #ifdef UNIT_TEST
 
-_rs_volatile void scheme_error( const char *msg, unsigned num_args, ... )
+void scheme_error( const char *msg, unsigned num_args, ... ) _rs_noreturn
 {
   printf( "error: %s\n", msg );
   exit(1);
