@@ -43,7 +43,7 @@
 
 (define *default-stylesheet* (pathname->os-path
                               (append-path
-                               (current-absolute-directory)
+                               (current-absolute-within-directory)
                                (string->file "bookstyles.scm"))))
 
 (define (main args)

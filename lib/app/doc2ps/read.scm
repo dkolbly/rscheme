@@ -26,7 +26,7 @@
     (pathname->os-path
      (append-path (file-directory
                    (append-path
-                    (current-absolute-directory)
+                    (current-absolute-within-directory)
                     (string->file soibase)))
                   (string->file name)))))
 

@@ -138,7 +138,7 @@
   (fluid-let ((*signal-handler* terminal-signal-handler))
     ;; `within-directory' behaves differently in 0.7.3
     ;; compared to 0.7.2, but because 0.7.3 doesn't store
-    ;; the *current-dir* persistently (in the saved image),
+    ;; the *current-within-dir* persistently (in the saved image),
     ;; it works out that we can just use this here
     (within-directory
      $dot-dir

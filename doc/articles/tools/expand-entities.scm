@@ -15,7 +15,7 @@
   (let ((q (make-dequeue))
         (e (make <xml-entity>
                  parent: *xml-entity*
-                 source: (append-path (current-directory)
+                 source: (append-path (current-within-directory)
                                       (string->file (cadr ref))))))
     ;;
     (format #t "-- PROCESSING ~a\n" (source e))

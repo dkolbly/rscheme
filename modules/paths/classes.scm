@@ -15,12 +15,12 @@
 
 (define-class <file-name> (<object>)
     file-directory ;; #f or a <directory-name> object
-    filename       ;; base file name
+    filename       ;; base file name, string
     extension)     ;; string
 
 (define-class <directory-name> (<object>)
-    rooted-at
-    steps)
+    rooted-at      ;; #if or a <root-dir> object
+    steps)         ;; list of directory elements
 
 ;; TODO: Would it be a simplification to store expanded-name as steps?
 (define-class <root-dir> (<object>)

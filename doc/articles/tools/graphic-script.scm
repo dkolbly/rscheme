@@ -174,7 +174,7 @@
 
 (define (tg #optional (src default: "pagesinmem.scm"))
   (generate-graphic
-   (append-path (current-directory) (string->file src))
+   (append-path (current-within-directory) (string->file src))
    force: #t
    print-mode: 'scaled)
   (newline))
@@ -182,26 +182,26 @@
 
 (define (tgp #optional (src default: "pagesinmem.scm"))
   (generate-graphic
-   (append-path (current-directory) (string->file src))
+   (append-path (current-within-directory) (string->file src))
    force: #t
    print-mode: 'ps)
   (newline))
 
 (define (proof-sheet src)
   (generate-graphic
-   (append-path (current-directory) (string->file src))
+   (append-path (current-within-directory) (string->file src))
    print-mode: 'proof-sheet)
   (newline))
 
 (define (teps src)
   (generate-graphic
-   (append-path (current-directory) (string->file src))
+   (append-path (current-within-directory) (string->file src))
    print-mode: 'eps)
   (newline))
 
 (define (force-teps src)
   (generate-graphic
-   (append-path (current-directory) (string->file src))
+   (append-path (current-within-directory) (string->file src))
    force: #t
    print-mode: 'eps)
   (newline))

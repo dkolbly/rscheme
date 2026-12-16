@@ -12,6 +12,6 @@
      (lambda (file envt)
        (with-module paths
 	 (format MM-port
-		 "$(PRODUCT): ~a\n" (append-path (current-directory) file))
+		 "$(PRODUCT): ~a\n" (append-path (current-within-directory) file))
 	 (flush-output-port MM-port)
 	 file)))))

@@ -100,7 +100,7 @@ unsigned i;
 ;; normal applications will only read this at startup
 ;; and not usually chdir around, although chdir'ing is
 ;; fine as long as you know what you're doing and you
-;; update *current-dir* appropriately
+;; update *process-dir* appropriately
 ;;
 ;; a minimal implementation can return "./", although
 ;; doing so (or returning any relative path) will make

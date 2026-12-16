@@ -62,9 +62,9 @@
           (car te)))))
 
 (define (thread-directory)
-  (if (eq? (current-directory) $dot-dir)
+  (if (eq? (current-within-directory) $dot-dir)
       #f
-      (pathname->os-path (current-directory))))
+      (pathname->os-path (current-within-directory))))
 
 (define-syntax (thread-environ-extend key value)
   (let ((te *thread-environ*))

@@ -26,7 +26,7 @@
   (file-stat (string->file self)))
 
 (define-method file-stat ((self <file-name>))
-  (stat (pathname->os-path (append-path (current-directory) self))))
+  (stat (pathname->os-path (append-path (current-within-directory) self))))
 
 
 (define-syntax access-mask

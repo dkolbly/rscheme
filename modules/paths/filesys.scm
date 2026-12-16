@@ -20,16 +20,9 @@
 (define (file-exists? file)
   (os-file-exists? (relative-file file)))
 
+;; FIXME: Should this call relative-file?
 (define (chdir path)
   (os-setwd! path)
   ;; flush the "getwd" cache
   (set! *process-dir* #f)
   path)
-
-(define (within-directory (dir <directory-name>) thunk)
-  (thread-let ((*current-dir* (append-dirs (current-directory) dir)))
-    (thunk)))
-
-
-
-

@@ -305,7 +305,7 @@
 (define (bind-parameter-entity/external (self <xml-token-stream>)
                                         (name <symbol>)
                                         (value <vector>))
-  (let ((ref (append-path (current-directory)
+  (let ((ref (append-path (current-within-directory)
                           (string->file (vector-ref value 0)))))
     (table-insert!
      (parameter-entities self)

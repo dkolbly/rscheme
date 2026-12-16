@@ -765,7 +765,7 @@
 (define *ibis->script* 
   (with-module paths
     (pathname->string
-     (append-path (current-absolute-directory)
+     (append-path (current-absolute-within-directory)
                   (string->file "ibis2script.pl")))))
 
 
