@@ -1,20 +1,31 @@
-#ifndef _H_RSCHEME_PLATFORM
-#define _H_RSCHEME_PLATFORM
+#ifndef _H_RSCHEME_CONFIG
+#define _H_RSCHEME_CONFIG
 
 #include <stdint.h>
 
 /* The following definitions are re-written by configure. */
 
-/* rewritten to be PLATFORM_FOO where FOO is the platform name,
-   like AIX, WINNT, LINUX, etc.
-*/
-#define PLATFORM_ANSI 1
+/* One of these is defined to 1, based on the platform's capabilities. */
+#undef PLATFORM_NEXT
+#undef PLATFORM_DARWIN
+#undef PLATFORM_RHAPSODY
+#undef PLATFORM_BSDI
+#undef PLATFORM_BSD
+#undef PLATFORM_AIX
+#undef PLATFORM_LINUX
+#undef PLATFORM_SUNOS
+#undef PLATFORM_IRIX
+#undef PLATFORM_ANSI
+
+/* similar to PLATCAP but lower case string */
+#define PLATFORM_TYPE "--unset--"
 
 /* possible architectures (CPU types) we know about... */
 
 #define PLATFORM_ARCH_AARCH64 0
 #define PLATFORM_ARCH_PPC     0
 #define PLATFORM_ARCH_I386    0
+#define PLATFORM_ARCH_X86_64  0
 #define PLATFORM_ARCH_MIPS    0
 #define PLATFORM_ARCH_SPARC   0
 #define PLATFORM_ARCH_M68K    0
@@ -34,17 +45,19 @@
 /* 
  *  Headers... 
  */
+#define HAVE_ALLOCA_H 0
 #define HAVE_DB3_DB_185_H 0
 #define HAVE_DB_DB_H 0
 #define HAVE_DB_H 0
 #define HAVE_DIRENT_H 0
-#define HAVE_ALLOCA_H 0
+#define HAVE_EXECINFO_H 0
+#define HAVE_NDIR_H 0
 #define HAVE_SYS_DIR_H 0
 #define HAVE_SYS_NDIR_H 0
-#define HAVE_UNISTD_H 1
-#define HAVE_SYS_SOCKET_H 0
 #define HAVE_SYS_SELECT_H 0
-#define HAVE_EXECINFO_H 0
+#define HAVE_SYS_SOCKET_H 0
+#define HAVE_SYS_TIME_H 0
+#define HAVE_UNISTD_H 1
 
 /* 
  *  Typedefs and structures... 
@@ -102,6 +115,17 @@
 #define USE_PPC_CLOCK        0
 #define USE_i586_CLOCK       0          /* determined at config time */
 #define USE_TIMEOFDAY_CLOCK  1
+
+/* These are formally from buildsty.h, and are either undefined or 1. */
+#undef RECORD_CALL_CHAIN
+#undef STACK_CACHE
+#undef USE_CONSTRUCTOR_EXPRS
+
+#define _rs_volatile /* empty */
+#define _rs_inline /* empty */
+#define _rs_noreturn /* empty */
+
+#undef TIMER_IS_MONOTONE_COUNTER
 
 /* on w/--enable-read-barrier 
  * (STILL UNDER DEVELOPMENT!)
@@ -203,4 +227,4 @@ extern unsigned short int ntohs( unsigned short int );
 
 #endif // ! WORDS_BIGENDIAN
 
-#endif /* _RSCHEME_PLATFORM */
+#endif /* _H_RSCHEME_CONFIG */

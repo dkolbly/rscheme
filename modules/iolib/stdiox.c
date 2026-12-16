@@ -13,7 +13,7 @@
  * Purpose:          bytecode extensions to provide stdio interface
  *------------------------------------------------------------------------*/
 
-#include <rscheme/platform.h>
+#include <rscheme/config.h>
 
 #include <stdio.h>
 #include <string.h>

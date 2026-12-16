@@ -13,18 +13,18 @@
  * Purpose:          &purpose;
  *------------------------------------------------------------------------*/
 
-#include <rscheme/platform.h>
+#include <rscheme/config.h>
 #include <sys/types.h>
 #include <limits.h>
 
 #if HAVE_DB3_DB_185_H
 #include <db3/db_185.h>
-#else
-#if HAVE_DB_DB_H
+#elif HAVE_DB_DB_H
 #include <db/db.h>
-#else
+#elif HAVE_DB_H
 #include <db.h>
-#endif
+#else
+#error "DB header not found"
 #endif
 
 #include <fcntl.h>

@@ -2,7 +2,7 @@
 #define _H_LSSV2
 
 #include <time.h>
-#include <rscheme/platform.h>
+#include <rscheme/config.h>
 #include <sys/types.h>
 
 #define LSS_FMT_VERSION (2)

@@ -120,9 +120,13 @@ base-system:
 	done
 
 init-base-system:
-	mkdir -p $(STAGING_INSTALL_DIR)/include
+	mkdir -p $(STAGING_INSTALL_DIR)/include/rscheme
 	rm -f $(STAGING_INSTALL_DIR)/include/rscheme.h
+	rm -f $(STAGING_INSTALL_DIR)/include/rscheme/config.h
+	rm -f $(STAGING_INSTALL_DIR)/include/rscheme/plaform.h
 	cp $(srcdir)/handc/install/include/rscheme.h $(STAGING_INSTALL_DIR)/include
+	cp config.h $(STAGING_INSTALL_DIR)/include/rscheme
+	cp $(srcdir)/handc/install/include/rscheme/platform.h $(STAGING_INSTALL_DIR)/include/rscheme
 
 rsc-for-build: $(BUILD_RSC) $(BUILD_RSC_IMG)
 modules: modules.stamp
@@ -288,14 +292,17 @@ stage0:
 
 .PHONY: clean distclean check
 
-# We don't have an "all" rule that this would coincide with.
-# Instead, this cleans out everything made by any build.
+# TODO: It would be nice to rm -rf $(STAGING_INSTALL_DIR), but that will
+# require more changes to configure.ac.
 clean:
 	rm -f rsc-build-cfg.scm rsc-install-cfg.scm
 	rm -rf for-build librstmp
 	rm -f *.stamp
 	rm -f $(LIB_RS)
 	rm -f system.bas
+	for f in rscheme.h rscheme/config.h rscheme/platform.h ; do \
+	  rm -f $(STAGING_INSTALL_DIR)/include/$$f ; \
+	done
 	rm -f $(STAGING_INSTALL_DIR)/bin/*
 	rm -f $(STAGING_INSTALL_DIR)/lib/*
 	rm -f $(STAGING_INSTALL_DIR)/resource/system.img

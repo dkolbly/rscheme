@@ -3,7 +3,7 @@
 
 #include <rscheme/irc.h>
 #include <rscheme.h>
-#include <rscheme/platform.h>
+#include <rscheme/config.h>
 #include <rscheme/smemory.h>
 
 /*#define GC_TRACE        (1)*/

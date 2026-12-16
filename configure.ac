@@ -309,6 +309,8 @@ case "${host}" in
                  ;;
 esac
 AC_MSG_RESULT(Found platform: $PLATFORM $PLATCAP)
+AC_DEFINE_UNQUOTED([PLATFORM_$PLATCAP], 1)
+AC_DEFINE_UNQUOTED([PLATFORM_TYPE], ["$PLATFORM"])
 
 default_pkgs="general syscalls unixm calendar sets $default_pkgs"
 
@@ -470,7 +472,7 @@ fi
 # Compilation environment checks
 
 AC_HEADER_DIRENT
-AC_CHECK_HEADERS([db3/db_185.h db/db.h db.h unistd.h alloca.h sys/socket.h sys/select.h sys/time.h execinfo.h])
+AC_CHECK_HEADERS([alloca.h db3/db_185.h db/db.h db.h dirent.h execinfo.h ndir.h sys/dir.h sys/ndir.h sys/select.h sys/socket.h sys/time.h unistd.h])
 
 AC_PATH_PROG(AR, ar, ar)
 AC_PATH_PROG(RANLIB, ranlib, :)
@@ -663,13 +665,7 @@ fi
 
 # Create auxiliary configury files
 
-# A file to put build style flags.
-# Perhaps buildsty.h should be merged with platform.h.
-BUILDSTY_H=install/include/rscheme/buildsty.h
-
-rm -f $BUILDSTY_H \
-      install/include/rscheme/platform.h \
-      handc/heapi/mapf.c \
+rm -f handc/heapi/mapf.c \
       handc/runtime/osglue.c \
       handc/runtime/dynlink.c
 
@@ -677,8 +673,6 @@ mkdir -p install/bin
 mkdir -p install/include/rscheme
 mkdir -p install/lib
 mkdir -p install/resource/buildenv
-
-echo "/* build style parameters */" > $BUILDSTY_H
 
 dnl ... XXX need to figure out how to use libtool to generalize this...
 dnl ... XXX currently, dynamic linking is very Linux/GCC specific
@@ -745,31 +739,29 @@ then RS_CFLAGS="$RS_CFLAGS -DINLINES"
 fi
 
 if $PERMIT_APPLY_BACKTRACE
-then echo "#define RECORD_CALL_CHAIN" >> $BUILDSTY_H
+then AC_DEFINE([RECORD_CALL_CHAIN], 1, [/* for apply backtrace */])
 fi
 
 if $USE_STACK_CACHE
-then echo "#define STACK_CACHE" >> $BUILDSTY_H
+then AC_DEFINE([STACK_CACHE], 1)
 fi
 
 if $GNU_C
 then RS_CFLAGS="$RS_CFLAGS -Wall -Wno-unused"
      if $ASSERTIONS
-     then echo "#define USE_CONSTRUCTOR_EXPRS" >> $BUILDSTY_H
+     then AC_DEFINE([USE_CONSTRUCTOR_EXPRS], 1)
      fi
-     echo "#define _rs_volatile /* empty */" >> $BUILDSTY_H
-     echo "#define _rs_inline inline" >> $BUILDSTY_H
-     echo "#define _rs_noreturn __attribute__((__noreturn__))" >> $BUILDSTY_H
-else echo "#define _rs_volatile /* empty */" >> $BUILDSTY_H
-     echo "#define _rs_inline /* empty */" >> $BUILDSTY_H
-     echo "#define _rs_noreturn /* empty */" >> $BUILDSTY_H
+     echo AC_DEFINE([_rs_volatile], [/* empty */])
+     echo AC_DEFINE([_rs_inline], [inline])
+     echo AC_DEFINE([_rs_noreturn], [__attribute__((__noreturn__))])
+else echo AC_DEFINE([_rs_volatile], [/* empty */])
+     echo AC_DEFINE([_rs_inline], [/* empty */])
+     echo AC_DEFINE([_rs_noreturn], [/* empty */])
 fi
 
 if $FAKE_TIME_THREADS
-then echo "#define TIMER_IS_MONOTONE_COUNTER" >> $BUILDSTY_H
+then AC_DEFINE([TIMER_IS_MONOTONE_COUNTER], 1)
 fi
-
-echo "#define PLATFORM_TYPE \"$PLATFORM\"" >> $BUILDSTY_H
 
 ###############################################################################
 
@@ -880,7 +872,3 @@ then
 fi
 
 AC_OUTPUT
-
-# TODO: Do the substitution using autoconf variable.
-sed -e "s/PLATFORM_ANSI/PLATFORM_$PLATCAP/" < config.h \
-	> install/include/rscheme/platform.h

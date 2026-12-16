@@ -1,7 +1,7 @@
 /*-----------------------------------------------------------------*-C-*---
  * File:    %p%
  *
- *          Copyright (C)1997 Donovan Kolbly <d.kolbly@rscheme.org>
+ *          Copyright (C)2026 Donovan Kolbly <d.kolbly@rscheme.org>
  *          as part of the RScheme project, licensed for free use.
  *          See <http://www.rscheme.org/> for the latest information.
  *
@@ -9,9 +9,12 @@
  * File mod date:    %E% %U%
  * System build:     %b%
  *
+ * Purpose: Provide wrapper on rscheme/config.h for backwards compatibility.
  *------------------------------------------------------------------------*/
 
-#define STACK_CACHE
-#define _rs_volatile /* empty */
-#define _rs_inline /* empty */
-#define PLATFORM_TYPE "mac"
+#ifndef _H_RSCHEME_PLATFORM
+#define _H_RSCHEME_PLATFORM
+
+#include <rscheme/config.h>
+
+#endif /* _H_RSCHEME_PLATFORM */

@@ -14,7 +14,7 @@
 #ifndef _H_BACKTRACKING
 #define _H_BACKTRACKING
 
-#include "platform.h"
+#include "rscheme/config.h"
 
 typedef struct {
     UINT_WORD	gc_ptr;

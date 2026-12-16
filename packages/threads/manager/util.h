@@ -1,4 +1,5 @@
-#include <rscheme/platform.h>
+#include <rscheme/config.h>
+#include <rscheme/obj.h>
 
 obj make_os_error( const char *fn, int num_args, ... );
 char *thread_name( obj t );

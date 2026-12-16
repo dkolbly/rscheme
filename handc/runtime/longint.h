@@ -15,7 +15,7 @@
 #ifndef _H_RS_LONGINT
 #define _H_RS_LONGINT
 
-#include <rscheme/platform.h>
+#include <rscheme/config.h>
 #include <rscheme/modulo.h>
 
 rs_bool LONG_INT_P( obj thing );

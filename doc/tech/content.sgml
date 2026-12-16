@@ -2052,14 +2052,13 @@ by the configure script (roughly in order):{/para}
      like how big the word size is, what kind of OS it is (AIX, SunOS,
      Linux, etc.), and the presence and/or functioning of various 
      semi-standard functions like getwd vs. getcwd.{/para}
-            {para}     The result of this process is RScheme's "platform.h" file, which
+            {para}     The result of this process is RScheme's "config.h" file, which
      tries to collect major platform dependencies that are shared among
-     all or most rscheme C code.  (This file is often called "config.h"
-     in other applications).  Furthermore, "platform.h" is generated
+     all or most rscheme C code.  Furthermore, "config.h" is generated
      by configure by filling in a template called "config.h.in" (a DOS
      brokenism as you can see, but that's Per's name and the standard
      name){/para}
-            {para}     platform.h is installed in {literal}install/include/rscheme/{/literal}, 
+            {para}     config.h is installed in {literal}install/include/rscheme/{/literal}, 
 which is where
      header files are put that are needed by the naescent compile as 
      well as external packages (the install/ directory is an direct image

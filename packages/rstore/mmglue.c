@@ -3,7 +3,7 @@
 #include <signal.h>
 #include <sys/types.h>
 #include <sys/mman.h>
-#include <rscheme/platform.h>
+#include <rscheme/config.h>
 #include <rscheme/scheme.h>
 #include "mmglue.h"
 #include <string.h>
