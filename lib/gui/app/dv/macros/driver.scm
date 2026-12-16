@@ -48,7 +48,7 @@
 		(cadr t)
 		(error "cannot determine file type of: ~a" src)))))))
 
-(define *macros-dir* (current-absolute-directory))
+(define *macros-dir* (current-absolute-within-directory))
 
 (define (setup-for-type src)
   (let ((t (get-file-type src)))

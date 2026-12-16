@@ -13,20 +13,24 @@
  | Purpose:          parsing to make <directory-name>'s and utilities
  `------------------------------------------------------------------------|#
 
-;; *current-dir* provides a thread-local value for the "current
+;; *current-within-dir* provides a thread-local value for the "current
 ;; directory" (getpwd in posix parlance). Most file operations use this value
 ;; for the current directory instead of *process-dir*. Here "." refers to
-;; *current-dir*.
+;; *current-within-dir*.
+;; *current-within-dir* used to be named *current-dir*, and its getter was
+;; previously named (current-within-directory). Those names are too easily confused
+;; with (process-directory). "-within-" is present in the name to call out its
+;; special and subtle difference from the process directory.
 ;;
 ;; *process-directory* is a low-level concept; where the process's
 ;; current working directory is, hence the directory to which 
 ;; the os path "." refers.
 ;;
 ;; TODO: The usage is not consistent and needs cleanup. Eg, function naming
-;; needs to be more consistent to distinguish *current-dir* from
+;; needs to be more consistent to distinguish *current-within-dir* from
 ;; *process-directory* related functions. Suggestion: Use the prefix "os-"
 ;; consistently for all process-directory related functions -> any function
-;; without the "os-" prefix uses *current-dir*.
+;; without the "os-" prefix uses *current-within-dir*.
 
 ;; This is cleared when the process-level wd is changed
 ;; by chdir.  Hence, it should never be referred to directly,
@@ -57,17 +61,24 @@
 
 ;; Return the most recent value passed to within-dir or $dot-dir.
 
-(define (current-directory)
+(define (current-within-directory)
   *current-dir*)
+
+;; Relative paths are interpreted relative to the current value of
+;; *current-dir*.
+
+(define (within-directory (dir <directory-name>) thunk)
+  (thread-let ((*current-dir* (append-dirs *current-dir* dir)))
+    (thunk)))
 
 ;; Return the absolute path of the current directory or signal an error if
 ;; it is unknown.
 
-(define (current-absolute-directory)
+(define (current-absolute-within-directory)
   (let ((p (process-directory)))
     (if (rooted-at p)
-	(append-dirs p (current-directory))
-	(error "current-absolute-directory: absolute path not known"))))
+	(append-dirs p (current-within-directory))
+	(error "current-absolute-within-directory: absolute path not known"))))
 
 ;; Convert a directory name to a string, leaving special directories alone.
 
@@ -179,7 +190,8 @@
     (if (and (rooted-at d2) (not (rooted-at d1)))
 	d2
 	(if (and (rooted-at d1) (not (rooted-at d2)))
-	    (dir-from-to d1 (append-dirs (current-absolute-directory) d2))
+	    (dir-from-to d1 (append-dirs (current-absolute-within-directory)
+					 d2))
 	    (if (and (rooted-at d1) 
 		     (rooted-at d2) 
 		     (not (equal? (car (steps d1)) 
@@ -223,18 +235,18 @@
 			    steps: (reverse d))
 		      r))))))
 
-;; Convert a current-dir-relative path to a process-directory-relative
+;; Convert a current-within-dir-relative path to a process-directory-relative
 ;; path, expanding any present <root-dir> directory.
 
 (define-method relative-file ((file <string>))
-  (pathname->os-path (append-path (current-directory) 
+  (pathname->os-path (append-path (current-within-directory) 
 				  (string->file file))))
 
 (define-method relative-file ((file <file-name>))
-  (pathname->os-path (append-path (current-directory) file)))
+  (pathname->os-path (append-path (current-within-directory) file)))
 
 (define-method relative-file ((dir <directory-name>))
-  (pathname->os-path (append-dirs (current-directory) dir)))
+  (pathname->os-path (append-dirs (current-within-directory) dir)))
 
 ;; Remove the common prefix directory from a file name.
 

@@ -18,7 +18,7 @@
      (lambda (file)
        (with-module paths
 	 (format MM-port
-		 "$(PRODUCT): ~a\n" (append-path (current-directory) file))
+		 "$(PRODUCT): ~a\n" (append-path (current-within-directory) file))
 	 (flush-output-port MM-port)
 	 file)))))
 |#
@@ -33,7 +33,7 @@
 		(error "~s: not a file name or port" file-or-port)))))
     ;
     (define (file-hook file envt)
-      (format port "~a\n" (append-path (current-directory) file))
+      (format port "~a\n" (append-path (current-within-directory) file))
       (flush-output-port port)
       file)
     ;

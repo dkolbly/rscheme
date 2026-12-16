@@ -23,7 +23,7 @@
 (define (include-defs-file f)
   (let* ((rel-f (if *relative-file-paths*
 		    (string->file f)
-		    (append-path (current-directory) (string->file f))))
+		    (append-path (current-within-directory) (string->file f))))
 	 (port (open-input-file (pathname->os-path rel-f))))
     (within-directory
      (or (file-directory rel-f)

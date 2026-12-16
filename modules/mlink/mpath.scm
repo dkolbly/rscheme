@@ -46,7 +46,7 @@
 (define-method push-module-search-path! ((p <directory-name>))
   (let ((d (append-dirs
 	    (append-dirs (process-directory)
-			 (current-directory))
+			 (current-within-directory))
 	    p)))
     (set! *module-search-path* (cons d (module-search-path)))))
 

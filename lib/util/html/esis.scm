@@ -16,9 +16,9 @@
 ;;;    http://www.w3.org/TR/REC-html40/sgml/intro.html
 
 
-(define *html-cat-file* (append-path (current-directory) 
+(define *html-cat-file* (append-path (current-within-directory) 
                                      (string->file "4.0/HTML4.cat")))
-(define *html-decl-file* (append-path (current-directory) 
+(define *html-decl-file* (append-path (current-within-directory) 
                                       (string->file "4.0/HTML4.decl")))
 
 (define (chunked-copy-between-ports src dst #optional visit)

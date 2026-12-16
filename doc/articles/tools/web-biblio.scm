@@ -27,7 +27,7 @@
      (if (not (string-search uri #\:))
         (make-artifact <linked-file>
                        name: uri
-                       file: (append-path (current-absolute-directory)
+                       file: (append-path (current-absolute-within-directory)
                                           (string->file uri))))
      ;;
    `((li
@@ -55,7 +55,7 @@
     (if (not (string-search uri #\:))
         (make-artifact <linked-file>
                        name: uri
-                       file: (append-path (current-absolute-directory)
+                       file: (append-path (current-absolute-within-directory)
                                           (string->file uri))))
     ;;
     `((li

@@ -22,7 +22,7 @@
 ;; (this amounts to doing a build on a module)
 
 (define (mcf-load file)
-  (let* ((actual-file (append-path (current-directory)
+  (let* ((actual-file (append-path (current-within-directory)
 				   (string->file file)))
 	 (form (with-input-from-file (pathname->string actual-file) read)))
     (if (and (pair? form)
@@ -46,8 +46,8 @@
     (zz-interp-module name
 		      (if (pair? esc) (car esc) '&module)
 		      actual-file
-		      (or *target-dest-dir* (current-directory))
-		      (or *target-image-dir* (current-directory))
+		      (or *target-dest-dir* (current-within-directory))
+		      (or *target-image-dir* (current-within-directory))
 		      cont
 		      interp-scm)))
 

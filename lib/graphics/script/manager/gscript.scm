@@ -6,7 +6,7 @@
   (load-graphic-script* self))
 
 (define-method load-graphic-script ((self <string>))
-  (load-graphic-script* (append-path (current-directory) 
+  (load-graphic-script* (append-path (current-within-directory) 
                                      (string->file self))))
 
 (define (load-graphic-script* (file <file-name>))

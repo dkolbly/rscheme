@@ -392,7 +392,7 @@
 
 (define *shaders-dir* (pathname->string
                        (append-dirs
-                        (current-absolute-directory)
+                        (current-absolute-within-directory)
                         (string->dir "../shaders"))))
 
 (define (load-shader-script name)

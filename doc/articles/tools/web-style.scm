@@ -88,10 +88,10 @@
   (let* ((img (xpath-str-unique n "mediaobject/imageobject/imagedata/@fileref"))
          (alt (xpath-str-unique n "mediaobject/textobject/phrase"))
          (scm (string-append img ".scm"))
-         (eps (append-path (current-absolute-directory)
+         (eps (append-path (current-absolute-within-directory)
                            (string->file (string-append img ".eps"))))
          (png (string-append img ".png"))
-         (box (generate-graphic (append-path (current-directory) 
+         (box (generate-graphic (append-path (current-within-directory) 
                                              (string->file scm)))))
     ;;
     (make-artifact <image-file>

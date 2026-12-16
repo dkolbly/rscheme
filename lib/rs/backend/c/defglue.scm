@@ -20,7 +20,7 @@
       (if (char=? (string-ref f 0) #\<)
           f
           (pathname->string
-           (append-path (current-absolute-directory)
+           (append-path (current-absolute-within-directory)
                         (string->file f))))))
 
 (define (bind-files-to-this-dir props)
