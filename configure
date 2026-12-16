@@ -5563,6 +5563,10 @@ case "${host}" in
 esac
 { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: Found platform: $PLATFORM $PLATCAP" >&5
 printf '%s\n' "Found platform: $PLATFORM $PLATCAP" >&6; }
+printf '%s\n' "#define PLATFORM_$PLATCAP 1" >>confdefs.h
+
+printf '%s\n' "#define PLATFORM_TYPE \"$PLATFORM\"" >>confdefs.h
+
 
 default_pkgs="general syscalls unixm calendar sets $default_pkgs"
 
@@ -5953,6 +5957,12 @@ fi
 
 fi
 
+ac_fn_cxx_check_header_compile "$LINENO" "alloca.h" "ac_cv_header_alloca_h" "$ac_includes_default"
+if test "x$ac_cv_header_alloca_h" = xyes
+then :
+  printf '%s\n' "#define HAVE_ALLOCA_H 1" >>confdefs.h
+
+fi
 ac_fn_cxx_check_header_compile "$LINENO" "db3/db_185.h" "ac_cv_header_db3_db_185_h" "$ac_includes_default"
 if test "x$ac_cv_header_db3_db_185_h" = xyes
 then :
@@ -5971,22 +5981,34 @@ then :
   printf '%s\n' "#define HAVE_DB_H 1" >>confdefs.h
 
 fi
-ac_fn_cxx_check_header_compile "$LINENO" "unistd.h" "ac_cv_header_unistd_h" "$ac_includes_default"
-if test "x$ac_cv_header_unistd_h" = xyes
+ac_fn_cxx_check_header_compile "$LINENO" "dirent.h" "ac_cv_header_dirent_h" "$ac_includes_default"
+if test "x$ac_cv_header_dirent_h" = xyes
 then :
-  printf '%s\n' "#define HAVE_UNISTD_H 1" >>confdefs.h
+  printf '%s\n' "#define HAVE_DIRENT_H 1" >>confdefs.h
 
 fi
-ac_fn_cxx_check_header_compile "$LINENO" "alloca.h" "ac_cv_header_alloca_h" "$ac_includes_default"
-if test "x$ac_cv_header_alloca_h" = xyes
+ac_fn_cxx_check_header_compile "$LINENO" "execinfo.h" "ac_cv_header_execinfo_h" "$ac_includes_default"
+if test "x$ac_cv_header_execinfo_h" = xyes
 then :
-  printf '%s\n' "#define HAVE_ALLOCA_H 1" >>confdefs.h
+  printf '%s\n' "#define HAVE_EXECINFO_H 1" >>confdefs.h
 
 fi
-ac_fn_cxx_check_header_compile "$LINENO" "sys/socket.h" "ac_cv_header_sys_socket_h" "$ac_includes_default"
-if test "x$ac_cv_header_sys_socket_h" = xyes
+ac_fn_cxx_check_header_compile "$LINENO" "ndir.h" "ac_cv_header_ndir_h" "$ac_includes_default"
+if test "x$ac_cv_header_ndir_h" = xyes
 then :
-  printf '%s\n' "#define HAVE_SYS_SOCKET_H 1" >>confdefs.h
+  printf '%s\n' "#define HAVE_NDIR_H 1" >>confdefs.h
+
+fi
+ac_fn_cxx_check_header_compile "$LINENO" "sys/dir.h" "ac_cv_header_sys_dir_h" "$ac_includes_default"
+if test "x$ac_cv_header_sys_dir_h" = xyes
+then :
+  printf '%s\n' "#define HAVE_SYS_DIR_H 1" >>confdefs.h
+
+fi
+ac_fn_cxx_check_header_compile "$LINENO" "sys/ndir.h" "ac_cv_header_sys_ndir_h" "$ac_includes_default"
+if test "x$ac_cv_header_sys_ndir_h" = xyes
+then :
+  printf '%s\n' "#define HAVE_SYS_NDIR_H 1" >>confdefs.h
 
 fi
 ac_fn_cxx_check_header_compile "$LINENO" "sys/select.h" "ac_cv_header_sys_select_h" "$ac_includes_default"
@@ -5995,16 +6017,22 @@ then :
   printf '%s\n' "#define HAVE_SYS_SELECT_H 1" >>confdefs.h
 
 fi
+ac_fn_cxx_check_header_compile "$LINENO" "sys/socket.h" "ac_cv_header_sys_socket_h" "$ac_includes_default"
+if test "x$ac_cv_header_sys_socket_h" = xyes
+then :
+  printf '%s\n' "#define HAVE_SYS_SOCKET_H 1" >>confdefs.h
+
+fi
 ac_fn_cxx_check_header_compile "$LINENO" "sys/time.h" "ac_cv_header_sys_time_h" "$ac_includes_default"
 if test "x$ac_cv_header_sys_time_h" = xyes
 then :
   printf '%s\n' "#define HAVE_SYS_TIME_H 1" >>confdefs.h
 
 fi
-ac_fn_cxx_check_header_compile "$LINENO" "execinfo.h" "ac_cv_header_execinfo_h" "$ac_includes_default"
-if test "x$ac_cv_header_execinfo_h" = xyes
+ac_fn_cxx_check_header_compile "$LINENO" "unistd.h" "ac_cv_header_unistd_h" "$ac_includes_default"
+if test "x$ac_cv_header_unistd_h" = xyes
 then :
-  printf '%s\n' "#define HAVE_EXECINFO_H 1" >>confdefs.h
+  printf '%s\n' "#define HAVE_UNISTD_H 1" >>confdefs.h
 
 fi
 
@@ -6885,13 +6913,7 @@ fi
 
 # Create auxiliary configury files
 
-# A file to put build style flags.
-# Perhaps buildsty.h should be merged with platform.h.
-BUILDSTY_H=install/include/rscheme/buildsty.h
-
-rm -f $BUILDSTY_H \
-      install/include/rscheme/platform.h \
-      handc/heapi/mapf.c \
+rm -f handc/heapi/mapf.c \
       handc/runtime/osglue.c \
       handc/runtime/dynlink.c
 
@@ -6899,8 +6921,6 @@ mkdir -p install/bin
 mkdir -p install/include/rscheme
 mkdir -p install/lib
 mkdir -p install/resource/buildenv
-
-echo "/* build style parameters */" > $BUILDSTY_H
 
 
 if test "$enable_dynamic_linking" = "yes"
@@ -6965,31 +6985,40 @@ then RS_CFLAGS="$RS_CFLAGS -DINLINES"
 fi
 
 if $PERMIT_APPLY_BACKTRACE
-then echo "#define RECORD_CALL_CHAIN" >> $BUILDSTY_H
+then
+printf '%s\n' "#define RECORD_CALL_CHAIN 1" >>confdefs.h
+
 fi
 
 if $USE_STACK_CACHE
-then echo "#define STACK_CACHE" >> $BUILDSTY_H
+then printf '%s\n' "#define STACK_CACHE 1" >>confdefs.h
+
 fi
 
 if $GNU_C
 then RS_CFLAGS="$RS_CFLAGS -Wall -Wno-unused"
      if $ASSERTIONS
-     then echo "#define USE_CONSTRUCTOR_EXPRS" >> $BUILDSTY_H
+     then printf '%s\n' "#define USE_CONSTRUCTOR_EXPRS 1" >>confdefs.h
+
      fi
-     echo "#define _rs_volatile /* empty */" >> $BUILDSTY_H
-     echo "#define _rs_inline inline" >> $BUILDSTY_H
-     echo "#define _rs_noreturn __attribute__((__noreturn__))" >> $BUILDSTY_H
-else echo "#define _rs_volatile /* empty */" >> $BUILDSTY_H
-     echo "#define _rs_inline /* empty */" >> $BUILDSTY_H
-     echo "#define _rs_noreturn /* empty */" >> $BUILDSTY_H
+     echo printf '%s\n' "#define _rs_volatile /* empty */" >>confdefs.h
+
+     echo printf '%s\n' "#define _rs_inline inline" >>confdefs.h
+
+     echo printf '%s\n' "#define _rs_noreturn __attribute__((__noreturn__))" >>confdefs.h
+
+else echo printf '%s\n' "#define _rs_volatile /* empty */" >>confdefs.h
+
+     echo printf '%s\n' "#define _rs_inline /* empty */" >>confdefs.h
+
+     echo printf '%s\n' "#define _rs_noreturn /* empty */" >>confdefs.h
+
 fi
 
 if $FAKE_TIME_THREADS
-then echo "#define TIMER_IS_MONOTONE_COUNTER" >> $BUILDSTY_H
-fi
+then printf '%s\n' "#define TIMER_IS_MONOTONE_COUNTER 1" >>confdefs.h
 
-echo "#define PLATFORM_TYPE \"$PLATFORM\"" >> $BUILDSTY_H
+fi
 
 ###############################################################################
 
@@ -8366,8 +8395,4 @@ if test -n "$ac_unrecognized_opts" && test "$enable_option_checking" != no; then
 printf '%s\n' "$as_me: WARNING: unrecognized options: $ac_unrecognized_opts" >&2;}
 fi
 
-
-# TODO: Do the substitution using autoconf variable.
-sed -e "s/PLATFORM_ANSI/PLATFORM_$PLATCAP/" < config.h \
-	> install/include/rscheme/platform.h
 

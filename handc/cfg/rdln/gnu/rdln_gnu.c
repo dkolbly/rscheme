@@ -29,7 +29,7 @@ extern "C" {
 #ifdef __cplusplus
 }
 #endif
-#include <rscheme/platform.h>
+#include <rscheme/config.h>
 
 #ifdef RETURN	/* this gets defined in readline/chardefs.h */
 #undef RETURN

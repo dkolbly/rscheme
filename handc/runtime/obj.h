@@ -12,8 +12,18 @@
  * Purpose:          Scheme object type definition, and immob structure
  *------------------------------------------------------------------------*/
 
+/*
+    WARNING:  Don't think that just because we have defines here
+    	      that you can change the values and it will still work.
+	      At least some of these values are frozen rock-solid.
+*/
+
 #ifndef _H_RSCHEME_OBJ
 #define _H_RSCHEME_OBJ
+
+#include <rscheme/config.h>
+
+#include <assert.h>
 
 #ifdef INLINES
 #define CI_DECL static inline
@@ -22,23 +32,6 @@
 #define CI_DECL /* nothing */
 #define CIH_DECL /* nothing */
 #endif
-
-
-/*
-    WARNING:  Don't think that just because we have defines here
-    	      that you can change the values and it will still work.
-	      At least some of these values are frozen rock-solid.
-*/
-
-
-#ifdef RS_NEW_BUILD
-#include <rscheme/config.h>
-#else
-#include <rscheme/platform.h>
-#include <rscheme/buildsty.h>  /* get build style flags */
-#endif
-
-#include <assert.h>
 
 /*  declare the C types for the root classes  */
 
@@ -320,13 +313,11 @@ enum unique_object_tag {
 obj class_of( obj item );
 
 #include <rscheme/longint.h>
+
 /*
  *   Get local definitions of MOD and REMDR
  */
-
-#ifndef RS_NEW_BUILD
 #include <rscheme/modulo.h>
-#endif
 
 #if !HAVE_MEMCPY
 #define memcpy(dst,src,len)  (bcopy((src),(dst),(len)))

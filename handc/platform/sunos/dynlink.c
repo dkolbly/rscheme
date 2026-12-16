@@ -13,7 +13,7 @@
  *------------------------------------------------------------------------*/
 
 #include <stdio.h>
-#include <rscheme/platform.h>  /* find out if we HAVE_LIBDL */
+#include <rscheme/config.h>  /* find out if we HAVE_LIBDL */
 #include "dynlink.h"
 
 #ifdef HAVE_LIBDL

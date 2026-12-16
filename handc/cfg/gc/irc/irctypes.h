@@ -14,12 +14,7 @@
 #ifndef _H_IRCTYPES
 #define _H_IRCTYPES
 
-#ifdef RS_NEW_BUILD
 #include <rscheme/config.h>
-#else
-#include <rscheme/platform.h>
-#endif
-
 #include <rscheme/gcconfig.h>
 #include <rscheme/clientyp.h>
 
