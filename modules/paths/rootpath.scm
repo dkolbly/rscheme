@@ -49,10 +49,15 @@
 (define (root-dir->dir (root-dir <root-dir>))
   (string->dir (expanded-name root-dir)))
 
-;;
+;; Special root creation and lookup
 
 (define *special-roots* '())
 
+(define (special-roots)
+  *special-roots*)
+
+;; In case anyone wants to play with their own special roots, not used
+;; internally.
 (define (set-special-roots! lst)
   (set! *special-roots* lst))
 
@@ -65,6 +70,7 @@
  (add-special-root! "~" $user-root)
  (add-special-root! "" $system-root))
 
+;; Look up "s" as a special root, returning the <root_dir> or #f if not found.
 (define (special-root (s <string>))
   (let ((a (assoc s *special-roots*)))
     (if a
