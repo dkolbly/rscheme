@@ -1,5 +1,10 @@
 ;;; test built-in handling
 
+(if (not (module-loaded? 'syscalls))
+    (begin
+      (report-untested 'errorprop)
+      (early-exit-test)))
+
 (define-class <oops> (<condition>)
   (oopsy type: <string>))
 

@@ -79,7 +79,10 @@
   (test-section
    (float)
    ;;
-   (check 0.4 (modulo 13.4 1))
-   (check 0.6 (modulo -13.4 1))
-   (check 0.4 (remainder 13.4 1))
-   (check -0.4 (remainder -13.4 1)))))
+   (if (memq 'full-numeric-tower (os-type))
+       (begin
+	 (check 0.4 (modulo 13.4 1))
+	 (check 0.6 (modulo -13.4 1))
+	 (check 0.4 (remainder 13.4 1))
+	 (check -0.4 (remainder -13.4 1)))
+       (report-untested 'float)))))

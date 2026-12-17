@@ -11,6 +11,11 @@
  |
  `------------------------------------------------------------------------|#
 
+(if (not (module-loaded? 'syscalls))
+    (begin
+      (report-untested 'threads)
+      (early-exit-test)))
+
 ,(use rs.sys.threads.manager)
 
 (define *console-mbox* (make-mailbox))

@@ -11,7 +11,13 @@
  |
  `------------------------------------------------------------------------|#
 
+(if (not (module-loaded? 'rstore))
+    (begin
+      (report-untested 'swizmode)
+      (early-exit-test)))
+
 ,(use rstore)
+
 ;;;
 ;;;  code to test user-defined swizzler functions
 ;;;
