@@ -690,7 +690,7 @@ QWRITE(writeq_array_32,   write_array_32)
 QWRITE(writeq_alloc_area, write_alloc_area)
 QWRITE(writeq_bignum,     write_bignum)
 
-struct writer_info hi_writers[NUM_CLASS_MODES] = {
+const struct writer_info hi_writers[NUM_CLASS_MODES] = {
   { /* 0: gvec */ 	writeq_gvec,         LOAD2_GVEC },
   { /* 1: bvec */	writeq_array_8,      LOAD2_CLASS_ONLY },
   { /* 2: symbol */	writeq_symbol,       LOAD2_NOP },
