@@ -39,7 +39,7 @@ typedef unsigned char UINT_8;
 #define tableBits (8)
 #define tableSize (1<<tableBits)
 
-static UINT_WORD table[tableSize] = {
+static const UINT_32 table[tableSize] = {
   0x00000000U, 0x04c11db7U, 0x09823b6eU, 0x0d4326d9U, 0x130476dcU, 0x17c56b6bU,
   0x1a864db2U, 0x1e475005U, 0x2608edb8U, 0x22c9f00fU, 0x2f8ad6d6U, 0x2b4bcb61U,
   0x350c9b64U, 0x31cd86d3U, 0x3c8ea00aU, 0x384fbdbdU, 0x4c11db70U, 0x48d0c6c7U,

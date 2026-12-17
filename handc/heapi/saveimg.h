@@ -34,7 +34,7 @@ struct writer_info {
   enum load2_mode mode2;
 };
 
-extern struct writer_info hi_writers[NUM_CLASS_MODES];
+extern const struct writer_info hi_writers[NUM_CLASS_MODES];
 
 void hi_init_output( FILE *f, obj refs_vec, obj ref_names, obj root,
 		     SaveQueue *used_refs, UINT_WORD n_objects );

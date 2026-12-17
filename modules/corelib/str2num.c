@@ -22,7 +22,7 @@
 
 /* these tables are also used by runtime/longint.c */
 
-unsigned char digit_values[256] = {
+const unsigned char digit_values[256] = {
     99, 99, 99, 99,  99, 99, 99, 99,  99, 99, 99, 99,  99, 99, 99, 99,
     99, 99, 99, 99,  99, 99, 99, 99,  99, 99, 99, 99,  99, 99, 99, 99,
     99, 99, 99, 99,  99, 99, 99, 99,  99, 99, 99, 99,  99, 99, 99, 99,

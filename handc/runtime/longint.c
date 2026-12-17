@@ -235,7 +235,7 @@ static INT_64 int_64_add_16( INT_64 a, INT_16 b )
 }
 
 #ifdef UNIT_TEST
-unsigned char digit_values[256] = {
+static const unsigned char digit_values[256] = {
     99, 99, 99, 99,  99, 99, 99, 99,  99, 99, 99, 99,  99, 99, 99, 99,
     99, 99, 99, 99,  99, 99, 99, 99,  99, 99, 99, 99,  99, 99, 99, 99,
     99, 99, 99, 99,  99, 99, 99, 99,  99, 99, 99, 99,  99, 99, 99, 99,
@@ -253,10 +253,10 @@ unsigned char digit_values[256] = {
     99, 99, 99, 99,  99, 99, 99, 99,  99, 99, 99, 99,  99, 99, 99, 99,
     99, 99, 99, 99,  99, 99, 99, 99,  99, 99, 99, 99,  99, 99, 99, 99,
     99, 99, 99, 99,  99, 99, 99, 99,  99, 99, 99, 99,  99, 99, 99, 99 };
-static char value_digits[37] = "0123456789abcdefghijklmnopqrstuvwxyz";
+static const char value_digits[37] = "0123456789abcdefghijklmnopqrstuvwxyz";
 #else
-extern unsigned char digit_values[256];
-extern char value_digits[37];
+extern const unsigned char digit_values[256];
+extern const char value_digits[37];
 #endif
 
 #define digit_value(ch) digit_values[ch]

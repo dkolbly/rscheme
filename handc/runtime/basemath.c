@@ -1363,7 +1363,7 @@ UINT_WORD basic_raw_uint_conv( obj a )
 
 /* extra 1 (36+1=37) is for NUL which isn't used... */
 
-char value_digits[37] = "0123456789abcdefghijklmnopqrstuvwxyz";
+const char value_digits[37] = "0123456789abcdefghijklmnopqrstuvwxyz";
 
 /* fills up buffer right-to-left!  buffer starts out pointing
    to the END of the buffer! */
