@@ -20,4 +20,6 @@
 
 (check 1895106 (zip (big-string)))
 
-(with-module syscalls (unlink "/tmp/str.gz"))
+;; Use "rm -f" so we don't require the syscalls module.
+(let ((in (open-input-process "rm -f /tmp/str.gz")))
+  (close-input-port in))

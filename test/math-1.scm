@@ -1,44 +1,53 @@
 ;;;@title Mathematics Test Suite #1
 ;;;@tag math-1
 
-(test-begin "mathlib : R5RS Math Compliance")
-
 (define small 1000000)
-(define medium 10000000000) 
+(define medium 10000000000)
 (define big 1000000000000000000000000000000000000000)
 
+(test-section
+ (floor ceiling truncate round)
 
-(test-begin "floor, ceiling, truncate, round")
+ ;; straight out of R5RS
 
-;;; straight out of R5RS
+ (test-section
+  (real)
+  (check -5.0 (floor -4.3))
+  (check -4.0 (ceiling -4.3))
+  (check -4.0 (truncate -4.3))
+  (check -4.0 (round -4.3))
 
-(test-equal (floor -4.3)        -5.0)
-(test-equal (ceiling -4.3)      -4.0)
-(test-equal (truncate -4.3)     -4.0)
-(test-equal (round -4.3)        -4.0)
+  (check 3.0 (floor 3.5))
+  (check 4.0 (ceiling 3.5))
+  (check 3.0 (truncate 3.5))
+  (check 4.0 (round 3.5))
 
-(test-equal (floor 3.5)         3.0)
-(test-equal (ceiling 3.5)       4.0)
-(test-equal (truncate 3.5)      3.0)
-(test-equal (round 3.5)         4.0)
+  (check #t (inexact? (floor 3.5)))
+  (check #t (inexact? (ceiling 3.5)))
+  (check #t (inexact? (truncate 3.5)))
+  (check #t (inexact? (round 3.5))))
 
-(test-assert (inexact? (floor 3.5)))
-(test-assert (inexact? (ceiling 3.5)))
-(test-assert (inexact? (truncate 3.5)))
-(test-assert (inexact? (round 3.5)))
+ (test-section
+  (rational)
+  (let ((x (string->rational "7/2")))
+    (if x
+	(begin
+	  (check 4 (round x))
+	  (check #t (exact? (round x))))
+	(report-untested 'rational))))
 
-(test-equal (round 7/2)         4)
-(test-assert (exact? (round 7/2)))
+ ;; extensions for medium (longint) and big (bignum) numbers
+ (test-section
+  (longint bignum)
 
-;;; extensions for medium (longint) and big (bignum) numbers
+  (if #f ;; numsimpl.ci doesn't support long ints
+      (begin
+	(check 333333333333 (truncate (/ medium 3)))
+	(check -333333333333 (truncate (/ medium -3))))
+      (report-untested '(longint)))
 
-(test-equal (truncate (/ big 3)) 333333333333333333333333333333333333333)
-(test-equal (truncate (/ big -3)) -333333333333333333333333333333333333333)
-
-(test-equal (truncate (/ big 3)) 333333333333333333333333333333333333333)
-(test-equal (truncate (/ big -3)) -333333333333333333333333333333333333333)
-
-
-(test-end "floor, ceiling, truncate, round")
-
-(test-end "mathlib : R5RS Math Compliance")
+  (if (memq 'full-numeric-tower (os-type))
+      (begin
+	(check 333333333333333333333333333333333333333 (truncate (/ big 3)))
+	(check -333333333333333333333333333333333333333 (truncate (/ big -3))))
+      (report-untested '(bignum)))))

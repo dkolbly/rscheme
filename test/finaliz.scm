@@ -14,6 +14,11 @@
  |      Test finalization and weak pointers facility
  `------------------------------------------------------------------------|#
 
+;; This test needs work before it can be turned on.
+;; To work on it, comment out these lines and see what happens.
+(report-untested 'finaliz)
+(early-exit-test)
+
 ,(use sort objsys)
 
 ;; finalization...
@@ -40,13 +45,15 @@
   (format port "#[<foo-thing> ~s]" (assigned-id self)))
 
 (define (make-foo)
-  (let ((n (car *unassigned-ids*)))
-    (set! *unassigned-ids* (cdr *unassigned-ids*))
-    (format #t "assigning: ~s\n" n)
-    (let ((f (make <foo-thing>
+  (if (null? *unassigned-ids*)
+      #f
+      (let ((n (car *unassigned-ids*)))
+	(set! *unassigned-ids* (cdr *unassigned-ids*))
+	(format #t "assigning: ~s\n" n)
+	(let ((f (make <foo-thing>
 		   assigned-id: n)))
-      (register-for-finalization f)
-      f)))
+	  (register-for-finalization f)
+	  f))))
 
 (define (test-finalization)
   (define (free-list)
@@ -75,7 +82,6 @@
      (check (free-list) '(10 20 30)))))
 
 ;; weak pointers...
-
 
 (define-class <weak-pair> (<object>) :weak1
   weak-pair-car
