@@ -126,9 +126,6 @@
   (process-exit 1))
 
 (define (main args)
-  ;;(debug-print-str "\n*** This is compiler main() ***\n")
-  ;;(debug-print-str (format #f "*resource-path* = ~a\n" (eval '*resource-path* *the-envt*)))
-  ;;(debug-print-str "\n")
   ;; FIXME: For debugging? -> Only do if debug parameter provided
   ;; FIXME: *history* is never added to
   (for-each (lambda (h)
