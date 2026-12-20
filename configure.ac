@@ -237,21 +237,23 @@ dl_default=no
 
 include_rstore=rstore
 
+# The cases here are sorted. Keep it that way.
+
 case "${host}" in
   aarch64-*-*)  ARCH=aarch64 ; AC_DEFINE(PLATFORM_ARCH_AARCH64,1)
                 # rstore does not work (yet) on 64-bit
                 include_rstore="" ;;
+  alpha*-*-*)   ARCH=alpha ; AC_DEFINE(PLATFORM_ARCH_ALPHA,1) ;;
+  i?86-*-*)     ARCH=i386 ; AC_DEFINE(PLATFORM_ARCH_I386,1) ;;
   m68k-*-*)     ARCH=m68k ; AC_DEFINE(PLATFORM_ARCH_M68K,1) ;;
+  mips-*-*)     ARCH=mips ; AC_DEFINE(PLATFORM_ARCH_MIPS,1) ;;
   powerpc-*-*)  ARCH=powerpc ; AC_DEFINE(PLATFORM_ARCH_PPC,1) ;;
   rs6000-*-*)   ARCH=powerpc ; AC_DEFINE(PLATFORM_ARCH_PPC,1) ;;
-  i?86-*-*)     ARCH=i386 ; AC_DEFINE(PLATFORM_ARCH_I386,1) ;;
+  s390-*-*)     ARCH=s390 ; AC_DEFINE(PLATFORM_ARCH_S390,1) ;;
+  sparc-*-*)    ARCH=sparc ; AC_DEFINE(PLATFORM_ARCH_SPARC,1) ;;
   x86_64-*-*)   ARCH=x86_64 ; AC_DEFINE(PLATFORM_ARCH_X86_64,1)
                 # rstore does not work (yet) on 64-bit
                 include_rstore="" ;;
-  mips-*-*)     ARCH=mips ; AC_DEFINE(PLATFORM_ARCH_MIPS,1) ;;
-  sparc-*-*)    ARCH=sparc ; AC_DEFINE(PLATFORM_ARCH_SPARC,1) ;;
-  alpha*-*-*)   ARCH=alpha ; AC_DEFINE(PLATFORM_ARCH_ALPHA,1) ;;
-  s390-*-*)     ARCH=s390 ; AC_DEFINE(PLATFORM_ARCH_S390,1) ;;
   *-*-*)        ARCH=unknown ; AC_DEFINE(PLATFORM_ARCH_UNKNOWN,1) ;;
 esac
 AC_MSG_RESULT(Found architecture: $ARCH)
@@ -265,16 +267,14 @@ AC_MSG_RESULT(Found architecture: $ARCH)
 
 LDX_FLAGS="-lm"
 
+# The cases here are sorted. Keep it that way.
+
 case "${host}" in
   m68k-*-nextstep*) PLATFORM=next ; PLATCAP=NEXT
                  ;;
-  *-*-darwin*)   PLATFORM=darwin ; PLATCAP=DARWIN
-                 default_pkgs="fasl"
-	         LDX_FLAGS=""
-                 ;;
-  *-*-rhapsody*) PLATFORM=rhapsody ; PLATCAP=RHAPSODY
-                 default_pkgs="fasl"
-	         LDX_FLAGS=""
+  *-*-aix*)      PLATFORM=aix ; PLATCAP=AIX
+                 dl_default=yes
+                 default_pkgs="fasl threads lss ${include_rstore}"
                  ;;
   *-*-bsdi*)     PLATFORM=bsdi ; PLATCAP=BSDI
                  ;;
@@ -286,24 +286,24 @@ case "${host}" in
                  dl_default=yes
                  default_pkgs="fasl threads lss"
                  ;;
-  *-*-aix*)      PLATFORM=aix ; PLATCAP=AIX
-                 dl_default=yes
-                 default_pkgs="fasl threads lss ${include_rstore}"
-                 ;;
-  *-*-linux*)    PLATFORM=linux ; PLATCAP=LINUX
-                 dl_default=yes
-                 default_pkgs="fasl threads lss ${include_rstore}"
-                 ;;
-  *-*-sunos* | *-*-solaris*) PLATFORM=sunos ; PLATCAP=SUNOS
-                 dl_default=yes
-                 default_pkgs="fasl threads lss ${include_rstore}"
-                 ;;
   *-*-irix6*)    PLATFORM=irix ; PLATCAP=IRIX
                  LD="ld -old_ld"
                  default_pkgs=""
                  dl_default=yes
                  ;;
   *-*-irix*)     PLATFORM=irix ; PLATCAP=IRIX
+                 ;;
+  *-*-linux*)    PLATFORM=linux ; PLATCAP=LINUX
+                 dl_default=yes
+                 default_pkgs="fasl threads lss ${include_rstore}"
+                 ;;
+  *-*-rhapsody*) PLATFORM=rhapsody ; PLATCAP=RHAPSODY
+                 default_pkgs="fasl"
+	         LDX_FLAGS=""
+                 ;;
+  *-*-sunos* | *-*-solaris*) PLATFORM=sunos ; PLATCAP=SUNOS
+                 dl_default=yes
+                 default_pkgs="fasl threads lss ${include_rstore}"
                  ;;
   *-*-*)         PLATFORM=com ; PLATCAP=ANSI
                  ;;
@@ -406,11 +406,11 @@ case "$enable_dynamic_linking" in
         *-*-aix*)
             LDX_FLAGS="-Wl,-bE:\$(INSTALL_DIR)/lib/rs.exp $LDX_FLAGS"
             ;;
-	*-*-freebsd2*)
-	    LDX_FLAGS="-Wl,-Bforcedynamic $LDX_FLAGS"
-	    ;;
 	*-*-darwin*)
 	    LDX_FLAGS="-dynamic $LDX_FLAGS"
+	    ;;
+	*-*-freebsd2*)
+	    LDX_FLAGS="-Wl,-Bforcedynamic $LDX_FLAGS"
 	    ;;
         *-*-sunos | *-*-solaris*)
 	    LDX_FLAGS="$LDX_FLAGS -ldl"

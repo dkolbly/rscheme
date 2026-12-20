@@ -5478,31 +5478,33 @@ dl_default=no
 
 include_rstore=rstore
 
+# The cases here are sorted. Keep it that way.
+
 case "${host}" in
   aarch64-*-*)  ARCH=aarch64 ; printf '%s\n' "#define PLATFORM_ARCH_AARCH64 1" >>confdefs.h
 
                 # rstore does not work (yet) on 64-bit
                 include_rstore="" ;;
+  alpha*-*-*)   ARCH=alpha ; printf '%s\n' "#define PLATFORM_ARCH_ALPHA 1" >>confdefs.h
+ ;;
+  i?86-*-*)     ARCH=i386 ; printf '%s\n' "#define PLATFORM_ARCH_I386 1" >>confdefs.h
+ ;;
   m68k-*-*)     ARCH=m68k ; printf '%s\n' "#define PLATFORM_ARCH_M68K 1" >>confdefs.h
+ ;;
+  mips-*-*)     ARCH=mips ; printf '%s\n' "#define PLATFORM_ARCH_MIPS 1" >>confdefs.h
  ;;
   powerpc-*-*)  ARCH=powerpc ; printf '%s\n' "#define PLATFORM_ARCH_PPC 1" >>confdefs.h
  ;;
   rs6000-*-*)   ARCH=powerpc ; printf '%s\n' "#define PLATFORM_ARCH_PPC 1" >>confdefs.h
  ;;
-  i?86-*-*)     ARCH=i386 ; printf '%s\n' "#define PLATFORM_ARCH_I386 1" >>confdefs.h
+  s390-*-*)     ARCH=s390 ; printf '%s\n' "#define PLATFORM_ARCH_S390 1" >>confdefs.h
+ ;;
+  sparc-*-*)    ARCH=sparc ; printf '%s\n' "#define PLATFORM_ARCH_SPARC 1" >>confdefs.h
  ;;
   x86_64-*-*)   ARCH=x86_64 ; printf '%s\n' "#define PLATFORM_ARCH_X86_64 1" >>confdefs.h
 
                 # rstore does not work (yet) on 64-bit
                 include_rstore="" ;;
-  mips-*-*)     ARCH=mips ; printf '%s\n' "#define PLATFORM_ARCH_MIPS 1" >>confdefs.h
- ;;
-  sparc-*-*)    ARCH=sparc ; printf '%s\n' "#define PLATFORM_ARCH_SPARC 1" >>confdefs.h
- ;;
-  alpha*-*-*)   ARCH=alpha ; printf '%s\n' "#define PLATFORM_ARCH_ALPHA 1" >>confdefs.h
- ;;
-  s390-*-*)     ARCH=s390 ; printf '%s\n' "#define PLATFORM_ARCH_S390 1" >>confdefs.h
- ;;
   *-*-*)        ARCH=unknown ; printf '%s\n' "#define PLATFORM_ARCH_UNKNOWN 1" >>confdefs.h
  ;;
 esac
@@ -5518,16 +5520,14 @@ printf '%s\n' "Found architecture: $ARCH" >&6; }
 
 LDX_FLAGS="-lm"
 
+# The cases here are sorted. Keep it that way.
+
 case "${host}" in
   m68k-*-nextstep*) PLATFORM=next ; PLATCAP=NEXT
                  ;;
-  *-*-darwin*)   PLATFORM=darwin ; PLATCAP=DARWIN
-                 default_pkgs="fasl"
-	         LDX_FLAGS=""
-                 ;;
-  *-*-rhapsody*) PLATFORM=rhapsody ; PLATCAP=RHAPSODY
-                 default_pkgs="fasl"
-	         LDX_FLAGS=""
+  *-*-aix*)      PLATFORM=aix ; PLATCAP=AIX
+                 dl_default=yes
+                 default_pkgs="fasl threads lss ${include_rstore}"
                  ;;
   *-*-bsdi*)     PLATFORM=bsdi ; PLATCAP=BSDI
                  ;;
@@ -5539,24 +5539,24 @@ case "${host}" in
                  dl_default=yes
                  default_pkgs="fasl threads lss"
                  ;;
-  *-*-aix*)      PLATFORM=aix ; PLATCAP=AIX
-                 dl_default=yes
-                 default_pkgs="fasl threads lss ${include_rstore}"
-                 ;;
-  *-*-linux*)    PLATFORM=linux ; PLATCAP=LINUX
-                 dl_default=yes
-                 default_pkgs="fasl threads lss ${include_rstore}"
-                 ;;
-  *-*-sunos* | *-*-solaris*) PLATFORM=sunos ; PLATCAP=SUNOS
-                 dl_default=yes
-                 default_pkgs="fasl threads lss ${include_rstore}"
-                 ;;
   *-*-irix6*)    PLATFORM=irix ; PLATCAP=IRIX
                  LD="ld -old_ld"
                  default_pkgs=""
                  dl_default=yes
                  ;;
   *-*-irix*)     PLATFORM=irix ; PLATCAP=IRIX
+                 ;;
+  *-*-linux*)    PLATFORM=linux ; PLATCAP=LINUX
+                 dl_default=yes
+                 default_pkgs="fasl threads lss ${include_rstore}"
+                 ;;
+  *-*-rhapsody*) PLATFORM=rhapsody ; PLATCAP=RHAPSODY
+                 default_pkgs="fasl"
+	         LDX_FLAGS=""
+                 ;;
+  *-*-sunos* | *-*-solaris*) PLATFORM=sunos ; PLATCAP=SUNOS
+                 dl_default=yes
+                 default_pkgs="fasl threads lss ${include_rstore}"
                  ;;
   *-*-*)         PLATFORM=com ; PLATCAP=ANSI
                  ;;
@@ -5705,11 +5705,11 @@ fi
         *-*-aix*)
             LDX_FLAGS="-Wl,-bE:\$(INSTALL_DIR)/lib/rs.exp $LDX_FLAGS"
             ;;
-	*-*-freebsd2*)
-	    LDX_FLAGS="-Wl,-Bforcedynamic $LDX_FLAGS"
-	    ;;
 	*-*-darwin*)
 	    LDX_FLAGS="-dynamic $LDX_FLAGS"
+	    ;;
+	*-*-freebsd2*)
+	    LDX_FLAGS="-Wl,-Bforcedynamic $LDX_FLAGS"
 	    ;;
         *-*-sunos | *-*-solaris*)
 	    LDX_FLAGS="$LDX_FLAGS -ldl"
