@@ -80,6 +80,8 @@ jobs:
           /bin/sh -c pwd
           ls -CF
           "$RUNNER_TEMP/release/bin/rs" --help
+          cd "$RUNNER_TEMP/build"
+          make -w check
 
   # Ubuntu 32-bit Linux build
   x86-32:
@@ -150,6 +152,8 @@ jobs:
           /bin/sh -c pwd
           ls -CF
           "$RUNNER_TEMP/release/bin/rs" --help
+          cd "$RUNNER_TEMP/build"
+          make -w check
 
   # Apple 64-bit Macos build
   # This is disabled for now as github's runners are overloaded.
@@ -214,3 +218,5 @@ jobs:
           /bin/sh -c pwd
           ls -CF
           "$RUNNER_TEMP/release/bin/rs" --help
+          cd "$RUNNER_TEMP/build"
+          make -w check
