@@ -58,6 +58,8 @@ i386-linux)
   make -w all CC="gcc -m32" LD="ld -m elf_i386"
   make -w rsc CC="gcc -m32" LD="ld -m elf_i386"
   make -w install
+  PATH="$INSTALL_DIR/release/bin:$PATH" make -w packages CC="gcc -m32" LD="ld -m elf_i386"
+  PATH="$INSTALL_DIR/release/bin:$PATH" make -w install-packages
   ;;
 amd64-linux | aarch64-linux | aarch64-darwin)
   /bin/sh $DASH_X "$SRC_DIR/configure" --prefix="$INSTALL_DIR"
@@ -66,6 +68,8 @@ amd64-linux | aarch64-linux | aarch64-darwin)
   make -w all
   make -w rsc
   make -w install
+  PATH="$INSTALL_DIR/release/bin:$PATH" make -w packages
+  PATH="$INSTALL_DIR/release/bin:$PATH" make -w install-packages
   ;;
 *)
   echo >&2 "Invalid host: $HOST"
