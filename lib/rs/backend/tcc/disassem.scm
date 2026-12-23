@@ -26,7 +26,7 @@
 
 
 (define (load-primop-vector)
-  (let ((p (string->file "[resource]/compiler/bytecode/potable.dat")))
+  (let ((p (string->file "$resource/compiler/bytecode/potable.dat")))
     (if (file-exists? p)
         (for-each
          (lambda (primop)

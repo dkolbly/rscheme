@@ -5,26 +5,16 @@ AC_CONFIG_SRCDIR([README])
 
 AC_PROG_CC()
 
-install_dir=NONE
+AC_ARG_WITH([rs],
+  [AS_HELP_STRING([--with-rs],
+    [specify the path to the `rs' program])],
+  [],
+  AC_MSG_ERROR([--with-rs=/absolute/path/to/rs must be provided]))
 
-AC_SUBST(install_dir)
-AC_SUBST(rs)
+AC_SUBST(with_rs)
+AC_SUBST(prefix)
 
-rs="$with_rs"
-if test "$rs" = ""
-then rs=rs
-fi
-echo "with rs... ($rs)"
-
-if test "$install_dir" = NONE
-then install_dir="`$rs --install`"
-fi
-
-echo "install directory... ($install_dir)"
-
-# If we try to use AC_CONFIG_SUBDIRS(), then autoconf wants install-sh
-# AC_CONFIG_SUBDIRS( graphics/gd )
-(cd graphics/gd ; ./configure)
+AC_CONFIG_SUBDIRS([graphics/gd])
 
 AC_CONFIG_FILES([Makefile])
 AC_OUTPUT
