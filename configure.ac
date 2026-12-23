@@ -225,6 +225,9 @@ dl_default=no
 include_rstore=rstore
 
 case "${host}" in
+  aarch64-*-*)  ARCH=aarch64 ; AC_DEFINE(PLATFORM_ARCH_AARCH64,1)
+                # rstore does not work (yet) on 64-bit
+                include_rstore="" ;;
   m68k-*-*)     ARCH=m68k ; AC_DEFINE(PLATFORM_ARCH_M68K,1) ;;
   powerpc-*-*)  ARCH=powerpc ; AC_DEFINE(PLATFORM_ARCH_PPC,1) ;;
   rs6000-*-*)   ARCH=powerpc ; AC_DEFINE(PLATFORM_ARCH_PPC,1) ;;
