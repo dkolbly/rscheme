@@ -1,10 +1,12 @@
 #include <stdio.h>
 #include <string.h>
 #include <sys/types.h>
-#include "fasldef.h"
+
 #include <rscheme/smemory.h>
 #include <rscheme/scheme.h>
 #include <rscheme/linktype.h>
+
+#include "fasldef.h"
 
 struct fnd_record {
   struct fnd_record *next;
