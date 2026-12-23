@@ -31,9 +31,22 @@
 ;; which may or may not have any C link-units associated
 ;; with them (module_descr's) (it may have several, in fact)
 ;;
-;; "subproject" refers a portion of the main compile that results
+;; "subproject" refers a portion of the main compile that contributes to
 ;; in librs.a.  The subprojects are the C subprojects of the
-;; standard modules plus the base runtime subprojects
+;; standard modules plus the base runtime subprojects.
+;;
+;; This creates files:
+;; modules/subproj.mak
+;;   - makefile fragment to assist compiling the C portions of the modules
+;; install/include/rscheme/rlseconf.h
+;;   - header containing release/build version
+;; install/include/rscheme/stdmodul.h
+;;   - header containing module descriptors of each compiled module
+;;
+;; FIXME: This is very Rscheme-build specific, but nothing in the invocation
+;; from the shell says "we're building Rscheme". A user may try to pass "-o"
+;; and go "Eh?". There is -o.noconf but the difference doesn't scream "-o" is
+;; only for building Rscheme.
 
 (define (create-config-files component-modules)
   (let ((comps (make-component-descriptors component-modules))
@@ -66,7 +79,7 @@
 			  comps)))
        (newline port)
        (for-each (lambda (comp)
-		   (format port "~a ~a/~a.o::\n"
+		   (format port "c-~a ~a/~a.o:\n"
 			   (vector-ref comp 0)
 			   (vector-ref comp 1)
 			   (vector-ref comp 2))
