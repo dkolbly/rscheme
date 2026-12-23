@@ -276,12 +276,3 @@
 	(begin
 	  (format #t "   -- missing! (supplying empty table)\n")
 	  (make-table eq? symbol->hash)))))
-
-;; 
-;;  load the module that is to be made bootable
-;;
-(define (load-boot-module)
-  (load-module 
-   (pathname->string 
-    (locate-dist-resource "modules/rscheme.mif"))))
-
