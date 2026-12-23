@@ -33,6 +33,12 @@
 (define (set-app-args! lst)
   (set! *args* lst))
 
+(define-glue (rs-install-dir)
+{
+  REG0 = make_string( rs_install_dir );
+  RETURN1();
+})
+
 (define-glue (process-abort)
 {
 unsigned i;

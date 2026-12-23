@@ -35,6 +35,9 @@
 ;;  this is like loading a .mcf file, but the file contains
 ;;  a `define-module' form instead of MCF syntax module definition
 ;;
+;; Output is written to the current directory unless --target-{dest,image}-dir
+;; is specified.
+;;
 
 (define (interp-define-module-form form actual-file)
   (let* ((esc (caddr form))
@@ -43,8 +46,8 @@
     (zz-interp-module name
 		      (if (pair? esc) (car esc) '&module)
 		      actual-file
-		      (or *target-dest-dir* (file-directory actual-file))
-		      (or *target-image-dir* (file-directory actual-file))
+		      (or *target-dest-dir* (current-directory))
+		      (or *target-image-dir* (current-directory))
 		      cont
 		      interp-scm)))
 
@@ -73,17 +76,20 @@
   (let* ((envt (make-top-level-contour))
 	 (m (make <module> 
 		  name: m-name
-		  properties: (list (cons 'directory 
-					  (pathname->os-path 
-					   (dir-from-to
-					    *dist-path*
-					    m-dest-dir))))
+		  properties: (list
+			       (cons 'directory 
+				     (pathname->os-path 
+				      (dir-from-to
+				       (append-dirs (dest-root-dir)
+						    (string->dir "modules"))
+				       m-dest-dir))))
 		  module-exports: (make-table eq? symbol->hash)
-		  link-names: (list (remove-specials 
+		  link-names: (list (remove-specials
 				     (symbol->string m-name)))
 		  top-level-envt: envt))
 	 (bcx (make <build-context>
 		    name: m-name
+		    source-dir: (file-directory actual-file)
 		    dest-dir: m-dest-dir
 		    image-dest-dir: m-image-dir
 		    building: m)))
@@ -92,7 +98,7 @@
     (set! *build-context* bcx)
     (set-backing! (top-level-envt m) m)
     (for-each interp-pragma *initial-pragmas*)
-    (fluid-let ((*source-dir* (file-directory actual-file)))
+    (fluid-let ((*source-dir* (source-dir bcx)))
       (compile-with-ad-hoc-sf 
        content-forms
        esc-name
@@ -197,7 +203,6 @@
 	   (set! old-libs (append old-libs (list l)))))
      new-libs)
     (set-other-libs! *build-context* old-libs)))
-
 
 (define (write-mx-file file 
 		       module-name
@@ -560,7 +565,7 @@
    (else
     (interp-mcf scm))))
 
-(define (process-inc-path form)
+(define (process-inc-path form (context <string>))
   (let ((b *build-context*))
     (let loop ((f form))
       (cond
@@ -569,18 +574,24 @@
        ((or (not (pair? f))
             (not (pair? (cdr f)))
             (not (string? (cadr f))))
-        (error "malformed require-c-include-dir at: ~s" f))
+        (error "malformed ~s at: ~a" context f))
        (else
-        (let ((suffix (list (cadr f))))
+        (let ((new-path (cadr f)))
           (case (car f)
             ((system:)
-             (set-system-inc-path! 
-              b
-              (append (system-inc-path b) suffix)))
+	     (let ((path (system-inc-path b)))
+	       (if (not (member new-path path))
+		   (set-system-inc-path! 
+		    b
+		    (append path (list new-path))))))
             ((user:)
-             (set-user-inc-path!
-              b
-              (append (user-inc-path b) suffix))))
+	     (let ((path (user-inc-path b)))
+	       (if (not (member new-path path))
+		   (set-user-inc-path! 
+		    b
+		    (append path (list new-path))))))
+	    (else
+	     (error "unknown include file kind in ~s at: ~a" context f)))
           (loop (cddr f))))))))
 
 (define (interp-mcf mcf)
@@ -603,7 +614,7 @@
 	((pragma)
 	 (for-each interp-pragma (cdr mcf)))
         ((require-c-include-dir)
-         (process-inc-path (cdr mcf)))
+         (process-inc-path (cdr mcf) "require-c-include-dir"))
 	((h-files)
 	 ;; `.h' files that are part of this module
 	 (for-each participating-h-file
@@ -716,24 +727,19 @@
 	 (basic (string->file canon))
 	 (path #f))
     (if (not (extension basic))
-	(set! basic (make <file-name>
-                          filename: (filename basic)
-                          extension: extn
-                          file-directory: (file-directory basic))))
+	(set-extension! basic extn))
     (set! path (append-path (fluid-ref *source-dir*) basic))
     ;;
     (if (file-exists? path)
         path
-        (let ((alt (and *target-dest-dir*
-                        (append-path *target-dest-dir* basic))))
-          (if (and alt (file-exists? alt))
+	(let ((alt (search-for-file basic *source-path* '())))
+	  (if alt
               (begin
                 (if *tl-report*
                     (format #t "located alternate location for ~s: ~a\n" 
                             file alt))
                 alt)
               (error "could not locate '.~a' source file: ~a\n" extn file))))))
-
 
 (define (add-project-file filename)
   ;;warning is only valid if the suffix conflicts
@@ -747,8 +753,14 @@
       (format #t "Including other file: ~a\n" file))
   (let ((path (append-path (fluid-ref *source-dir*)
 			   (string->file file))))
-    (add-project-file (filename path))
-    (copy-source-file path "")))
+    (add-project-file (filename path))))
+
+;; `new-paths` is a list of (user:|system: path1 user:|system: path2 ...)
+;; This is the same syntax as the require-c-include-dir mcf element.
+(define (include-other-inc-paths new-paths)
+  (if *tl-report*
+      (format #t "Processing other-inc-paths: ~a\n" new-paths))
+  (process-inc-path new-paths "other-inc-paths"))
 
 (define (include-other-c-files files)
   (for-each
@@ -765,9 +777,7 @@
     (set-c-files! *build-context*
 		  (append (c-files *build-context*)
 			  (list (filename path))))
-    (add-project-file (filename path))
-    ;; copy the file
-    (copy-source-file path)))
+    (add-project-file (filename path))))
 
 (define (participating-h-file file)
   (if *tl-report*
@@ -776,8 +786,7 @@
     (set-h-files! *build-context*
 		  (append (h-files *build-context*)
 			  (list (filename path))))
-    (add-project-file (filename path))
-    (copy-source-file path)))
+    (add-project-file (filename path))))
 
 (define (participating-pub-h-file file)
   (if *tl-report*
@@ -786,8 +795,7 @@
     (set-public-h-files! *build-context*
 			 (append (public-h-files *build-context*)
 				 (list (filename path))))
-    (add-project-file (filename path))
-    (copy-source-file path)))
+    (add-project-file (filename path))))
 
 (define (participating-file file)
   (let ((tl-envt (top-level-envt *current-module*))

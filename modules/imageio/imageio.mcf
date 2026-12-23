@@ -10,7 +10,7 @@
  |
  `------------------------------------------------------------------------|#
 
-((imageio "$dest/imageio" "$image")
+((imageio "$dest/modules/imageio" "$image")
 
  (require-c-header "<string.h>")
 

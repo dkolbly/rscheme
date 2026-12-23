@@ -11,7 +11,7 @@
  | Purpose: Core Library Module Definition File
  `------------------------------------------------------------------------|#
 
-((precore "$dest/precore" "$image")
+((precore "$dest/modules/precore" "$image")
  (open primops *scheme*)
  (c-files str2num)
  (h-files strnnum)

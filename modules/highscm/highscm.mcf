@@ -10,7 +10,7 @@
  |
  `------------------------------------------------------------------------|#
 
-((high-scheme "$dest/highscm" "$image")
+((high-scheme "$dest/modules/highscm" "$image")
  (open primops *scheme* objsys low-scheme iolib mathlib corelib tables)
  (files equality procedur promise profiler)
  (files collexn)

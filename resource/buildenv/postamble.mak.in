@@ -1,0 +1,60 @@
+# This is the work-engine of package makefiles.
+#
+# The parent Makefile or make caller must define INSTALL_DIR.
+#
+# The parent Makefile must define:
+# PRODUCT - the .o file containing the compiled form of the package
+# CFILES - the .o files going into PRODUCT
+# INCFILES - the include files to be installed
+# MIFBASEFILE - the base name of the package, eg, "syscalls"
+#
+# If --enable-dynamic-linking is passed at configure time, then the
+# parent Makefile must define:
+# SO_PRODUCT - the .so file containing the compiled form of the package
+# XLFLAGS - optional, defined in parent Makefile if needed
+
+OFILES=$(CFILES:.c=.o)
+SOFILES=$(CFILES:.c=.so)
+
+include $(INSTALL_DIR)/resource/buildenv/preamble.mak
+
+.PHONY: all install clean distclean
+
+all: $(PRODUCT)
+
+$(PRODUCT): $(OFILES)
+	$(LD) $(LDR_FLAGS) $(OFILES) -o $(PRODUCT)
+
+%.o: %.c
+	$(CC) -c $< -o $@ $(CPPFLAGS) $(ALL_CFLAGS)
+
+install:: $(PRODUCT)
+	mkdir -p $(INSTALL_DIR)/lib
+	mkdir -p $(INSTALL_DIR)/include/rscheme/pkgs
+	mkdir -p $(INSTALL_DIR)/resource/modules
+	$(INSTALL) $(PRODUCT) $(INSTALL_DIR)/lib
+	$(INSTALL) $(INCFILES) $(INSTALL_DIR)/include/rscheme/pkgs
+	$(INSTALL) $(MIFBASEFILE).mif $(INSTALL_DIR)/resource/modules
+	$(INSTALL) $(MIFBASEFILE).mx $(INSTALL_DIR)/resource/modules
+
+clean::
+	rm -f $(PRODUCT)
+	rm -f *.o *.so
+
+distclean:: clean
+	rm -f Makefile
+
+@DL_C@all: $(SO_PRODUCT)
+@DL_C@
+@DL_C@SO_PRODUCT=lib$(PRODUCT:.o=.so)
+@DL_C@$(SO_PRODUCT): $(SOFILES)
+@DL_C@	$(CC) -shared $(SOFILES) -o $(SO_PRODUCT) $(XLFLAGS)
+@DL_C@
+@DL_C@%.so: %.c
+@DL_C@	$(CC) -c $^ -o $@ $(CPPFLAGS) $(ALL_CFLAGS) -fPIC
+@DL_C@
+@DL_C@install.so: $(SO_PRODUCT)
+@DL_C@	$(INSTALL) $(SO_PRODUCT) $(INSTALL_DIR)/resource/modules
+@DL_C@	$(INSTALL) $(INCFILES) $(INSTALL_DIR)/include/rscheme/pkgs
+@DL_C@	$(INSTALL) $(MIFBASEFILE).mif $(INSTALL_DIR)/resource/modules
+@DL_C@	$(INSTALL) $(MIFBASEFILE).mx $(INSTALL_DIR)/resource/modules

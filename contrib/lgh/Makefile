@@ -4,7 +4,7 @@ PRODUCT=lgh.o
 all: $(PRODUCT) sys.img
 LIB_RS=../install/lib/librs.a
 
-include ../postambl.mak
+include ../../build-postamble.mak
 
 sys.img:
 	rs lgh.scm -exit

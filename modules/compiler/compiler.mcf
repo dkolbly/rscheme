@@ -13,7 +13,7 @@
 
 
 
-((compiler "$dest/compiler" "$image")
+((compiler "$dest/modules/compiler" "$image")
  (open primops *scheme* iolib low-scheme objsys mathlib tables corelib)
  (open mlink)
 

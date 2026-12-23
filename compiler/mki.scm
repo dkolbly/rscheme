@@ -12,9 +12,10 @@
  |
  `------------------------------------------------------------------------|#
 
-,(use editinp)
+,(use editinp mlink tables)
 
 ;;; if we are in pre-0.7.3, add `#optional'
+;;; FIXME: This can be deleted, 0.7.3 is the minimum supported version now.
 
 (if (not (string->unique-object "#optional"))
     (add-unique-object! "#optional" 9))
@@ -25,24 +26,50 @@
 
 (define *the-envt* (make-user-initial))
 
+;; exported-value signals an error if the symbol is not found, we want
+;; one that returns #f.
+;; TODO: Find a better place for this.
+
+(define (module-exports? module name)
+  (and (table-lookup (module-exports (get-module* module)) name) #t))
+
 ;;; if we are pre-0.7.3.1, then we don't have SRFI-0, so
 ;;; put in a stubby implementation of one
+;;; FIXME: This can be deleted, 0.7.3 is the minimum supported version now.
 
 (if (not ((exported-value compiler lookup) *self* 'if-implements))
     (eval '(define-macro (if-implements fid t f) f) *the-envt*))
 
+;; bootstrapping issue:
+;;   If we're running from within < 0.8.0, then rs-install-dir doesn't
+;;   exist, so we use *cfg-rs-install-dir* instead.
+;;   This is a runtime computed value, so we need to create a lambda that
+;;   will compute the value at runtime.
+
+(define rscheme-dir #f)
+(if (module-exports? 'corelib 'rs-install-dir)
+    (eval '(set! rscheme-dir rs-install-dir) *self*)
+    (set! rscheme-dir (lambda () *cfg-rs-install-dir*)))
+
 ;; move some config defn's into the compiler's envt
-;;
 
 (define-syntax (push-value-into-compiler name)
   (eval `(define ,(mquote name) ',name) *the-envt*))
 
-(push-value-into-compiler *dist-path*)
+;; For consistency, keep this ordered the same as in mkcfg.
+;; FIXME: How much of this is necessary?
+(push-value-into-compiler *building-rscheme*)
+(push-value-into-compiler *cfg-rs-install-dir*)
+(push-value-into-compiler *cfg-dest-dir*) ;; value of $dest special root
+(push-value-into-compiler *cfg-image-dir*) ;; value of $image special root
+(push-value-into-compiler *module-makefile-name*)
 (push-value-into-compiler *rscheme-version*)
 (push-value-into-compiler *rscheme-build*)
 (push-value-into-compiler *rscheme-build-vlist*) ;; version as a num list
 (push-value-into-compiler *save-image-signature*)
 (push-value-into-compiler *relative-file-paths*)
+
+(push-value-into-compiler rscheme-dir)
 
 ;;
 
@@ -99,6 +126,11 @@
   (process-exit 1))
 
 (define (main args)
+  ;;(debug-print-str "\n*** This is compiler main() ***\n")
+  ;;(debug-print-str (format #f "*resource-path* = ~a\n" (eval '*resource-path* *the-envt*)))
+  ;;(debug-print-str "\n")
+  ;; FIXME: For debugging? -> Only do if debug parameter provided
+  ;; FIXME: *history* is never added to
   (for-each (lambda (h)
 	      (format #f "                 (v0.7, ~a)\n" h))
 	    *history*)
@@ -153,6 +185,7 @@
       (cmd-loop *the-envt* "rsc[~d]=>"))))
 |#
 
+;; FIXME: Get version from RSCHEME_VERSION.
 (vector-set! (rscheme-global-ref 0) 
 	     1
 	     "RScheme Compiler (v0.7.3)")

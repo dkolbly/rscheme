@@ -1,35 +1,16 @@
 #! /bin/sh
+# fallback_install_dir = install_dir to use if we can't compute it from the
+#   location of the rsc script. This is needed if $0 doesn't contain a '/'.
+# img_from_bin = relative path from the rsc script to the image
+# install_dir_from_bin = relative path from the rsc script to the install tree
+# rs_path = path to rs to use or "" to use rs in same directory as rsc.
 
-comp="$1"
-bin="$2"
-img="$3"
-bcg="$4"
-cfg="$5"
+fallback_install_dir="$1"
+img_from_bin="$2"
+install_dir_from_bin="$3"
+rs_path="$4"
 
-img_abs=`cd $img ; /bin/pwd`
-bcg_abs=`cd $bcg ; /bin/pwd`
-
-case `$RS --version` in
-  0.6*) inflag="" ;;
-  *) inflag="--in usual-inlines" ;;
-esac
-
-$RS $inflag -e "$sis" $cfg $comp/mki.scm -c $img/rsc.img
-
-# get absolute path to RS
-#  (Pb: "which" itself is not 100% standard -- it appears to be a BSDism)
-
-case "$RS" in
-   /*)  ;;
-   */*) RS=`pwd`/$RS ;;
-   *)   RS=`which $RS` ;;
-esac
-
-#
-#  create the executable program that knows to invoke the image we just built
-#
-
-cat > $bin/rsc <<EOF
+cat <<EOF
 #!/bin/sh
 
 if test "\$1" = "-abt"
@@ -45,9 +26,37 @@ case "\$1" in
   *) cb=+low ;;
 esac
 
-exec $RS -q \$abt -image $img_abs/rsc.img \\
-     -BC $bcg_abs/resource/compiler/bytecode/bcgen.scm \\
-     -config-basis \$cb "\$@"
+case "\$0" in
+*/*) script_dir=\`dirname -- "\$0"\` ;;
+*) script_dir="$fallback_install_dir/bin" ;;
+esac
 EOF
 
-chmod +x $bin/rsc
+if test -n "$rs_path"
+then cat <<EOF
+
+RS="$rs_path"
+EOF
+else cat <<EOF
+
+RS="\$script_dir/rs"
+
+if test ! -x "\$RS"
+then echo >&2 "Error: Unable to find rs"
+     exit 1
+fi
+EOF
+fi
+
+cat <<EOF
+
+# -x is really helpful for debugging purposes, but noise for just --help.
+if test "\$1" = "-help" -o "\$1" = "--help"
+then :
+else set -x
+fi
+
+exec \$RS -q \$abt -image \$script_dir/$img_from_bin \\
+     -BC \$script_dir/$install_dir_from_bin/resource/compiler/bytecode/bcgen.scm \\
+     -config-basis \$cb "\$@"
+EOF

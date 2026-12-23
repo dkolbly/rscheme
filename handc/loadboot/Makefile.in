@@ -1,5 +1,5 @@
 #
-# File:    handc/cfg/gcadapt/irc/Makefile
+# File:    handc/loadboot/Makefile
 #
 #          Copyright (C)1995 Donovan Kolbly <donovan@tkg.com>
 #          as part of the RScheme project, licensed for free use
@@ -8,8 +8,12 @@
 # Date:    %G% %U%
 # Build:   %b%
 #
-#
 
-CFILES=gcclient.c
-PRODUCT=gcadapt.o
-include ../postambl.mak
+top_srcdir=@top_srcdir@
+srcdir=@top_srcdir@/handc/loadboot
+VPATH=$(srcdir)
+
+CFILES=loadboot.c
+PRODUCT=ldboot.o
+
+include ../../build-postamble.mak

@@ -12,6 +12,10 @@
  |
  `------------------------------------------------------------------------|#
 
+;;
+;; define the properties of this RScheme
+;; system represented by this SOURCE tree
+;;
 
 ;; $MAX-SIZE is the limit on how much stuff the compiler
 ;; will put into a single (output) C file.
@@ -21,14 +25,42 @@
 
 (define $max-size 5000)
 
-;; $USE-MAKEFILE specifies the makefile that is to be
-;; included to get the bulk of the definitions for
-;; a module's Makefile
+#|
+   if this is true, then a sandbox-type technique is used,
+   whereby the dest. hierarchy is built with leaves as
+   soft links into the SOURCE directory
+   (doesn't apply to template-copy; only module files)
+|#
 
-  ;;
-  ;; This setting is suitable for a SYSTEM BUILD
-  ;; but it should be $INSTALL/resource/compiler/postamble.mak
-  ;; (or something like that) for normal code
-  ;;
+(define *link-files?* #f)
 
-(define $module-makefile "../postambl.mak")
+;; List of base runtime components that have module descriptors.
+;; These are recorded as symbols but they actually are part of C symbol names:
+;; module_$name.
+
+(define *base-runtime-components*
+  '(rscheme bci))
+
+;; must be listed most-requiring to least-requiring
+;; (so the last module can depend on at most *scheme* and primops)
+
+(define *modules* '(primops
+		    precore
+		    corelib
+		    low-scheme
+		    objsys
+		    paths
+		    tables
+		    mathlib
+		    iolib
+		    high-scheme
+		    regex
+		    sort
+		    imageio
+		    editinp
+		    start
+		    compiler
+		    codegen
+		    mlink
+		    repl
+		    hacks))

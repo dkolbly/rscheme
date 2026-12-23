@@ -10,7 +10,7 @@
  |
  `------------------------------------------------------------------------|#
 
-((editinp "$dest/editinp" "$image")
+((editinp "$dest/modules/editinp" "$image")
  (open  primops *scheme* iolib low-scheme objsys mathlib tables high-scheme)
  (open corelib)
  (require-c-header "<rscheme/rdln.h>")

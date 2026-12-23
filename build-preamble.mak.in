@@ -1,0 +1,46 @@
+##
+## build configuration variables for handc, modules, and their subdirectories
+##
+
+# srcdir must be defined in the including Makefile.
+# top_srcdir, top_builddir must be defined in the including Makefile if
+# desired: Only there will potentially relative paths have correct values.
+
+# Use an absolute path so that this works for all subdirectories.
+abs_top_srcdir=@abs_top_srcdir@
+abs_top_builddir=@abs_top_builddir@
+
+SHELL=/bin/sh
+
+CC=@COMPILE@
+
+ENABLE_STAGE0_BUILD=@enable_stage0_build@
+
+# Files are staged here first, and then copied to --prefix.
+# This uses abs_top_builddir so the correct value for INSTALL_DIR can be
+# passed to rshell/Makefile.
+STAGING_INSTALL_DIR=$(abs_top_builddir)/install
+
+# Extra iflags if building stage0.
+# For stage0 builds, module sources live in two directories, so we need to
+# add an extra -I to find headers in both directories.
+ifeq ($(ENABLE_STAGE0_BUILD), yes)
+BASE_SUBDIR=$(notdir $(srcdir))
+VPATH += :$(abs_top_srcdir)/modules/$(BASE_SUBDIR)
+STAGE0_IFLAGS=-I$(abs_top_srcdir)/modules/$(BASE_SUBDIR)
+else
+STAGE0_IFLAGS=
+endif
+
+IFLAGS=-I. -I$(srcdir) $(STAGE0_IFLAGS) -I$(STAGING_INSTALL_DIR)/include
+
+CFLAGS=@CFLAGS@
+RS_CFLAGS=@RS_CFLAGS@
+
+ALL_CFLAGS=$(CFLAGS) $(RS_CFLAGS) $(IFLAGS)
+
+LD=@LD@
+LDR_FLAGS=-r
+LDX_FLAGS=@LDX_FLAGS@
+
+USE_INLINES=@USE_INLINES@

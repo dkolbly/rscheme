@@ -1,0 +1,96 @@
+#!/bin/sh
+# Utility script invoked by Makefile to copy each module's headers
+# into the staging install tree.
+#
+# Usage: copy-subproj-headers kind srcdir buildir destdir use-inlines
+#
+# kind is one of handc, modules, stage0
+# srcdir is the source directory of the handc/modules/stage0 subdir
+# builddir is generally "."
+# destdir is generally $install/include/rscheme
+# use-inlines is one of true or false
+#
+# stage0 builds add an extra complication in that the stage0 tree is the
+# compiled form of the modules tree. Thus module sources live in two places:
+# modules and stage0. Before compiling C code we copy all the public headers
+# to the (staged) public include directory. This file exists to encapsulate
+# the stage0 idiosyncracies of this process.
+
+# Strict error checking
+set -eu
+
+kind=$1
+srcdir=$2
+builddir=$3
+destdir=$4
+use_inlines=$5
+
+case $kind in
+handc | modules | stage0) ;;
+*)
+  echo >&2 "Invalid copy kind, must be one of handc, modules, stage0"
+  exit 1
+  ;;
+esac
+
+# Helps with debugging
+set -x
+
+# copy_include() {
+#    ln -f -s $1/$2 $3/rscheme/$2
+# }
+
+copy_include() { 
+  rm -f $2/rscheme/$3
+  cp $1/$3 $2/rscheme/$3
+}
+
+# handc: list files live in srcdir, headers live in srcdir
+# modules: list files live in builddir, headers live in srcdir
+# stage0: list files live in srcdir, headers live in ../modules/<subdir>
+
+case $kind in
+handc)
+  if test -r $srcdir/includes.lst
+  then
+    for hdr in `cat $srcdir/includes.lst`
+      do copy_include $srcdir $destdir $hdr
+    done
+  fi
+  if $use_inlines && test -r $srcdir/inlines.lst
+  then
+    for hdr in `cat $srcdir/inlines.lst`
+      do copy_include $srcdir $destdir $hdr
+    done
+  fi
+  ;;
+modules)
+  if test -r $builddir/includes.lst
+  then
+    for hdr in `cat $builddir/includes.lst`
+      do copy_include $srcdir $destdir $hdr
+    done
+  fi
+  if $use_inlines && test -r $builddir/inlines.lst
+  then
+    for hdr in `cat $builddir/inlines.lst`
+      do copy_include $srcdir $destdir $hdr
+    done
+  fi
+  ;;
+stage0)
+  orig_srcdir="$srcdir/../../modules/`basename $srcdir`"
+  if test -r $srcdir/includes.lst
+  then
+    for hdr in `cat $srcdir/includes.lst`
+      do copy_include $orig_srcdir $destdir $hdr
+    done
+  fi
+  if $use_inlines && test -r $srcdir/inlines.lst
+  then
+    for hdr in `cat $srcdir/inlines.lst`
+      do copy_include $orig_srcdir $destdir $hdr
+    done
+  fi
+  ;;
+esac
