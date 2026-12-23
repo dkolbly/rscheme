@@ -1,0 +1,168 @@
+#!/bin/sh
+# Top level driver for building packages
+#
+# Usage: pkg-bld command package-subdir
+#
+# command: one of all, install, clean
+# package-subdir: the subdirectory within the package tree
+#
+# Packages come in several varieties and we don't constrain them to one
+# particular way to build them. Thus there are multiple ways packages can
+# provide for their build:
+#
+# 1) Provide make.pkg
+#    This is for packages that provide their own complete build support.
+#
+# 2) Provide make.bld
+#    This is for packages that want us to manage the module build but want
+#    to do some extra stuff.
+#
+# 3) Only provide $pkg.mcf
+#    This is for simple packages that can be built from just the mcf file.
+#
+# RS and RSC must exist in $RSCHEME_DIR/bin.
+
+# Strict error checking
+# This is a Bourne Shell script, not Bash, thus "-o pipefail" is absent.
+set -eu
+
+# Use an absolute path so that this works for all subdirectories.
+abs_top_srcdir=@abs_top_srcdir@
+abs_top_builddir=@abs_top_builddir@
+
+# In the package tree we use both INSTALL_DIR and RSCHEME_DIR.
+# This is to be consistent with external package builds, see preamble.mak.in
+# where they are the same value, but their meaning is different.
+# INSTALL_DIR is where packages are installed.
+# RSCHEME_DIR is where Rscheme is installed.
+INSTALL_DIR=@prefix@
+RSCHEME_DIR=@prefix@
+
+CMD="$1"
+PKG="$2"
+
+echo "Running pkg-bld $*"
+
+if test ! -f pkg-bld
+then
+  echo "Not in top build directory."
+  echo "Run this script from the top build directory."
+  exit 1
+fi
+
+# TODO: Disable fasl support for now, doesn't build yet
+if test "$PKG" = fasl
+then
+  echo "fasl doesn't build yet, ignored"
+  exit 0
+fi
+
+# We don't support distclean here. For distclean we just delete the entire
+# pkg build tree, and that is done in the top level Makefile.
+case "$CMD" in
+  all | install | clean) ;;
+  *) echo "Invalid command" ; exit 1 ;;
+esac
+
+PKG_SRC_DIR="$abs_top_srcdir/packages/$PKG"
+if test ! -d "$PKG_SRC_DIR"
+then
+  echo "Package $PKG not found"
+  exit 1
+fi
+
+# TODO: Add --with-package-rscheme-dir?
+# Would anyone want to install a package but not Rscheme (using an existing
+# installation)?
+
+RS="$RSCHEME_DIR/bin/rs"
+if test $CMD = all -a ! -x "$RS"
+then
+  echo "rs: not found"
+  exit 1
+fi
+
+RSC="$RSCHEME_DIR/bin/rsc"
+if test $CMD = all -a ! -x "$RSC"
+then
+  echo "rsc: off-line module compiler not found"
+  exit 1
+fi
+
+# Now that error checking is done turn on tracing, it helps debugging builds.
+set -x
+
+# All package build products go here.
+PKG_TOP_BUILD_DIR="$abs_top_builddir/pkg"
+
+# As packages are built they are staged here.
+# This is necessary as some packages depend on other packages, so we populate
+# this as we build packages.
+# The layout of this tree mirrors the final installation.
+PKG_STAGING_INSTALL_DIR="$PKG_TOP_BUILD_DIR/install"
+
+# The package itself is built here, eg, compiler generated files go here.
+PKG_BUILD_DIR="$PKG_TOP_BUILD_DIR/$PKG"
+
+# The resource and modules directories.
+PKG_STAGING_RESOURCE_DIR="$PKG_STAGING_INSTALL_DIR/resource"
+PKG_STAGING_IMAGE_DIR="$PKG_STAGING_RESOURCE_DIR/modules"
+
+mkdir -p "$PKG_BUILD_DIR" "$PKG_STAGING_IMAGE_DIR"
+cd "$PKG_BUILD_DIR"
+
+if test -r "$PKG_SRC_DIR/make.pkg"
+then
+  make -f "$PKG_SRC_DIR/make.pkg" $CMD
+  exit $?
+fi
+
+if test -r "$PKG_SRC_DIR/make.bld"
+then
+  make -f "$PKG_SRC_DIR/make.bld" $CMD
+fi
+
+# If PKG is foo/bar, P is bar.
+case "$PKG" in
+  */*) P=`echo $PKG | sed 's/^.*\///'` ;;
+  *)   P="$PKG" ;;
+esac
+
+# N.B. We may be recursively invoked by make.pkg, eg, to build in a
+# subdirectory. Remember that MAKEFLAGS carries forward arguments passed
+# to make.
+
+case $CMD in
+  all)
+    "$RSC" -v \
+      --target-dest-dir="$PKG_BUILD_DIR" \
+      --target-image-dir="$PKG_STAGING_IMAGE_DIR" \
+      -rsrc "$PKG_STAGING_RESOURCE_DIR" "$PKG_SRC_DIR/$P.mcf"
+    if test -f "$PKG_BUILD_DIR/Makefile"
+    then
+      make all
+    fi
+    ;;
+  install)
+    if test -f "$PKG_BUILD_DIR/Makefile"
+    then
+      make install srcdir="$PKG_SRC_DIR" INSTALL_DIR="$INSTALL_DIR"
+    else
+      cp -pf "$PKG_STAGING_IMAGE_DIR/$P.mif" "$INSTALL_DIR/resource/modules"
+      cp -pf "$PKG_STAGING_IMAGE_DIR/$P.mx" "$INSTALL_DIR/resource/modules"
+      cp -pf "$PKG_STAGING_IMAGE_DIR/$P.doc" "$INSTALL_DIR/resource/modules"
+    fi
+    ;;
+  clean)
+    # We could just rm -rf pkg/$PKG. After all, that's how the tree starts
+    # after configure. But it helps development to keep the build directory
+    # and its Makefile. So we leave it to the package to implement its own
+    # "make clean".
+    if test -f "$PKG_BUILD_DIR/Makefile"
+    then
+      make clean
+    else
+      rm -f "$PKG_STAGING_IMAGE_DIR"/$P.*
+    fi
+    ;;
+esac

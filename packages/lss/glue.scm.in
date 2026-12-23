@@ -10,5 +10,6 @@
      properties: ((other-h-files "<rscheme/pkgs/lss/lss.h>"
 				 "<rscheme/pkgs/lss/lsserrno.h>"
 				 "<errno.h>")
-		  (other-libs "lss" @other_libs@))
+		  (other-libs "lss" @other_libs@)
+                  (other-inc-paths user: "@srcdir@"))
      ,@body))

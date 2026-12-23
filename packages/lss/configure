@@ -594,6 +594,10 @@ enable_option_checking=no
 ac_subst_vars='LTLIBOBJS
 LIBOBJS
 subdirs
+other_libs
+zipper_files
+rs
+rs_prefix
 host_os
 host_vendor
 host_cpu
@@ -610,10 +614,6 @@ CPPFLAGS
 LDFLAGS
 CFLAGS
 CC
-other_libs
-zipper_files
-rs
-rs_prefix
 ECHO_T
 ECHO_N
 ECHO_C
@@ -2436,12 +2436,6 @@ ac_compiler_gnu=$ac_cv_c_compiler_gnu
 
 
 
-
-
-
-
-
-
 ac_ext=c
 ac_cpp='$CPP $CPPFLAGS'
 ac_compile='$CC -c $CFLAGS $CPPFLAGS conftest.$ac_ext >&5'
@@ -3736,7 +3730,7 @@ if test "$prefix" = "NONE"
 then prefix="$rs_prefix"
 fi
 
-echo "prefix=$prefix"
+echo "RScheme `$rs --version` in $rs_prefix, --prefix=$prefix"
 
 
 zipper_files="zipnull.c"
@@ -3795,10 +3789,7 @@ other_libs="$other_libs \"z\""
 fi
 
 
-if test -z "$zipper_files"
-then echo "compression methods are from... (no files)"
-else echo "compression methods are from... $zipper_files"
-fi
+echo "compression methods are from... $zipper_files"
 
 
 echo "creating ziplist.ci"
@@ -3813,7 +3804,7 @@ EOF
 tmp=ziplist.tmp
 
 for f in $zipper_files
-do awk '$1 == "/*|" && $2 == "define-zip-algorithm" { print $3, $4 }' $f \
+do awk '$1 == "/*|" && $2 == "define-zip-algorithm" { print $3, $4 }' $srcdir/$f \
    | while read name struct
    do echo $f $name $struct
    done
@@ -3843,8 +3834,13 @@ rm -f $tmp
 cat >> ziplist.ci << EOF
   NULL
 };
-
 EOF
+
+
+
+
+
+
 
 ac_config_headers="$ac_config_headers config.h"
 
@@ -3853,6 +3849,7 @@ ac_config_headers="$ac_config_headers config.h"
 subdirs="$subdirs timebase"
 
 ac_config_files="$ac_config_files Makefile glue.scm"
+
 
 cat >confcache <<\_ACEOF
 # This file is a shell script that caches the results of configure

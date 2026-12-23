@@ -9,9 +9,7 @@
  |	and approximates such using a tl variable
  `------------------------------------------------------------------------|#
 
-((calendar 
-	"$dist/calendar" 
-	"$dist/modules")
+((calendar "$dest" "$image")
 
  (open mathlib low-scheme iolib primops corelib *scheme* objsys)
  (open high-scheme regex tables syscalls)

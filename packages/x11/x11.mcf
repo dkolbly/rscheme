@@ -1,5 +1,5 @@
 
-((x11 "$dist/x11" "$dist/modules")
+((x11 "$dest" "$image")
 
  (require-c-header "adapt.h")
  (require-c-header "<X11/Xlib.h>")
@@ -17,7 +17,6 @@
  ;;
  ;; low-level (X) stuff
  ;;
-
  (files events safeglue geom glue constants drawing color)
  (files fonts image)
  (files drawlines event-access gif)

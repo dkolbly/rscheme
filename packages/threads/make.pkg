@@ -1,3 +1,19 @@
-install::
-	cd ../.. ; packages/pkg-bld $(INSTALL_DIR) threads/manager
-	cd ../.. ; packages/pkg-bld $(INSTALL_DIR) threads/shell
+
+include ../../pkg-config.mak
+
+srcdir = $(abs_top_srcdir)/packages/threads
+
+.PHONY: all install clean doit
+
+all:
+	$(MAKE) -f $(srcdir)/make.pkg doit CMD=all
+
+install:
+	$(MAKE) -f $(srcdir)/make.pkg doit CMD=install
+
+clean:
+	$(MAKE) -f $(srcdir)/make.pkg doit CMD=clean
+
+doit:
+	cd ../.. ; $(SHELL) $(abs_top_builddir)/pkg-bld $(CMD) threads/manager
+	cd ../.. ; $(SHELL) $(abs_top_builddir)/pkg-bld $(CMD) threads/shell

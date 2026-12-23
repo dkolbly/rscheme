@@ -1,6 +1,8 @@
 # This is the work-engine of package makefiles.
 #
-# The parent Makefile or make caller must define INSTALL_DIR.
+# The parent Makefile or make caller must define INSTALL_DIR and RSCHEME_DIR.
+# If installing into RSCHEME_DIR then they are the same, but users may wish
+# to install their packages elsewhere.
 #
 # The parent Makefile must define:
 # PRODUCT - the .o file containing the compiled form of the package
@@ -16,7 +18,7 @@
 OFILES=$(CFILES:.c=.o)
 SOFILES=$(CFILES:.c=.so)
 
-include $(INSTALL_DIR)/resource/buildenv/preamble.mak
+include $(RSCHEME_DIR)/resource/buildenv/preamble.mak
 
 .PHONY: all install clean distclean
 

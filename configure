@@ -6823,6 +6823,9 @@ ac_config_files="$ac_config_files build-preamble.mak build-postamble.mak"
 ac_config_files="$ac_config_files install/resource/buildenv/preamble.mak:resource/buildenv/preamble.mak.in install/resource/buildenv/postamble.mak:resource/buildenv/postamble.mak.in"
 
 
+ac_config_files="$ac_config_files pkg-bld pkg-config.mak"
+
+
 # This line is suggested by autoconf.info "Automatic Remaking"
 # so ‘config.status’ ensures that ‘config.h’ is considered up to date.
 ac_config_files="$ac_config_files config.stamp"
@@ -7539,6 +7542,8 @@ do
     "build-postamble.mak") CONFIG_FILES="$CONFIG_FILES build-postamble.mak" ;;
     "install/resource/buildenv/preamble.mak") CONFIG_FILES="$CONFIG_FILES install/resource/buildenv/preamble.mak:resource/buildenv/preamble.mak.in" ;;
     "install/resource/buildenv/postamble.mak") CONFIG_FILES="$CONFIG_FILES install/resource/buildenv/postamble.mak:resource/buildenv/postamble.mak.in" ;;
+    "pkg-bld") CONFIG_FILES="$CONFIG_FILES pkg-bld" ;;
+    "pkg-config.mak") CONFIG_FILES="$CONFIG_FILES pkg-config.mak" ;;
     "config.stamp") CONFIG_FILES="$CONFIG_FILES config.stamp" ;;
     "handc/Makefile") CONFIG_FILES="$CONFIG_FILES handc/Makefile" ;;
     "stage0/Makefile") CONFIG_FILES="$CONFIG_FILES stage0/Makefile:modules/Makefile.in" ;;

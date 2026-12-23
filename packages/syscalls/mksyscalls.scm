@@ -1,5 +1,7 @@
 #!nrs -script
 
+,(use compiler paths)
+
 (define *bc-extension-name* "sysio")
 (define *bc-extension-number* 11)   ;; BCI_OS_EXTN
 (define *bc-extension-defn-source* "sysio.scm")
@@ -12,17 +14,27 @@
       f))
 
 (define (main args)
-  (if (and (> (string-length (car args)) 18)
-           (string=? (substring (car args) 0 18) "--target-dest-dir="))
-      (begin
-        (set! *target-dest-dir* (substring (car args) 18))
-        (main (cdr args)))
-      (begin
-        (set! *bc-extension-number* (string->number (car args)))
-        (set! *bc-extension-name* (cadr args))
-        (set! *bc-extension-defn-source* (caddr args))
-        (do-file))))
-
+  (cond ((null? args)
+	 (do-file))
+	((and (> (string-length (car args)) 7)
+               (string=? (substring (car args) 0 7) "--name="))
+         (set! *bc-extension-name* (substring (car args) 7))
+         (main (cdr args)))
+	((and (> (string-length (car args)) 9)
+               (string=? (substring (car args) 0 9) "--number="))
+         (set! *bc-extension-number* (string->number (substring (car args) 9)))
+         (main (cdr args)))
+	((and (> (string-length (car args)) 9)
+               (string=? (substring (car args) 0 9) "--source="))
+         (set! *bc-extension-defn-source* (substring (car args) 9))
+         (main (cdr args)))
+	((and (> (string-length (car args)) 18)
+              (string=? (substring (car args) 0 18) "--target-dest-dir="))
+         (set! *target-dest-dir* (substring (car args) 18))
+         (main (cdr args)))
+	(else
+	 (format #t "Unrecognized arg: ~a\n" (car args))
+	 (process-exit 1))))
 
 ;;
 ;;  process all `define-syscall' definitions
@@ -83,7 +95,6 @@
 	(list (cons (string-append "obj " (symbol->string arg-name))
 		    (string-append rhs ".obj_val"))))))
 
-
 (define (syscall-preamble name args results)
   ;;
   (display "{\n" )
@@ -123,8 +134,6 @@
   (format #t "\n#undef VALUES\n")
   (format #t "~a_done: break;\n" (c-ify name))
   (display "}\n" ))
-
-  
   
 ;;
 ;;  this is called to finish up
@@ -210,7 +219,6 @@
 	       (set! r (cons (handle-syscall-defn item) r)))))
 	(emit-syscall-code (reverse r))))))
 
-
 ;;
 ;;  currently supported types and views
 ;;
@@ -240,7 +248,6 @@
 		    bc-datum: "raw_str"
 		    ("char *~a" "~a"))))
 
-
 (define (descriptor-for-type type)
   (let ((a (assq type $auto-primop-types)))
     (if a
@@ -252,7 +259,6 @@
 	   (eq? (caddr d) 'bc-datum:))
       (cddddr d)
       (cddr d)))
-
 
 (define (view-name view base-name)
   (if (> (length view) 2)
@@ -280,6 +286,3 @@
 			       ch
 			       #\_)))
 		     (string->list (symbol->string sym)))))
-
-  
-

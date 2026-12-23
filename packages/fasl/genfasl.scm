@@ -296,6 +296,7 @@
 
 XCFLAGS='-DINSTALL_DIR=\"$(INSTALL_DIR)\"'
 
+include ../../pkg-config.mak
 include $(INSTALL_DIR)/resource/buildenv/preamble.mak
 
 CFILES=shell.c
