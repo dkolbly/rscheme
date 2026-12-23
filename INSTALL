@@ -21,7 +21,7 @@ The basic steps are:
     $ mkdir build
     $ cd build
     build$ /path/to/rs-src/configure --prefix=/path/to/installation
-    build$ make all
+    build$ make -j20 all
     build$ make rsc
     build$ make install
 

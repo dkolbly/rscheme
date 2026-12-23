@@ -8,26 +8,89 @@ VPATH=$(srcdir)
 
 SHELL=/bin/sh
 
+# This is where we stage the install. Build artifacts are placed here, and then
+# the entire tree is copied to FINAL_INSTALL_DIR.
+STAGING_INSTALL_DIR=../install
+
+MODULES_DIR=$(STAGING_INSTALL_DIR)/resource/modules
+
 ENABLE_STAGE0_BUILD=@enable_stage0_build@
+
+# This is either the system RS or the stage0 RS if we're bootstrapping.
+BUILD_RS=@BUILD_RS@
+
+EXTRA_RSC_FLAGS=-pragma function-definitions-are-const \
+	-pragma slots-are-sealed
+
+# Can set `RSC_FLAGS=-ccode' to build nearly entire system to C
+# instead of bytecodes.
+RSC_FLAGS=@RSC_FLAGS@
+
+# All rsc flags, excluding LL_RSC_FLAGS.
+ALL_RSC_FLAGS = $(EXTRA_RSC_FLAGS) $(RSC_FLAGS)
+
+# `LL_RSC_FLAGS=-ccode' can be used to compile just certain modules to C
+# (ie: corelib lowscm objsys iolib highscm compiler codegen)
+LL_RSC_FLAGS=@LL_RSC_FLAGS@
+
+BUILD_RSC=../for-build/rsc
+BUILD_RSC_IMG=../for-build/rsc.img
+
+BUILD_RSC_F=$(BUILD_RSC) $(ALL_RSC_FLAGS)
+
+# These generally need to be made in order as later ones have dependencies
+# on earlier ones. But in order to support parallel builds we need to specify
+# each of those dependencies. These don't take too long to build, so for now
+# we KISS and don't support parallel builds of them.
+MODULES=$(MODULES_DIR)/primops.mif \
+	$(MODULES_DIR)/precore.mif \
+	$(MODULES_DIR)/corelib.mif \
+	$(MODULES_DIR)/low_scheme.mif \
+	$(MODULES_DIR)/objsys.mif \
+	$(MODULES_DIR)/paths.mif \
+	$(MODULES_DIR)/mathlib.mif \
+	$(MODULES_DIR)/tables.mif \
+	$(MODULES_DIR)/earley.mif \
+	$(MODULES_DIR)/iolib.mif \
+	$(MODULES_DIR)/high_scheme.mif \
+	$(MODULES_DIR)/start.mif \
+	$(MODULES_DIR)/sort.mif \
+	$(MODULES_DIR)/imageio.mif \
+	$(MODULES_DIR)/editinp.mif \
+	$(MODULES_DIR)/mlink.mif \
+	$(MODULES_DIR)/compiler.mif \
+	$(MODULES_DIR)/codegen.mif \
+	$(MODULES_DIR)/repl.mif \
+	$(MODULES_DIR)/hacks.mif \
+	$(MODULES_DIR)/regex.mif \
+	$(MODULES_DIR)/debugger.mif \
+	$(MODULES_DIR)/threads.mif
+
+BCDEFS=$(STAGING_INSTALL_DIR)/resource/compiler/bytecode/bcgen.scm
 
 include ../build-preamble.mak
 
-.PHONY: default all subproj-includes clean distclean
+.PHONY: default modules subproj-headers clean distclean
 
 default:
 	@echo "There is no default target."
-	@echo "See how the parent Makefile invokes us."
+	@echo "The order of steps doesn't provide for a simple \"make all\"."
+
+# See MODULES: There's no value in parallelizing their builds.
+# Thus we force serialized builds of them.
+modules:
+	for m in $(MODULES) ; \
+	do \
+	  $(MAKE) $$m ; \
+	done
 
 # This appears after the default rule as it defines its own rules.
 # Including this may fail, eg, if doing two "make clean" in a row.
 -include subproj.mak
 
-# SUBPROJ_DEPS is defined in subproj.mak.
-# subproj-includes must be made first.
-all: subproj-ofiles.list
-
 # This acts as a kind of "stamp" file, but its main purpose is to provide
 # the list of .o files to add to librs.
+# SUBPROJ_DEPS is defined in subproj.mak.
 subproj-ofiles.list: $(SUBPROJ_DEPS)
 	echo $(SUBPROJ_DEPS) > $@
 
@@ -64,3 +127,86 @@ clean:
 distclean: clean
 	for i in $(SUBPROJ_DIRS) ; do (cd $$i && $(MAKE) distclean) ; done
 	rm -f Makefile
+
+###############################################################################
+
+# Rules for each of the modules
+# The first target is a convenience spelling for humans.
+# The "m-" prefix on the short name is to distinguish the name from the
+# C version which has a "c-" prefix.
+
+.PHONY: corelib lowscm objsys paths tables mathlib iolib highscm start
+.PHONY: sort imageio editinp compiler codegen mlink repl debugger regex
+.PHONY: earley threads hacks
+
+# The parent makefile must have already built BUILD_RSC_IMG.
+$(MODULES_DIR)/primops.mif $(BCDEFS): $(BUILD_RSC_IMG)
+	$(BUILD_RS) -q -image $(BUILD_RSC_IMG) \
+	  -e '(process-defs-file "$(top_srcdir)/bytcodes/bcdefs.dat")' \
+	  -e "(create-primop-module 'primops)" -exit
+
+m-precore $(MODULES_DIR)/precore.mif: $(BCDEFS)
+	$(BUILD_RSC) -precore $(ALL_RSC_FLAGS) $(srcdir)/corelib/precore.mcf
+
+m-corelib $(MODULES_DIR)/corelib.mif: $(BCDEFS)
+	$(BUILD_RSC) -corelib $(ALL_RSC_FLAGS) $(LL_RSC_FLAGS) $(srcdir)/corelib/corelib.mcf
+
+m-lowscm $(MODULES_DIR)/low_scheme.mif: $(BCDEFS)
+	$(BUILD_RSC) -lowscm $(ALL_RSC_FLAGS) $(LL_RSC_FLAGS) $(srcdir)/lowscm/lowscm.mcf
+
+m-objsys $(MODULES_DIR)/objsys.mif: $(BCDEFS)
+	$(BUILD_RSC_F) $(LL_RSC_FLAGS) $(srcdir)/objsys/objsys.mcf
+
+m-paths $(MODULES_DIR)/paths.mif: $(BCDEFS)
+	$(BUILD_RSC_F) $(srcdir)/paths/paths.mcf
+
+m-tables $(MODULES_DIR)/tables.mif: $(BCDEFS)
+	$(BUILD_RSC_F) $(srcdir)/tables/tables.mcf
+
+m-mathlib $(MODULES_DIR)/mathlib.mif: $(BCDEFS)
+	$(BUILD_RSC_F) $(srcdir)/mathlib/mathlib.mcf
+
+m-iolib $(MODULES_DIR)/iolib.mif: $(BCDEFS)
+	$(BUILD_RSC_F) $(LL_RSC_FLAGS) $(srcdir)/iolib/iolib.mcf
+
+m-highscm $(MODULES_DIR)/high_scheme.mif: $(BCDEFS)
+	$(BUILD_RSC_F) $(LL_RSC_FLAGS) $(srcdir)/highscm/highscm.mcf
+
+m-start $(MODULES_DIR)/start.mif: $(BCDEFS)
+	$(BUILD_RSC_F) $(srcdir)/start/start.mcf
+
+m-sort $(MODULES_DIR)/sort.mif: $(BCDEFS)
+	$(BUILD_RSC_F) $(srcdir)/sort/sort.mcf
+
+m-imageio $(MODULES_DIR)/imageio.mif: $(BCDEFS)
+	$(BUILD_RSC_F) $(srcdir)/imageio/imageio.mcf
+
+m-editinp $(MODULES_DIR)/editinp.mif: $(BCDEFS)
+	$(BUILD_RSC_F) $(srcdir)/editinp/editinp.mcf
+
+m-compiler $(MODULES_DIR)/compiler.mif: $(BCDEFS)
+	$(BUILD_RSC_F) $(LL_RSC_FLAGS) $(srcdir)/compiler/compiler.mcf
+
+m-codegen $(MODULES_DIR)/codegen.mif: $(BCDEFS)
+	$(BUILD_RSC_F) $(LL_RSC_FLAGS) $(srcdir)/codegen/codegen.mcf
+
+m-mlink $(MODULES_DIR)/mlink.mif: $(BCDEFS)
+	$(BUILD_RSC_F) $(srcdir)/mlink/mlink.mcf
+
+m-repl $(MODULES_DIR)/repl.mif: $(BCDEFS)
+	$(BUILD_RSC_F) $(srcdir)/repl/repl.mcf
+
+m-debugger $(MODULES_DIR)/debugger.mif: $(BCDEFS)
+	$(BUILD_RSC_F) $(srcdir)/debugger/debugger.mcf
+
+m-regex $(MODULES_DIR)/regex.mif: $(BCDEFS)
+	$(BUILD_RSC_F) $(srcdir)/regex/regex.mcf
+
+m-earley $(MODULES_DIR)/earley.mif: $(BCDEFS)
+	$(BUILD_RSC_F) $(srcdir)/earley/earley.mcf
+
+m-threads $(MODULES_DIR)/threads.mif: $(BCDEFS)
+	$(BUILD_RSC_F) $(srcdir)/threads/threads.mcf
+
+m-hacks $(MODULES_DIR)/hacks.mif: $(BCDEFS)
+	$(BUILD_RSC_F) $(srcdir)/hacks/hacks.mcf
