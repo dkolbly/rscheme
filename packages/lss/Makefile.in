@@ -44,11 +44,11 @@ CTL_OFILES=$(CTL_CFILES:.c=.o) timebase/timebase.o
 lssctl: $(CTL_OFILES) $(PRODUCT)
 	$(CC) $(CTL_OFILES) -o lssctl -L. -llss @LIBS@
 
+%.o: %.c | $(DEPDIR)
+	$(CC) -c $< -o $@ $(CPPFLAGS) $(ALL_CFLAGS)
+
 timebase/timebase.o:
 	cd timebase ; $(MAKE) timebase.o
-
-depend::
-	$(CC) -MM $(CFLAGS) $(CFILES) $(CTL_CFILES)
 
 # Installation
 
@@ -92,9 +92,6 @@ $(M_PROD): $(M_OUT)
 # need to be able to do this w/o having installed base code
 	$(MAKE) -f $(M_MAKE) INSTALL_DIR=$(INSTALL_DIR)
 
-%.o: %.c
-	$(CC) -c $< -o $@ $(CPPFLAGS) $(ALL_CFLAGS)
-
 scheme: $(M_MAKE)
 make-scheme: $(M_PROD)
 
@@ -112,6 +109,19 @@ Makefile: Makefile.in config.status
 config.status: configure
 	./config.status --recheck
 
+# Auto-dependency generation
+# TODO: There are more C files than just these, eg, classes[1234].c.
+
+DEPFILES = \
+	$(CFILES:%.c=$(DEPDIR)/%.d) \
+	$(CTL_CFILES:%.c=$(DEPDIR)/%.d) \
+	$(SCFILES:%.c=$(DEPDIR)/%.d)
+
+$(DEPDIR):
+	mkdir -p $@
+
+-include $(DEPFILES)
+
 #
 #  cleanup
 #
@@ -122,4 +132,5 @@ clean::
 	rm -f $(OFILES) $(SCFILES) $(PRODUCT)
 	rm -f lssctl $(CTL_OFILES)
 	rm -f $(M_OUT) $(M_PROD) $(M_TEMP)
+	rm -rf $(DEPDIR)
 	cd timebase ; $(MAKE) clean
