@@ -498,7 +498,7 @@ static obj int_lshl(INT_WORD a, INT_32 b)
 
 /************************ INT_64 OPERATIONS ************************/
 
-#define HI_TEST_64(a, b, c) (~((a) ^ (b)) & ((c) ^ (a)) & (((quad_t)1)<<63)
+#define HI_TEST_64(a, b, c) (~((a) ^ (b)) & ((c) ^ (a)) & (((quad_t)1)<<63))
 
 static _rs_inline obj long_plus( INT_64 a, INT_64 b )
 {
