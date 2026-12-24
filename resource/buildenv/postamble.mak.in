@@ -28,6 +28,7 @@ include $(RSCHEME_DIR)/resource/buildenv/preamble.mak
 
 all: $(PRODUCT)
 
+# PRODUCT is a .o file made from OFILES.
 $(PRODUCT): $(OFILES)
 	$(LD) $(LDR_FLAGS) $(OFILES) -o $(PRODUCT)
 

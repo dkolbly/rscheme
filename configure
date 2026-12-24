@@ -712,6 +712,13 @@ enable_stage0_bootstrap
 enable_debug
 enable_debug_info
 enable_maintainer_mode
+enable_full_numeric_tower
+enable_dynamic_linking
+enable_trace_signal_latency
+enable_profiling_hooks
+enable_read_barrier
+enable_pstore_unmapper
+enable_utf_process_code
 with_readline
 with_gc
 '
@@ -1357,6 +1364,20 @@ Optional Features:
                           generate compiler debug info
   --enable-maintainer-mode=no|yes
                           enable make rules and dependencies for maintainers
+  --enable-full-numeric-tower=no|yes
+                          enable full numeric tower (via GMP)
+  --enable-dynamic-linking=no|yes
+                          enable shared library support
+  --enable-trace-signal-latency=no|yes
+                          enable trace signal latency
+  --enable-profiling-hooks=no|yes
+                          enable profiling hooks
+  --enable-read-barrier=no|yes
+                          enable read barrier
+  --enable-pstore-unmapper=no|yes
+                          enable pstore unmapper
+  --enable-utf-process-code=no|yes
+                          enable utf process code
 
 Optional Packages:
   --with-PACKAGE[=ARG]    use PACKAGE [ARG=yes]
@@ -3397,6 +3418,55 @@ if test "$USE_MAINTAINER_MODE" = yes
 then MAINT=
 else MAINT='#'
 fi
+
+# Check whether --enable-full_numeric_tower was given.
+if test ${enable_full_numeric_tower+y}
+then :
+  enableval=$enable_full_numeric_tower;
+fi
+
+
+# Check whether --enable-dynamic_linking was given.
+if test ${enable_dynamic_linking+y}
+then :
+  enableval=$enable_dynamic_linking;
+fi
+
+
+# Check whether --enable-trace_signal_latency was given.
+if test ${enable_trace_signal_latency+y}
+then :
+  enableval=$enable_trace_signal_latency;
+fi
+
+
+# Check whether --enable-profiling_hooks was given.
+if test ${enable_profiling_hooks+y}
+then :
+  enableval=$enable_profiling_hooks;
+fi
+
+
+# Check whether --enable-read_barrier was given.
+if test ${enable_read_barrier+y}
+then :
+  enableval=$enable_read_barrier;
+fi
+
+
+# Check whether --enable-pstore_unmapper was given.
+if test ${enable_pstore_unmapper+y}
+then :
+  enableval=$enable_pstore_unmapper;
+fi
+
+
+# Check whether --enable-utf_process_code was given.
+if test ${enable_utf_process_code+y}
+then :
+  enableval=$enable_utf_process_code;
+fi
+
 
 { printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking for readline support" >&5
 printf %s "checking for readline support... " >&6; }
