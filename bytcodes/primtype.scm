@@ -181,9 +181,9 @@
 	 (<raw-float-32> (new-raw-type <raw-float-32> 
 				       "IEEE_32" 
 				       "raw_float_32" <double-float>))
-	 (<raw-int> (new-raw-type <raw-int> "INT_32" "raw_int" <fixnum>))
+	 (<raw-int> (new-raw-type <raw-int> "INT_WORD" "raw_int" <fixnum>))
 	 (<raw-int-64> (new-raw-type <raw-int-64> "INT_64" "raw_int_64" <long-int>))
-	 (<raw-int-bytes> (new-raw-type <raw-int-bytes> "INT_32" "raw_int" <fixnum>))
+	 (<raw-int-bytes> (new-raw-type <raw-int-bytes> "INT_WORD" "raw_int" <fixnum>))
 	 (<raw-string> (new-raw-type <raw-string> "char *" "raw_str" <string>))
 	 (<raw-bool> (new-raw-type <raw-bool> "rs_bool" "raw_bool" <boolean>)))
     ;;

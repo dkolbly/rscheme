@@ -21,7 +21,7 @@ typedef union _RS_bc_datum {
     IEEE_64  	raw_float_val;
     char     	*raw_str_val;
     rs_bool    raw_bool_val;
-    INT_32   	raw_int_val;
+    INT_WORD 	raw_int_val;
     void	*raw_ptr_val;
     INT_64      raw_int_64_val;
     IEEE_32     raw_float_32_val;
