@@ -190,7 +190,7 @@ static int inflate( z_stream *z, int mode )
 
 static inline int valid_8( UINT_WORD w )
 {
-  INT_32 sw = w;
+  INT_WORD sw = w;
 
   return ((sw >= -128) && (sw <= 127));
 }
