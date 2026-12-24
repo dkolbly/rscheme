@@ -123,6 +123,11 @@
   ;;  (assert (fixnum? fx))
   (list '<raw-int> 'int fx))
 
+(define (int-32-const? fx)
+  ;; true for -2^31 < fx < 2^31 (written without any large constants)
+  (let ((h (quotient (quotient fx 65536) 16384)))
+    (and (>= h -1) (<= h 1))))
+
 (define (make-list-expr exprs)
   (if (null? exprs)
       $nil
@@ -145,7 +150,9 @@
       ((eq? v #t) $true)
       ((eq? v #f) $false)
       ((null? v) $nil)
-      ((fixnum? v) (int-const v))
+      ;; inline constants are 32 bits; a wider fixnum has to be a literal
+      ((and (fixnum? v) (int-32-const? v)) (int-const v))
+      ((fixnum? v) (list '<fixnum> 'literal (alloc-literal v) v))
       ;; a hack to support bytecodes in the immediate term...
       ;; (because we can't have float consts inline in BCs)
       ;((real? v) (list '<double-float> 'float v))
