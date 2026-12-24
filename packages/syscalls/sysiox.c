@@ -1,9 +1,4 @@
 /*------------------------------------------------------------------*-C-*-*
- * File:	packages/syscalls/syscallx.c
- * Version:	1.8
- * Date:	15:52:29
- * Build:	v0.7.3.4-b7u, 2007-05-30
- *
  * Purpose:	bytecode extensions to access generic system calls
  *------------------------------------------------------------------------*/
 

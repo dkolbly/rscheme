@@ -1,14 +1,4 @@
-#|------------------------------------------------------------*-Scheme-*--|
- | File:    modules/codegen/codegen.mcf
- |
- |          Copyright (C)1995 Donovan Kolbly <donovan@tkg.com>
- |          as part of the RScheme project, licensed for free use
- |
- | Version: %I%
- | Date:    %E% %U%
- | Build:   %b%
- |
- `------------------------------------------------------------------------|#
+;; -*-Scheme-*-
 
 ((codegen "$dest/modules/codegen" "$image")
  (open primops *scheme* iolib low-scheme objsys mathlib tables paths)

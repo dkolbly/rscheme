@@ -1,17 +1,3 @@
-#|------------------------------------------------------------*-Scheme-*--|
- | File:    %p%
- |
- |          Copyright (C)1997 Donovan Kolbly <d.kolbly@rscheme.org>
- |          as part of the RScheme project, licensed for free use.
- |          See <http://www.rscheme.org/> for the latest information.
- |
- | File version:     %I%
- | File mod date:    %E% %U%
- | System build:     %b%
- |
- `------------------------------------------------------------------------|#
-
-
 ;;;======================================================================
 ;;;  there has been a bug in the reg-alloc up until 0.7.1
 ;;;  (actually the bug is that <ic-call> doesn't take into

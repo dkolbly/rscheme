@@ -1,14 +1,4 @@
-#|------------------------------------------------------------*-Scheme-*--|
- | File:    modules/highscm/highscm.mcf
- |
- |          Copyright (C)1995 Donovan Kolbly <donovan@tkg.com>
- |          as part of the RScheme project, licensed for free use
- |
- | Version: %I%
- | Date:    %E% %U%
- | Build:   %b%
- |
- `------------------------------------------------------------------------|#
+;; -*-Scheme-*-
 
 ((high-scheme "$dest/modules/highscm" "$image")
  (open primops *scheme* objsys low-scheme iolib mathlib corelib tables)

@@ -1,9 +1,6 @@
 #|------------------------------------------------------------*-Scheme-*--|
- | %Z%1.2 %W% %G% 12:13:48
- |
  | Purpose:	`Direct' popen, using fork, exec, etc.
  | 
- |------------------------------------------------------------------------|
  | Notes:
  |	This is to provide more control over the arguments to
  |	the opened process (since popen uses shell expansion, it is

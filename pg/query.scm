@@ -1,13 +1,4 @@
 #|------------------------------------------------------------*-Scheme-*--|
- | File:    pg/query.scm
- |
- |          Copyright (C)1997 Donovan Kolbly <d.kolbly@rosette.com>
- |          as part of the RScheme project, licensed for free use
- |
- | Version: 1.3
- | Date:    1999-01-23 15:25:31
- | Build:   v0.7.3.4-b7u, 2007-05-30
- |
  | Purpose: PG95 Query execution
  `------------------------------------------------------------------------|#
 

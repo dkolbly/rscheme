@@ -1,13 +1,4 @@
 /*-----------------------------------------------------------------*-C-*---
- * File:    packages/rstore/mmglue.aix
- *
- *          Copyright (C)1996 Donovan Kolbly <d.kolbly@rosette.com>
- *          as part of the RScheme project, licensed for free use
- *
- * Version: 1.5
- * Date:    2000-11-21 23:25:05
- * Build:   v0.7.3.4-b7u, 2007-05-30
- *
  * Purpose: ** AIX ** memory management glue
  *------------------------------------------------------------------------*/
 

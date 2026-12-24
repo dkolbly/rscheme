@@ -1,13 +1,4 @@
 /*-----------------------------------------------------------------*-C-*---
- * File:    packages/rstore/xlation.c
- *
- *          Copyright (C)1997 Donovan Kolbly <d.kolbly@rosette.com>
- *          as part of the RScheme project, licensed for free use
- *
- * Version: 1.4
- * Date:    2003-10-13 13:53:05
- * Build:   v0.7.3.4-b7u, 2007-05-30
- *
  * Purpose: RStore pointer translation
  *------------------------------------------------------------------------*/
 

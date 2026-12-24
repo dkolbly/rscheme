@@ -1,13 +1,4 @@
 #|------------------------------------------------------------*-Scheme-*--|
- | File:    %p%
- |
- |          Copyright (C)1997, 2026 Donovan Kolbly <d.kolbly@rscheme.org>
- |          as part of the RScheme project, licensed for free use.
- |          See <http://www.rscheme.org/> for the latest information.
- |
- | File version:     %I%
- | File mod date:    %E% %U%
- | System build:     %b%
  | Owned by module:  corelib
  |
  | Purpose:          Generate numtower.ci
@@ -1442,16 +1433,6 @@ obj basic_@name@( obj x, int y)
 (define (emit-header)
   (display "
 /*-----------------------------------------------------------------*-C-*---
- * File:    %p%
- *
- *          Copyright (C)1997, 2026 Donovan Kolbly <d.kolbly@rscheme.org>
- *          as part of the RScheme project, licensed for free use.
- *          See <http://www.rscheme.org/> for the latest information.
- *
- * File version:     %I%
- * File mod date:    %E% %U%
- * System build:     %b%
- *
  * WARNING:
  *   This file was generated using gen-numtower.scm, located in this directory.
  *   To regenerate: rs -script gen-numtower.scm >numtower.ci

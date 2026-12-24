@@ -1,13 +1,4 @@
 /*-----------------------------------------------------------------*-C-*---
- * File:    pg/gettuple.c
- *
- *          Copyright (C)1997 Donovan Kolbly <d.kolbly@rosette.com>
- *          as part of the RScheme project, licensed for free use
- *
- * Version: 1.5
- * Date:    2000-11-04 11:40:13
- * Build:   v0.7.3.4-b7u, 2007-05-30
- *
  * Purpose: Tuple extractor
  *------------------------------------------------------------------------*/
 

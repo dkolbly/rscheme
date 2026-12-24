@@ -1,7 +1,5 @@
-;;;
 ;;;   SHA-1 implementation for RScheme (RFC 3174)
 ;;;   
-;;;   Copyright (C) 2004 Donovan Kolbly
 ;;;   Licensed for Free Use
 ;;;
 

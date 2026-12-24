@@ -1,13 +1,4 @@
 #|------------------------------------------------------------*-Scheme-*--|
- | File:    packages/threads/manager/packet.scm
- |
- |          Copyright (C) 2003 Donovan Kolbly <donovan@rscheme.org>
- |          as part of the RScheme project, licensed for free use
- |
- | Version: 1.3
- | Date:    2005-09-07 14:40:06
- | Build:   v0.7.3.4-b7u, 2007-05-30
- |
  | Purpose: UDP sockets for the threads system
  |
  `------------------------------------------------------------------------|#
