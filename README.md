@@ -1,18 +1,10 @@
-      ____  ____       _                            ___  _____ 
-     |  _ \/ ___|  ___| |__   ___ _ __ ___   ___   / _ \|___  |
-     | |_) \___ \ / __| '_ \ / _ \ '_ ` _ \ / _ \ | | | |  / / 
-     |  _ < ___) | (__| | | |  __/ | | | | |  __/ | |_| | / /  
-     |_| \_\____/ \___|_| |_|\___|_| |_| |_|\___|  \___(_)_/   
-                                                          
-================ RScheme (release 0.7.3.5) =================
+# RScheme
 
-README
-======
+This is the README file for RScheme, a open source implementation of
+the Scheme language licensed for free use.
 
-This is the README file for RScheme release 0.7.3.5
+## What is RScheme?
 
-What is RScheme?
-----------------
 
 RScheme is an object-oriented, extended version of the Scheme dialect of
 Lisp.  RScheme is freely redistributable, and offers reasonable performance
@@ -31,8 +23,7 @@ can type RScheme code at a read-eval-print loop, and it executes the
 code and prints the result.  In reality, every expression you type to
 the read-eval-print-loop is compiled and the resulting code is executed.
 
-Features of RScheme
--------------------
+## Features of RScheme
 
 RScheme has a lot of useful features:
 
@@ -56,12 +47,12 @@ RScheme has a lot of useful features:
      single inheritance and single dispatching is supported.  Our object
      system is approximately a subset of TinyCLOS, with some Dylan-like
      extensions.
-  
+
   3. Threads.  RScheme supports user-level threads portably, even on
      operating systems that don't have threads at all.  RScheme multiplexes
      several user threads onto one OS-level process.  These threads
      appear to be preemptive from the normal user's point of view.
-     (For example, nonblocking I/O can be used automatically so that 
+     (For example, nonblocking I/O can be used automatically so that
      one thread doing a read from a network socket doesn't block the
      whole system;
      the reading thread will actually issue a nonblocking read request
@@ -129,8 +120,7 @@ RScheme has a lot of useful features:
   9. Big number support.  For this, you need to have the gmp libraries
      and the header file longlong.h from the gmp sources.
 
-Where to get RScheme
---------------------
+## Where to get RScheme
 
 This version of RScheme is being hosted on github, so can the
 sources can be obtained from:
@@ -139,10 +129,9 @@ sources can be obtained from:
 
 and a stage1-compiled tarball is generally available from
 
-        http://www.rscheme.org/
+        https://www.rscheme.org/
 
-Dockerized RScheme
-------------------
+## Dockerized RScheme
 
 RScheme is also available as a docker image from
 
@@ -156,10 +145,9 @@ so you can run it as:
 
         docker run -i -t donovan/rscheme:0.7.3.4-b7 /usr/local/bin/rs
 
-this version is available tagged as `donovan/rscheme:0.7.3.5-b1`
+check docker hub for the latest published versions
 
-What's in the Distribution
---------------------------
+## What's in the Distribution
 
 If you have ftp'd and untar'd the distribution, you probably found
 this file at the top level.  Also at this level are several subdirectories,
@@ -208,13 +196,12 @@ described below.
 	       interface package (syscalls).
 
 
-Goals of the RScheme project
-============================
+## Goals of the RScheme project
 
 We have two major goals for RScheme: building a very useful system, and
 building a clean and powerful system that can be used to implement
 a variety of langauge constructs, or even entirely different languages,
-portably and with good performance.  
+portably and with good performance.
 
 In more detail, our goals are
 
@@ -262,6 +249,4 @@ In more detail, our goals are
      essentially all common platforms.
 
 
-    -- Donovan Kolbly                     RScheme Development Group
-                                          d.kolbly@rscheme.org
-                                          http://www.rscheme.org/~donovan/
+Donovan Kolbly (email `d.kolbly@rscheme.org`) https://www.rscheme.org/
