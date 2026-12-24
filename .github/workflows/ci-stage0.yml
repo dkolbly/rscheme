@@ -1,0 +1,244 @@
+# -*- indent-tabs-mode: nil -*-
+
+# There is a lot of debugging code present, do not remove - it continues
+# to be helpful debugging CI failures.
+
+name: Basic Rscheme Build And Test With Stage0
+
+on:
+  # gihub-ci-testing is for developing/testing CI, it is force-pushed as needed
+  # main is the upstream main branch
+  # xmain is for developing/testing, it is force-pushed as needed
+  push:
+    branches: [ "github-ci-testing", "main" ]
+  pull_request:
+    branches: [ "github-ci-testing", "main" ]
+
+  # Enable manual triggering using the Actions page.
+  # Note: This only works if present on the default branch.
+  workflow_dispatch:
+
+defaults:
+  run:
+    shell: bash -xeo pipefail {0}
+
+jobs:
+  # Ubuntu 64-bit Linux build
+  x86-64:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # 1. Install tools, libraries, and other needed dependencies.
+      - name: Create Build Environment
+        run: |
+          /bin/sh -c pwd
+          ls -CF
+          sudo apt-get update
+
+      # 2. Cache the bootstrap RScheme to avoid recompiling every run
+      - name: Cache RScheme
+        id: cache-rscheme
+        uses: actions/cache@v4
+        with:
+          path: ~/rscheme-bootstrap-x86-64
+          key: ${{ runner.os }}-rscheme-0.7.3.4
+
+      # 3. Build the bootstrap RScheme from source if not found in cache
+      # N.B. The steps here are specifically for rs-0.7.3.4-b7, they won't
+      # work on newer releases.
+      - name: Install RScheme
+        if: steps.cache-rscheme.outputs.cache-hit != 'true'
+        run: |
+          /bin/sh -c pwd
+          ls -CF
+          git clone https://github.com/xdje42/rscheme-releases "$RUNNER_TEMP/rscheme"
+          cd "$RUNNER_TEMP/rscheme"
+          git switch rs-0.7.3.4-b7
+          ls -CF
+          /bin/sh unpack-release.sh
+          /bin/sh build-release.sh amd64-linux $HOME/rscheme-bootstrap-x86-64
+
+      # 4. Add RScheme binaries to PATH for subsequent steps
+      - name: Add RScheme to PATH
+        run: |
+          /bin/sh -c pwd
+          ls -CF
+          echo "$HOME/rscheme-bootstrap-x86-64/bin" >> "$GITHUB_PATH"
+
+      # 5. Build stage0 sources
+      - name: Build stage0 sources
+        run: |
+          /bin/sh -c pwd
+          ls -CF
+          /bin/sh .github/scripts/build-release.sh amd64-linux stage0-source "$RUNNER_TEMP/build0" "$RUNNER_TEMP/release0"
+
+      # 6. Build Rscheme
+      - name: Build project
+        run: |
+          /bin/sh -c pwd
+          ls -CF
+          /bin/sh .github/scripts/build-release.sh amd64-linux with-stage0 "$RUNNER_TEMP/build" "$RUNNER_TEMP/release"
+
+      # 7. Run tests
+      - name: Run tests
+        run: |
+          /bin/sh -c pwd
+          ls -CF
+          "$RUNNER_TEMP/release/bin/rs" --help
+          cd "$RUNNER_TEMP/build"
+          make -w check
+
+  # Ubuntu 32-bit Linux build
+  x86-32:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # 1. Install tools, libraries, and other needed dependencies.
+      # Install multilib for non-cross-compiling Linux build.
+      # GA CI uses packages.microsoft.com which is missing i386 packages, and
+      # attempts at using apt with us.archive-ubuntu.com hit dep issues:
+      # so we manually install the i386 packages we need.
+      - name: Create Build Environment
+        run: |
+          /bin/sh -c pwd
+          ls -CF
+          sudo dpkg --add-architecture i386
+          sudo add-apt-repository 'deb [arch=i386] http://us.archive.ubuntu.com/ubuntu jammy main'
+          sudo apt update
+          sudo apt-get update
+          wget https://apt.llvm.org/llvm.sh
+          chmod +x llvm.sh
+          sudo ./llvm.sh 21
+          sudo apt-get install -y g++-multilib
+
+      # 2. Cache the bootstrap RScheme to avoid recompiling every run
+      - name: Cache RScheme
+        id: cache-rscheme
+        uses: actions/cache@v4
+        with:
+          path: ~/rscheme-bootstrap-x86-32
+          key: ${{ runner.os }}-rscheme-0.7.3.4
+
+      # 3. Build the bootstrap RScheme from source if not found in cache
+      # N.B. The steps here are specifically for rs-0.7.3.4-b7, they won't
+      # work on newer releases.
+      - name: Install RScheme
+        if: steps.cache-rscheme.outputs.cache-hit != 'true'
+        run: |
+          /bin/sh -c pwd
+          ls -CF
+          git clone https://github.com/xdje42/rscheme-releases "$RUNNER_TEMP/rscheme"
+          cd "$RUNNER_TEMP/rscheme"
+          git switch rs-0.7.3.4-b7
+          ls -CF
+          /bin/sh unpack-release.sh
+          /bin/sh build-release.sh i386-linux $HOME/rscheme-bootstrap-x86-32
+
+      # 4. Add RScheme binaries to PATH for subsequent steps
+      - name: Add RScheme to PATH
+        run: |
+          /bin/sh -c pwd
+          ls -CF
+          echo "$HOME/rscheme-bootstrap-x86-32/bin" >> "$GITHUB_PATH"
+
+      # 5. Build stage0 sources
+      - name: Build stage0 sources
+        run: |
+          /bin/sh -c pwd
+          ls -CF
+          /bin/sh .github/scripts/build-release.sh i386-linux stage0-source "$RUNNER_TEMP/build0" "$RUNNER_TEMP/release0"
+
+      # 6. Build Rscheme
+      - name: Build project
+        run: |
+          /bin/sh -c pwd
+          ls -CF
+          /bin/sh .github/scripts/build-release.sh i386-linux with-stage0 "$RUNNER_TEMP/build" "$RUNNER_TEMP/release"
+
+      # 7. Run tests
+      - name: Run tests
+        run: |
+          /bin/sh -c pwd
+          ls -CF
+          "$RUNNER_TEMP/release/bin/rs" --help
+          cd "$RUNNER_TEMP/build"
+          make -w check
+
+  # Apple 64-bit Macos build
+  # This is disabled for now as github's runners are overloaded.
+  aarch64:
+    if: false
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # 1. Install tools, libraries, and other needed dependencies.
+      # Homebrew is already installed
+      # cpio is used by 0.7.3.4, Apple version is incompatible
+      - name: Create Build Environment
+        run: |
+          /bin/sh -c pwd
+          ls -CF
+          brew install cpio
+          echo "/opt/homebrew/opt/cpio/bin" >> "$GITHUB_PATH"
+
+      # 2. Cache the bootstrap RScheme to avoid recompiling every run
+      - name: Cache RScheme
+        id: cache-rscheme
+        uses: actions/cache@v4
+        with:
+          path: ~/rscheme-bootstrap-aarch64
+          key: ${{ runner.os }}-rscheme-0.7.3.4
+
+      # 3. Build the bootstrap RScheme from source if not found in cache
+      # N.B. The steps here are specifically for rs-0.7.3.4-b7, they won't
+      # work on newer releases.
+      - name: Install RScheme
+        if: steps.cache-rscheme.outputs.cache-hit != 'true'
+        run: |
+          /bin/sh -c pwd
+          ls -CF
+          git clone https://github.com/xdje42/rscheme-releases "$RUNNER_TEMP/rscheme"
+          cd "$RUNNER_TEMP/rscheme"
+          git switch rs-0.7.3.4-b7
+          ls -CF
+          /bin/sh unpack-release.sh
+          /bin/sh build-release.sh aarch64-darwin $HOME/rscheme-bootstrap-aarch64
+
+      # 4. Add RScheme binaries to PATH for subsequent steps
+      - name: Add RScheme to PATH
+        run: |
+          /bin/sh -c pwd
+          ls -CF
+          echo "$HOME/rscheme-bootstrap-aarch64/bin" >> "$GITHUB_PATH"
+
+      # 5. Build stage0 sources
+      - name: Build stage0 sources
+        run: |
+          /bin/sh -c pwd
+          ls -CF
+          /bin/sh .github/scripts/build-release.sh aarch64-darwin stage0-source "$RUNNER_TEMP/build0" "$RUNNER_TEMP/release0"
+
+      # 6. Build Rscheme
+      - name: Build project
+        run: |
+          /bin/sh -c pwd
+          ls -CF
+          /bin/sh .github/scripts/build-release.sh aarch64-darwin with-stage0 "$RUNNER_TEMP/build" "$RUNNER_TEMP/release"
+
+      # 7. Run tests
+      - name: Run tests
+        run: |
+          /bin/sh -c pwd
+          ls -CF
+          "$RUNNER_TEMP/release/bin/rs" --help
+          cd "$RUNNER_TEMP/build"
+          make -w check
