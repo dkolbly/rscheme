@@ -691,7 +691,14 @@ obj make_bvec_in_area( obj in_area, obj the_class, UINT_WORD size, UINT_8 fill )
   
   item = alloc_in_area( AS_ALLOCAREA(in_area), the_class, size );
   
-  memset( PTR_TO_DATAPTR(item), fill, size );
+  if (size > 0)
+    {
+      /* As bvec_alloc does, zero the last word first, so that the bytes
+	 past the end compare equal (see string_eq). */
+      *(UINT_WORD *)((char *)PTR_TO_DATAPTR(item)
+		     + ((size-1) & ~(sizeof(UINT_WORD)-1))) = 0;
+      memset( PTR_TO_DATAPTR(item), fill, size );
+    }
   return item;
 }
 
