@@ -1,0 +1,10 @@
+# This file contains various configure-time computed values needed for builds.
+# Source this file from shell scripts.
+
+CC='@CC@'
+CPPFLAGS='@CPPFLAGS@'
+CFLAGS='@CFLAGS@'
+LD='@LD@'
+LDFLAGS='@LDFLAGS@'
+
+export CC CPPFLAGS CFLAGS LD LDFLAGS
