@@ -1,14 +1,4 @@
-#|------------------------------------------------------------*-Scheme-*--|
- | File:    bytcodes/bvecs.dat
- |
- |          Copyright (C)1995 Donovan Kolbly <donovan@tkg.com>
- |          as part of the RScheme project, licensed for free use
- |
- | Version: %I%
- | Date:    %E% %U%
- | Build:   %b%
- |
- `------------------------------------------------------------------------|#
+;; -*-Scheme-*-
 
 
 (define-primop bvec-ref ((b <bvec>) (index <raw-int>) => <raw-int>)

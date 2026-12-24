@@ -1,13 +1,6 @@
 #|------------------------------------------------------------*-Scheme-*--|
- | File:	    %p%
- |
  |          Contributed by HIROSHI OOTA <oota@POBoxes.com>
- |          as part of the RScheme project, licensed for free use.
- |          See <http://www.rscheme.org/> for the latest info.
  |
- | File version:     %I%
- | File mod date:    %E% %U%
- | System build:     %b%
  | Owned by module:  corelib
  |
  | Purpose:          complex number handling

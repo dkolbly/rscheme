@@ -1,13 +1,4 @@
 #|------------------------------------------------------------*-Scheme-*--|
- | File:    %p%
- |
- |          Copyright (C) 2003 Donovan Kolbly <donovan@rscheme.org>
- |          as part of the RScheme project, licensed for free use
- |
- | Version: %I%
- | Date:    %E% %U%
- | Build:   %b%
- |
  | Purpose: Provide primary functionality to support read-time application
  |          as described in SRFI-10
  |          (called from read.scm, when a <hash-comma-token> is found)

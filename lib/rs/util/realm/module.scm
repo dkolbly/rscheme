@@ -1,13 +1,4 @@
 #|------------------------------------------------------------*-Scheme-*--|
- | File:    rs/util/realm/module.scm
- |
- |          Copyright (C) 2003 Donovan Kolbly <donovan@rscheme.org>
- |          as part of the RScheme project, licensed for free use
- |
- | Version: 1.4
- | Date:    2005-09-23 20:14:33
- | Build:   v0.7.3.4-b7u, 2007-05-30
- |
  | Purpose: Common interface for authentication realms, used
  |          by various network services:
  |

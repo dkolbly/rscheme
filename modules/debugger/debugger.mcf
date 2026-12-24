@@ -1,14 +1,4 @@
-#|------------------------------------------------------------*-Scheme-*--|
- | File:    modules/debugger/debugger.mcf
- |
- |          Copyright (C)1995 Donovan Kolbly <donovan@tkg.com>
- |          as part of the RScheme project, licensed for free use
- |
- | Version: %I%
- | Date:    %E% %U%
- | Build:   %b%
- |
- `------------------------------------------------------------------------|#
+;; -*-Scheme-*-
 
 ((debugger "$dest/modules/debugger" "$image")
  (open  primops *scheme* iolib low-scheme objsys mathlib tables high-scheme)

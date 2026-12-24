@@ -1,7 +1,5 @@
-;;;
 ;;;   SHA-256 implementation for RScheme (FIPS 180-2)
 ;;;
-;;;   Copyright (C) 2005 Donovan Kolbly
 ;;;   Licensed for Free Use
 ;;;
 

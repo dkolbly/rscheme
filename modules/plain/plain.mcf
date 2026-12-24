@@ -1,14 +1,4 @@
-#|------------------------------------------------------------*-Scheme-*--|
- | File:    modules/plain/plain.mcf
- |
- |          Copyright (C)1995 Donovan Kolbly <donovan@tkg.com>
- |          as part of the RScheme project, licensed for free use
- |
- | Version: %I%
- | Date:    %E% %U%
- | Build:   %b%
- |
- `------------------------------------------------------------------------|#
+;; -*-Scheme-*-
 
 ((plain "$dest/modules/plain" "$image")
  (open primops *scheme*)

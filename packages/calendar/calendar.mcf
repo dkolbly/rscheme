@@ -1,9 +1,6 @@
 #|------------------------------------------------------------------------|
- | %Z%1.8 %W% %G% 08:40:13
- |
  | Purpose:	Calendar Module descriptor file
  |
- |------------------------------------------------------------------------|
  | Notes:
  |	This module can take advantaged of patch-time fixups,
  |	and approximates such using a tl variable

@@ -1,13 +1,4 @@
 #|------------------------------------------------------------*-Scheme-*--|
- | File:	    packages/syscalls/hostname.scm
- |
- |          Copyright (C)1998 Donovan Kolbly <d.kolbly@rscheme.org>
- |          as part of the RScheme project, licensed for free use.
- |	    See <http://www.rscheme.org/> for the latest info.
- |
- | File version:     1.4
- | File mod date:    2003-11-17 08:59:10
- | System build:     v0.7.3.4-b7u, 2007-05-30
  | Owned by module:  syscalls
  |
  | Purpose:          Provide host name services; lookup, etc

@@ -1,13 +1,4 @@
 #|------------------------------------------------------------*-Scheme-*--|
- | File:	    rs/backend/c/cload.scm
- |
- |          Copyright (C)1998 Donovan Kolbly <d.kolbly@rscheme.org>
- |          as part of the RScheme project, licensed for free use.
- |	    See <http://www.rscheme.org/> for the latest info.
- |
- | File version:     1.4
- | File mod date:    2006-01-28 16:33:38
- | System build:     v0.7.3.4-b7u, 2007-05-30
  | Owned by module:  rs.backend.c
  |
  | Purpose:          Compile and load some code

@@ -1,13 +1,4 @@
 #|------------------------------------------------------------*-Scheme-*--|
- | File:	    %p%
- |
- |          Copyright (C)1998 Donovan Kolbly <d.kolbly@rscheme.org>
- |          as part of the RScheme project, licensed for free use.
- |	    See <http://www.rscheme.org/> for the latest info.
- |
- | File version:     %I%
- | File mod date:    %E% %U%
- | System build:     %b%
  | Owned by module:  iolib
  |
  | Purpose:          Hook layer for substituting new open-*-process impls

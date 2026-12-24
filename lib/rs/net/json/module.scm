@@ -1,7 +1,5 @@
-;;;
 ;;;     A JSON parser and printer for RScheme
 ;;;
-;;;     Copyright (C) 2012 Donovan Kolbly
 
 (define-module rs.net.json ()
   (&module

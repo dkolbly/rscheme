@@ -1,13 +1,8 @@
 #|------------------------------------------------------------*-Scheme-*--|
- | File:    %p%
- |
  |          Copyright (C) 2003 Joerg F. Wittenberger <joerg.wittenberger@pobox.com>
  |          as part of the RScheme project, licensed for free use.
  |          See <http://www.rscheme.org/> for the latest information.
  |
- | File version:     %I%
- | File mod date:    %E% %U%
- | System build:     %b%
  | Owned by module:  regex
  |
  | Purpose:          Provide nice interface to reg-expr->proc

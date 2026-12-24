@@ -1,13 +1,4 @@
 /*-----------------------------------------------------------------*-C-*---
- * File:	    packages/lss/rscheme/pkgs/lss/lss.h
- *
- *          Copyright (C)1998 Donovan Kolbly <d.kolbly@rscheme.org>
- *          as part of the RScheme project, licensed for free use.
- *          See <http://www.rscheme.org/> for the latest info.
- *
- * File version:     1.16
- * File mod date:    2005-09-16 11:05:33
- * System build:     v0.7.3.4-b7u, 2007-05-30
  * Owned by module:  lss
  *
  * Purpose:          Public interface to LSS functionality
