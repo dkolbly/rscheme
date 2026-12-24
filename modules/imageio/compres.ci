@@ -100,7 +100,7 @@ UINT_WORD mask, match, i;
     
     if ((word & 3) == 0)
     { 
-    INT_32 v = word;
+    INT_WORD v = word;
     
 	if (v < 512 && v >= -512)
 	{
