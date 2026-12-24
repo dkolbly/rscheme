@@ -97,8 +97,9 @@ INT_WORD int_64_to_rawint( INT_64 a )
 
 rs_bool int_64_fit_in_rawint_q( INT_64 a )
 {
-  if (((UINT_WORD) a >> RAWINT_SIGN_BITNUM) == 7
-      || ((UINT_WORD) a >> RAWINT_SIGN_BITNUM) == 0)
+  /* Look at all 64 bits, even when INT_WORD is only 32 bits wide. */
+  if ((a >> RAWINT_SIGN_BITNUM) == 0
+      || (a >> RAWINT_SIGN_BITNUM) == -1)
     return YES;
   else
     return NO;
