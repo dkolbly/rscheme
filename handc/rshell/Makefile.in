@@ -21,7 +21,7 @@ DEPFILES=$(CFILES:%.c=$(DEPDIR)/%.d)
 LIB_RS=$(RSCHEME_DIR)/lib/librs.a
 
 $(PRODUCT): $(OFILES) $(LIB_RS)
-	$(CC) $(ALL_CFLAGS) $(OFILES) -o $(PRODUCT) $(LDX_FLAGS)
+	$(CC) $(ALL_CFLAGS) $(OFILES) -o $(PRODUCT) $(ALL_LDFLAGS)
 
 %.o: %.c | $(DEPDIR)
 	$(CC) -c $< -o $@ $(CPPFLAGS) $(ALL_CFLAGS)

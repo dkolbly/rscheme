@@ -1,8 +1,7 @@
 # Rscheme testsuite
 
-SHELL=/bin/sh
+include ../build-preamble.mak
 
-abs_top_srcdir = @abs_top_srcdir@
 srcdir = @srcdir@
 VPATH = $(srcdir)
 
@@ -12,7 +11,8 @@ TESTS = all
 
 BUILD_TESTS = build-with-installed-rs \
 	build-full-stage0-bootstrap \
-	build-packages
+	build-packages \
+	build-with-all-enables
 
 default:
 	@echo "There is no default rule in this directory."
