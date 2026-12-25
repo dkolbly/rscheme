@@ -69,21 +69,13 @@
 
 (define *history* '())
 
-;; bootstrapping issue:
-;;   if we're running from within < 0.7.3, then os-mkdir doesn't
-;;   exist, and we have to use unixm and use `mkdir' instead
-
-(if ((exported-value compiler lookup) *self* 'os-mkdir)
-    (eval '(define my-mkdir-1 (lambda (p) (os-mkdir p) (values))) *self*)
-    (eval '(define my-mkdir-1 (exported-value unixm mkdir)) *self*))
-
 (define (my-mkdir path)
   (let loop ((p (dir-parents (string->dir path))))
     (if (null? p)
 	(values)
 	(begin
 	  (if (not (file-exists? (car p)))
-	      (my-mkdir-1 (pathname->os-path (car p))))
+	      (os-mkdir (pathname->os-path (car p))))
 	  (loop (cdr p))))))
 
 ;; put eval and an envt-constructor

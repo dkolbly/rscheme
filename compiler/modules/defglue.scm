@@ -4,17 +4,6 @@
  | Purpose:          compile "define-glue" constructs
  `------------------------------------------------------------------------|#
 
-;;; pre CR 719 doesn't have these, so define them to return #f
-;;; for cross-compiling from pre-0.7.3
-
-(define-method line-number ((self <curly-braced>))
-  #f)
-
-(define-method input-port-name ((self <curly-braced>))
-  #f)
-
-;;;
-
 (define (compile-tl-define-glue tl-def tl-envt dyn-envt)
   (bind ((body other-kwds other-flags template? literals envt props stypes
 	       (parse-glue-body (cddr tl-def) tl-envt dyn-envt))
