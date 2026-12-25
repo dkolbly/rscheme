@@ -173,7 +173,6 @@
       (cmd-loop *the-envt* "rsc[~d]=>"))))
 |#
 
-;; FIXME: Get version from RSCHEME_VERSION.
 (vector-set! (rscheme-global-ref 0) 
 	     1
-	     "RScheme Compiler (v0.7.3)")
+	     (format #f "RScheme Compiler (v~s)" *rscheme-version*))
