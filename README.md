@@ -166,26 +166,25 @@ described below.
           is somewhat involved.
 
   - `modules` This is the source for the compiler and various other
-              modules, in RScheme.  Most of the subdirectories hold
+              modules in RScheme.  Most of the subdirectories hold
               the code for some particular module.
 
   - `handc` This is miscellaneous handwritten C code, mostly runtime
             support code such as the GC and the low-level parts of the
-            thread system.  This source gets copied into `src/` by the
-            top-level build process.
+            thread system.
 
-  - `compiler` This contains the "cross" compiler, which is written in
-	       the language implemented by RScheme 0.6, but compiles
-	       code for 0.7.  (this is also the off-line module
-	       module, rsc, because it works in 0.7 too)
+  - `compiler` This contains the offline compiler. It takes a module
+               description and compiles it to an "image" file.
 
   - `test` This directory holds regression test files
 
-  - `src` This is the C code generated automatically from RScheme
-          code.  The subdirectories correspond to the subdirectories
-          of `modules/`, and hold the C code generated from the
-          RScheme code in those directories, plus copies of the
-          subdirectories of `handc/`.
+  - `stage0` This is the C code compiled from the modules directory.
+             The subdirectories correspond to the subdirectories
+             of `modules/`. It is used to build the "bootstrap" version
+             of Rscheme that is later used to compile Rscheme. This directory
+             is not present in the main Github branch. Instead it is included
+             in distributions to allow building Rscheme without having an
+             existing copy of Rscheme.
 
   - `bytcodes` This contains the definitions of the bytecode
 	       operations and hooks for the bytecode compiler to make
@@ -194,7 +193,6 @@ described below.
   - `packages` This contains the standard, but optional, packages,
 	       such as the persistent store (rstore) and posix
 	       interface package (syscalls).
-
 
 ## Goals of the RScheme project
 
