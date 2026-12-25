@@ -712,6 +712,8 @@ enable_stage0_bootstrap
 enable_debug
 enable_debug_info
 enable_maintainer_mode
+with_readline
+with_gc
 '
       ac_precious_vars='build_alias
 host_alias
@@ -1355,6 +1357,14 @@ Optional Features:
                           generate compiler debug info
   --enable-maintainer-mode=no|yes
                           enable make rules and dependencies for maintainers
+
+Optional Packages:
+  --with-PACKAGE[=ARG]    use PACKAGE [ARG=yes]
+  --without-PACKAGE       do not use PACKAGE (same as --with-PACKAGE=no)
+  --with-readline=no|std|yes|gnu
+                          select whether to use GNU readline, no=std, yes=gnu
+  --with-gc=irc|freelist|rtgc
+                          select which garbage-collection support to use
 
 Some influential environment variables:
   CC          C compiler command
@@ -3386,6 +3396,44 @@ if test "$USE_MAINTAINER_MODE" = yes
 then MAINT=
 else MAINT='#'
 fi
+
+{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking for readline support" >&5
+printf %s "checking for readline support... " >&6; }
+
+# Check whether --with-readline was given.
+if test ${with_readline+y}
+then :
+  withval=$with_readline;
+fi
+
+case "$with_readline" in
+  "") with_readline=no ;;
+  no | yes | std | gnu) ;;
+  *)
+    as_fn_error $? "invalid value for --with-readline: $with_readline" "$LINENO" 5
+    ;;
+esac
+{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: $with_readline" >&5
+printf '%s\n' "$with_readline" >&6; }
+
+{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking for GC support" >&5
+printf %s "checking for GC support... " >&6; }
+
+# Check whether --with-gc was given.
+if test ${with_gc+y}
+then :
+  withval=$with_gc;
+fi
+
+case "$with_gc" in
+  "") with_gc=irc ;;
+  irc | freelist | rtgc) ;;
+  *)
+    as_fn_error $? "invalid value for --with-gc: $with_gc" "$LINENO" 5
+    ;;
+esac
+{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: $with_gc" >&5
+printf '%s\n' "$with_gc" >&6; }
 
 ###############################################################################
 
@@ -5614,13 +5662,11 @@ hwregs=none
 #  handle specification of --with-gc={irc,freelist,rtgc}
 #
 
-GC=${with_gc:-irc}
+GC=$with_gc
 
-#
-#  if using readline library, add appropriate LDX flags
-# should this a --with option?  Better defaults?
+# If using readline library, add appropriate LDX flags.
 
-case "$enable_readline" in
+case "$with_readline" in
   gnu | yes )
      rdln_dir=""
      for i in /lib /usr/lib /usr/local/lib $HOME/lib
@@ -5641,15 +5687,13 @@ case "$enable_readline" in
 	  fi
      fi
      RDLN="gnu"
-     RDLN_SUBDIR="cfg/rdln/gnu"
      ;;
-  "std" | "no" | "" )
+  "std" | "no")
      RDLN="std"
      ;;
-  *)
-     RDLN="$enable_readline"
-     ;;
 esac
+{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: $RDLN" >&5
+printf '%s\n' "$RDLN" >&6; }
 
 if test "$enable_dynamic_linking" = "" -a "$dl_default" = "yes"
 then enable_dynamic_linking=yes
