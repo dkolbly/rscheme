@@ -126,6 +126,32 @@ else MAINT='#'
 fi      
 AC_SUBST(MAINT)dnl
 
+AC_MSG_CHECKING([for readline support])
+AC_ARG_WITH(readline,
+  AS_HELP_STRING([--with-readline=no|std|yes|gnu],
+    [select whether to use GNU readline, no=std, yes=gnu]))
+case "$with_readline" in
+  "") with_readline=no ;;
+  no | yes | std | gnu) ;;
+  *)
+    AC_MSG_ERROR([invalid value for --with-readline: $with_readline])
+    ;;
+esac
+AC_MSG_RESULT($with_readline)
+
+AC_MSG_CHECKING([for GC support])
+AC_ARG_WITH(gc,
+  AS_HELP_STRING([--with-gc=irc|freelist|rtgc],
+    [select which garbage-collection support to use]))
+case "$with_gc" in
+  "") with_gc=irc ;;
+  irc | freelist | rtgc) ;;
+  *)
+    AC_MSG_ERROR([invalid value for --with-gc: $with_gc])
+    ;;
+esac
+AC_MSG_RESULT($with_gc)
+
 ###############################################################################
 
 # Compilation configury
@@ -358,13 +384,11 @@ hwregs=none
 #  handle specification of --with-gc={irc,freelist,rtgc}
 #
 
-GC=${with_gc:-irc}
+GC=$with_gc
 
-#
-#  if using readline library, add appropriate LDX flags
-# should this a --with option?  Better defaults?
+# If using readline library, add appropriate LDX flags.
 
-case "$enable_readline" in
+case "$with_readline" in
   gnu | yes )
      rdln_dir=""
      for i in /lib /usr/lib /usr/local/lib $HOME/lib
@@ -385,15 +409,12 @@ case "$enable_readline" in
 	  fi
      fi
      RDLN="gnu"
-     RDLN_SUBDIR="cfg/rdln/gnu"
      ;;
-  "std" | "no" | "" )
+  "std" | "no")
      RDLN="std"
      ;;
-  *)
-     RDLN="$enable_readline"
-     ;;
 esac
+AC_MSG_RESULT($RDLN)
 
 if test "$enable_dynamic_linking" = "" -a "$dl_default" = "yes"
 then enable_dynamic_linking=yes
