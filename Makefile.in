@@ -96,7 +96,7 @@ rsc-for-build: $(BUILD_RSC) $(BUILD_RSC_IMG)
 # modules.
 modules: modules.stamp
 modules.stamp:
-	cd modules && $(MAKE) modules
+	cd $(MODULES_SUBDIR) && $(MAKE) modules
 	touch $@
 
 base-image: $(SYSTEM_BAS)
@@ -154,7 +154,7 @@ modules/subproj.mak: system.bas
 
 # Fill install/include/rscheme with all the subproject headers.
 # This needs to be done after "make modules" and "make base-image".
-subproj-headers: $(SYSTEM_BAS) modules/subproj.mak
+subproj-headers: $(SYSTEM_BAS) $(MODULES_SUBDIR)/subproj.mak
 	for d in handc $(MODULES_SUBDIR) ; do \
 	  (cd "$$d" && $(MAKE) subproj-headers) || exit 1 ; \
 	done
