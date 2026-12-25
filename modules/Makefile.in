@@ -6,15 +6,9 @@ top_srcdir=@top_srcdir@
 srcdir=@srcdir@
 VPATH=$(srcdir)
 
-SHELL=/bin/sh
-
-# This is where we stage the install. Build artifacts are placed here, and then
-# the entire tree is copied to FINAL_INSTALL_DIR.
-STAGING_INSTALL_DIR=../install
+include ../build-preamble.mak
 
 MODULES_DIR=$(STAGING_INSTALL_DIR)/resource/modules
-
-ENABLE_STAGE0_BUILD=@enable_stage0_build@
 
 # This is either the system RS or the stage0 RS if we're bootstrapping.
 BUILD_RS=@BUILD_RS@
@@ -68,8 +62,6 @@ MODULES=$(MODULES_DIR)/primops.mif \
 
 BCDEFS=$(STAGING_INSTALL_DIR)/resource/compiler/bytecode/bcgen.scm
 
-include ../build-preamble.mak
-
 .PHONY: default modules subproj-headers clean distclean
 
 default:
@@ -81,7 +73,7 @@ default:
 modules:
 	for m in $(MODULES) ; \
 	do \
-	  $(MAKE) $$m ; \
+	  $(MAKE) $$m || exit 1 ; \
 	done
 
 # This appears after the default rule as it defines its own rules.

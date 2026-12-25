@@ -97,11 +97,12 @@ then
 fi
 
 # Set BUILD_RS to either the value from $PATH or stage0 if bootstrapping.
+# N.B. The value set here has to be valid in the modules subdir.
 AS_IF([test "$enable_stage0_bootstrap" = yes],
-      [BUILD_RS="\$(abs_top_builddir)/build0/\$(STAGING_INSTALL_DIR)/bin/rs"
+      [BUILD_RS="\$(abs_top_builddir)/build0/install/bin/rs"
        AC_SUBST(BUILD_RS)],
       [test "$enable_stage0_build" = yes],
-      [BUILD_RS="\$(abs_top_builddir)/\$(STAGING_INSTALL_DIR)/bin/rs"
+      [BUILD_RS="\$(abs_top_builddir)/install/bin/rs"
        AC_SUBST(BUILD_RS)],
       [AC_PATH_PROG(BUILD_RS, rs, rs)])
 

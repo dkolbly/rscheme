@@ -38,7 +38,7 @@ COPY_KIND=unset
 install-headers:
 	$(SHELL) $(abs_top_srcdir)/copy-subproj-headers \
 	  "$(COPY_KIND)" "$(srcdir)" "." \
-	  "$(STAGING_INSTALL_DIR)/include" $(USE_INLINES)
+	  "$(ABS_STAGING_INSTALL_DIR)/include" $(USE_INLINES)
 
 # PRODUCT is always a .o file, so no need to explicitly delete it.
 clean::

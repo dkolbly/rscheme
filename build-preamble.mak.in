@@ -17,9 +17,8 @@ CC=@COMPILE@
 ENABLE_STAGE0_BUILD=@enable_stage0_build@
 
 # Files are staged here first, and then copied to --prefix.
-# This uses abs_top_builddir so the correct value for INSTALL_DIR can be
-# passed to rshell/Makefile.
-STAGING_INSTALL_DIR=$(abs_top_builddir)/install
+# This uses abs_top_builddir so the value is correct value for all subdirs.
+ABS_STAGING_INSTALL_DIR=$(abs_top_builddir)/install
 
 # Extra iflags if building stage0.
 # For stage0 builds, module sources live in two directories, so we need to
@@ -32,7 +31,7 @@ else
 STAGE0_IFLAGS=
 endif
 
-IFLAGS=-I. -I$(srcdir) $(STAGE0_IFLAGS) -I$(STAGING_INSTALL_DIR)/include
+IFLAGS=-I. -I$(srcdir) $(STAGE0_IFLAGS) -I$(ABS_STAGING_INSTALL_DIR)/include
 
 CFLAGS=@CFLAGS@
 RS_CFLAGS=@RS_CFLAGS@

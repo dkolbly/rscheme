@@ -3306,13 +3306,14 @@ then
 fi
 
 # Set BUILD_RS to either the value from $PATH or stage0 if bootstrapping.
+# N.B. The value set here has to be valid in the modules subdir.
 if test "$enable_stage0_bootstrap" = yes
 then :
-  BUILD_RS="\$(abs_top_builddir)/build0/\$(STAGING_INSTALL_DIR)/bin/rs"
+  BUILD_RS="\$(abs_top_builddir)/build0/install/bin/rs"
 
 elif test "$enable_stage0_build" = yes
 then :
-  BUILD_RS="\$(abs_top_builddir)/\$(STAGING_INSTALL_DIR)/bin/rs"
+  BUILD_RS="\$(abs_top_builddir)/install/bin/rs"
 
 else case e in #(
   e) # Extract the first word of "rs", so it can be a program name with args.
