@@ -127,6 +127,34 @@ else MAINT='#'
 fi      
 AC_SUBST(MAINT)dnl
 
+AC_ARG_ENABLE(full_numeric_tower,
+  AS_HELP_STRING([--enable-full-numeric-tower=no|yes],
+    [enable full numeric tower (via GMP)]))
+
+AC_ARG_ENABLE(dynamic_linking,
+  AS_HELP_STRING([--enable-dynamic-linking=no|yes],
+    [enable shared library support]))
+
+AC_ARG_ENABLE(trace_signal_latency,
+  AS_HELP_STRING([--enable-trace-signal-latency=no|yes],
+    [enable trace signal latency]))
+
+AC_ARG_ENABLE(profiling_hooks,
+  AS_HELP_STRING([--enable-profiling-hooks=no|yes],
+    [enable profiling hooks]))
+
+AC_ARG_ENABLE(read_barrier,
+  AS_HELP_STRING([--enable-read-barrier=no|yes],
+    [enable read barrier]))
+
+AC_ARG_ENABLE(pstore_unmapper,
+  AS_HELP_STRING([--enable-pstore-unmapper=no|yes],
+    [enable pstore unmapper]))
+
+AC_ARG_ENABLE(utf_process_code,
+  AS_HELP_STRING([--enable-utf-process-code=no|yes],
+    [enable utf process code]))
+
 AC_MSG_CHECKING([for readline support])
 AC_ARG_WITH(readline,
   AS_HELP_STRING([--with-readline=no|std|yes|gnu],

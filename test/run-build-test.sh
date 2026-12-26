@@ -10,7 +10,7 @@ set -eu
 
 if test $# -ne 2
 then
-  echo >&2 "Usage: build-test.sh top-src-dir kind"
+  echo >&2 "Usage: run-build-test.sh top-src-dir kind"
   exit 1
 fi
 
@@ -109,6 +109,29 @@ build-packages)
   make -w install
   PATH="$PREFIX_DIR/bin:$PATH" make -w packages
   PATH="$PREFIX_DIR/bin:$PATH" make -w install-packages
+  ;;
+
+# Build with several features turned on, eg, numeric tower.
+# TODO: builds but gets panic on startup
+# --enable-full-numeric-tower
+build-with-all-enables)
+  prep_test_dir "$BUILD_DIR"
+  cd "$BUILD_DIR"
+  # Disable bootstrapping so that this tests with the installed rs even if
+  # stage0 is in the source tree.
+  "$TOP_SRC_DIR/configure" --disable-stage0-bootstrap --prefix="$PREFIX_DIR" \
+    --enable-dynamic-linking \
+    --enable-trace-signal-latency \
+    --enable-profiling-hooks \
+    --enable-read-barrier \
+    --enable-pstore-unmapper \
+    --enable-utf-process-code \
+    CPPFLAGS="$CPPFLAGS" \
+    LDFLAGS="$LDFLAGS"
+  make -w all
+  make -w rsc
+  make -w install
+  $PREFIX_DIR/bin/rs -e '(display "hello\n")' -exit
   ;;
 
 *)

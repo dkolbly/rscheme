@@ -12,7 +12,8 @@ TESTS = all
 
 BUILD_TESTS = build-with-installed-rs \
 	build-full-stage0-bootstrap \
-	build-packages
+	build-packages \
+	build-with-all-enables
 
 default:
 	@echo "There is no default rule in this directory."

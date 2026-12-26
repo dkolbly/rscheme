@@ -277,8 +277,7 @@ obj raw_float_to_bignum(IEEE_64 x)
     return mpz_to_bignum(a);
 }
 
-
-_rs_inline IEEE_64 bignum_to_raw_float(obj x)
+/*_rs_inline*/ IEEE_64 bignum_to_raw_float(obj x)
 {
   mpz_t a;
 
@@ -578,7 +577,6 @@ static _rs_inline obj long_not(INT_64 a)
   return int_64_compact(int_64_not(a));
 }
 
-
 static _rs_inline obj long_ashr(INT_64 a, INT_32 b)
 {
   return int_64_compact(int_64_ashr(a, b));
@@ -609,7 +607,14 @@ static obj long_lshl(INT_64 a, INT_32 b)
   return bignum_shl(int64_to_bignum_u(a), b);
 }
 
-#define long_cmp(a,b) int_64_cmp(a,b)
+static _rs_inline int long_cmp(INT_64 a, INT_64 b)
+{
+  if (a < b)
+    return -1;
+  if (a > b)
+    return 1;
+  return 0;
+}
 
 /************************ IEEE_64 OPERATIONS ************************/
 
