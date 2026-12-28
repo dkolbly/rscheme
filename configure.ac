@@ -127,6 +127,10 @@ else MAINT='#'
 fi      
 AC_SUBST(MAINT)dnl
 
+AC_ARG_ENABLE(full_numeric_tower,
+  AS_HELP_STRING([--enable-full-numeric-tower=no|yes],
+    [enable full numeric tower (via GMP)]))
+
 AC_ARG_ENABLE(dynamic_linking,
   AS_HELP_STRING([--enable-dynamic-linking=no|yes],
     [enable shared library support]))
