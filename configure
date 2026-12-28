@@ -712,6 +712,7 @@ enable_stage0_bootstrap
 enable_debug
 enable_debug_info
 enable_maintainer_mode
+enable_full_numeric_tower
 enable_dynamic_linking
 enable_trace_signal_latency
 enable_profiling_hooks
@@ -1363,6 +1364,8 @@ Optional Features:
                           generate compiler debug info
   --enable-maintainer-mode=no|yes
                           enable make rules and dependencies for maintainers
+  --enable-full-numeric-tower=no|yes
+                          enable full numeric tower (via GMP)
   --enable-dynamic-linking=no|yes
                           enable shared library support
   --enable-trace-signal-latency=no|yes
@@ -3415,6 +3418,13 @@ if test "$USE_MAINTAINER_MODE" = yes
 then MAINT=
 else MAINT='#'
 fi
+
+# Check whether --enable-full_numeric_tower was given.
+if test ${enable_full_numeric_tower+y}
+then :
+  enableval=$enable_full_numeric_tower;
+fi
+
 
 # Check whether --enable-dynamic_linking was given.
 if test ${enable_dynamic_linking+y}
