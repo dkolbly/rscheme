@@ -1,4 +1,7 @@
 # Configuration parameters for package builds.
+# Package installation directory is not provided here to allow users to
+# install them elsewhere if desired.
+# The caller must define RSCHEME_DIR.
 
 SHELL=/bin/sh
 
@@ -8,14 +11,6 @@ RSCHEME_BUILD=@RSCHEME_BUILD@
 # Use an absolute path so that this works for all subdirectories.
 abs_top_srcdir=@abs_top_srcdir@
 abs_top_builddir=@abs_top_builddir@
-
-# In the package tree we use both INSTALL_DIR and RSCHEME_DIR.
-# This is to be consistent with external package builds, see preamble.mak.in.
-# There they are the same value, but their meaning is different.
-# INSTALL_DIR is where packages are installed.
-# RSCHEME_DIR is where Rscheme is installed.
-INSTALL_DIR=@prefix@
-RSCHEME_DIR=@prefix@
 
 RS=$(RSCHEME_DIR)/bin/rs
 RSC=$(RSCHEME_DIR)/bin/rsc

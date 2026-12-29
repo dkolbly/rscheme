@@ -1,4 +1,5 @@
 
+# Caller must define RSCHEME_DIR.
 include ../../pkg-config.mak
 
 srcdir = $(abs_top_srcdir)/packages/rdyl
@@ -6,7 +7,9 @@ VPATH = $(srcdir)
 
 DERIVED_FILES=lex.c rdyltab.c rdyltab.h
 
-.PHONY: all install clean
+.PHONY: config all install clean
+
+config: # Nothing to do
 
 all: $(DERIVED_FILES)
 

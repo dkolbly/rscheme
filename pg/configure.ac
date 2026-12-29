@@ -7,7 +7,6 @@ pg_include=NONE
 pg_lib=NONE
 
 AC_SUBST(rs_prefix)
-AC_SUBST(prefix)
 AC_SUBST(rs)
 AC_SUBST(pg_include)
 AC_SUBST(pg_lib)
@@ -24,11 +23,10 @@ else pg_include=$with_pg/include
      pg_lib=$with_pg/lib
 fi
 
+# Ignore --prefix,--exec-prefix, install with Rscheme.
 rs_prefix="`$rs --install`"
-
-if test "$prefix" = "NONE"
-then prefix="$rs_prefix"
-fi
+prefix="$rs_prefix"
+exec_prefix="$rs_prefix"
 
 echo "prefix=$prefix"
 

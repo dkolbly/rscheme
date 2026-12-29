@@ -663,6 +663,9 @@ enable_stage0_bootstrap
 SYSTEM_BAS
 MODULES_SUBDIR
 enable_stage0_build
+install_rules
+rs_prefix
+enable_flat_tree
 RSCHEME_BUILD
 RSCHEME_VERSION
 ECHO_T
@@ -707,6 +710,8 @@ SHELL'
 ac_subst_files=''
 ac_user_opts='
 enable_option_checking
+with_build_id
+enable_flat_tree
 enable_stage0_build
 enable_stage0_bootstrap
 enable_debug
@@ -1355,6 +1360,8 @@ Optional Features:
   --disable-option-checking  ignore unrecognized --enable/--with options
   --disable-FEATURE       do not include FEATURE (same as --enable-FEATURE=no)
   --enable-FEATURE[=ARG]  include FEATURE [ARG=yes]
+  --enable-flat-tree=no|yes
+                          enable flat install tree
   --enable-stage0-build=no|yes
                           enable building stage0 sources
   --enable-stage0-bootstrap=no|yes
@@ -1382,6 +1389,9 @@ Optional Features:
 Optional Packages:
   --with-PACKAGE[=ARG]    use PACKAGE [ARG=yes]
   --without-PACKAGE       do not use PACKAGE (same as --with-PACKAGE=no)
+  --with-build_id=build-id
+                          specify a build id to use, default is Dev Build,
+                          <date>
   --with-readline=no|std|yes|gnu
                           select whether to use GNU readline, no=std, yes=gnu
   --with-gc=irc|freelist|rtgc
@@ -3227,25 +3237,65 @@ ac_config_headers="$ac_config_headers config.h"
 RSCHEME_VERSION=`cat $srcdir/BASE-VER`
 
 
+
+# Check whether --with-build_id was given.
+if test ${with_build_id+y}
+then :
+  withval=$with_build_id;
+fi
+
 if test x"${with_build_id}" != x
 then RSCHEME_BUILD="$with_build_id"
 else RSCHEME_BUILD="Dev Build, `date +'%Y-%m-%d %H:%M'`"
 fi
 
 
-# FIXME: Does this propagate to subdir configury?
-test "$prefix" = NONE && prefix=/usr/local/lib/rs/$RSCHEME_VERSION
-# FIXME: It's non-standard to put user binaries in lib. Plus, the default is
-# $prefix, suggesting it's not our responsibility to add the "/bin".
-test "$exec_prefix" = NONE && exec_prefix=$prefix/bin
-
 echo "Configuring: RScheme ($RSCHEME_VERSION $RSCHEME_BUILD)"
-
-INSTALL_DIR=${prefix}
 
 ###############################################################################
 
 # Configure arguments
+
+{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking for flat install tree" >&5
+printf %s "checking for flat install tree... " >&6; }
+# Check whether --enable-flat_tree was given.
+if test ${enable_flat_tree+y}
+then :
+  enableval=$enable_flat_tree; enable_flat_tree=$enableval
+else case e in #(
+  e) enable_flat_tree=no ;;
+esac
+fi
+
+case "$enable_flat_tree" in
+no | yes) ;;
+*)
+  as_fn_error $? "--enable-flat-tree argument must be yes or no" "$LINENO" 5
+  ;;
+esac
+{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: $enable_flat_tree" >&5
+printf '%s\n' "$enable_flat_tree" >&6; }
+
+
+# This value is used by the top level Makefile for RSCHEME_DIR.
+{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking for Rscheme installation directory" >&5
+printf %s "checking for Rscheme installation directory... " >&6; }
+# We can't use $exec_prefix directly here as the configure script hasn't
+# processed defaults yet, the value could be NONE at this point.
+if test "$enable_flat_tree" = yes
+then rs_prefix='${exec_prefix}'
+else rs_prefix='${exec_prefix}/lib/rs/${RSCHEME_VERSION}'
+fi
+{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: $rs_prefix" >&5
+printf '%s\n' "$rs_prefix" >&6; }
+
+
+# Set up the "install" rule for the specified tree layout.
+if test "$enable_flat_tree" = yes
+then install_rules=install-common
+else install_rules="install-common install-bin"
+fi
+
 
 # Enable the tree for building with the stage0 source directory.
 # This is an internal parameter, not intended for general use.

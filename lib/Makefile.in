@@ -2,7 +2,7 @@
 srcdir=@srcdir@
 VPATH=@srcdir@
 
-INSTALL_DIR=@prefix@
+INSTALL_DIR=@rs_prefix@
 
 CC=@CC@
 CFLAGS=-g -O2

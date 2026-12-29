@@ -5,26 +5,43 @@ RSCHEME_BUILD=@RSCHEME_BUILD@
 
 SHELL=/bin/sh
 
+# Note: Variables like bindir may reference exec_prefix, and exec_prefix may
+# reference prefix, so we define both here.
+prefix=@prefix@
+exec_prefix=@exec_prefix@
+
 abs_top_srcdir=@abs_top_srcdir@
 abs_top_builddir=@abs_top_builddir@
 
 srcdir=@srcdir@
 VPATH=$(srcdir)
 
-# This is the value of --prefix and doesn't change.
-FINAL_INSTALL_DIR=@prefix@
+# Rscheme's installation directory.
+FINAL_INSTALL_DIR=@rs_prefix@
+
+# Binaries for $PATH are installed here (when --enable-flat-tree=no).
+bindir=@bindir@
+
 # This defaults to FINAL_INSTALL_DIR but changes to ./install when using the
 # staging install tree.
 INSTALL_DIR=$(FINAL_INSTALL_DIR)
+
 # This is where we stage the install. Build artifacts are placed here, and then
 # the entire tree is copied to FINAL_INSTALL_DIR.
 STAGING_INSTALL_DIR=./install
 
+# If this is yes then the install tree is installed in $(exec_prefix) instead
+# of $(exec_prefix)/lib/rs/$(RSCHEME_VERSION), and no binaries are installed
+# in $(exec_prefix)/bin because the flat tree already has them there.
+ENABLE_FLAT_TREE=@enable_flat_tree@
+
 # yes or no
 ENABLE_STAGE0_BUILD=@enable_stage0_build@
+
 # Either "modules" or "stage0".
 # This is "stage0" when building stage0 to bootstrap with.
 MODULES_SUBDIR=@MODULES_SUBDIR@
+
 # Either system.bas or stage0-system.bas.
 SYSTEM_BAS=@SYSTEM_BAS@
 
@@ -56,8 +73,11 @@ LIB_RS = $(STAGING_INSTALL_DIR)/lib/librs.a
 
 ###############################################################################
 
-.PHONY: all base-system subproj-headers base-lib shell install
+# Top level "all" and "install" rules, plus supporting cast.
+
+.PHONY: all base-system subproj-headers base-lib shell
 .PHONY: init-base-system rsc-for-build modules base-image rsc
+.PHONY: install-common install-bin install
 
 # "all" is the canonical default.
 # This builds rs and all its dependencies.
@@ -175,9 +195,19 @@ handc/subproj-ofiles.list:
 $(MODULES_SUBDIR)/subproj-ofiles.list: $(SYSTEM_BAS) $(MODULES_SUBDIR)/subproj.mak
 	cd $(MODULES_SUBDIR) && $(MAKE) subproj-ofiles.list
 
-install:
+install-common:
 	mkdir -p $(FINAL_INSTALL_DIR)
 	cp -r $(STAGING_INSTALL_DIR)/* $(FINAL_INSTALL_DIR)
+
+# This rule is only used for non-flat tree layouts.
+install-bin:
+	mkdir -p $(bindir)
+	ln -s -f $(FINAL_INSTALL_DIR)/bin/rs $(bindir)/rs-$(RSCHEME_VERSION)
+	ln -s -f rs-$(RSCHEME_VERSION) $(bindir)/rs
+	ln -s -f $(FINAL_INSTALL_DIR)/bin/rsc $(bindir)/rsc-$(RSCHEME_VERSION)
+	ln -s -f rsc-$(RSCHEME_VERSION) $(bindir)/rsc
+
+install: @install_rules@
 
 ###############################################################################
 
@@ -349,13 +379,27 @@ config.status: configure
 
 PACKAGES = @default_pkgs@
 
-.PHONY: packages install-packages clean-packages distclean-packages
+.PHONY: packages configure-packages all-packages install-packages
+.PHONY: clean-packages distclean-packages
 
+# Packages does both configure+all.
 packages:
-	$(MAKE) do-packages CMD=all
+	$(MAKE) configure-packages \
+	  RSCHEME_DIR=$(FINAL_INSTALL_DIR) INSTALL_DIR=$(FINAL_INSTALL_DIR)
+	$(MAKE) all-packages \
+	  RSCHEME_DIR=$(FINAL_INSTALL_DIR) INSTALL_DIR=$(FINAL_INSTALL_DIR)
+
+configure-packages:
+	$(MAKE) do-packages CMD=config \
+	  RSCHEME_DIR=$(FINAL_INSTALL_DIR) INSTALL_DIR=$(FINAL_INSTALL_DIR)
+
+all-packages:
+	$(MAKE) do-packages CMD=all \
+	  RSCHEME_DIR=$(FINAL_INSTALL_DIR) INSTALL_DIR=$(FINAL_INSTALL_DIR)
 
 install-packages:
-	$(MAKE) do-packages CMD=install
+	$(MAKE) do-packages CMD=install \
+	  RSCHEME_DIR=$(FINAL_INSTALL_DIR) INSTALL_DIR=$(FINAL_INSTALL_DIR)
 
 clean-packages:
 	$(MAKE) do-packages CMD=clean
@@ -366,7 +410,8 @@ distclean-packages:
 
 do-packages:
 	for p in $(PACKAGES) ; \
-	do if $(MAKE) do-package CMD=$(CMD) PACKAGE=$$p ; \
+	do if $(MAKE) do-package CMD=$(CMD) PACKAGE=$$p \
+	   RSCHEME_DIR=$(RSCHEME_DIR) INSTALL_DIR=$(INSTALL_DIR) ; \
 	   then : ; \
 	   else exit 1 ; \
 	   fi ; \
@@ -375,7 +420,7 @@ do-packages:
 # Utility rule to build one package.
 # Pass CMD=all|install|clean, and PACKAGE=package-subdir.
 do-package:
-	$(SHELL) ./pkg-bld $(CMD) $(PACKAGE)
+	$(SHELL) ./pkg-bld $(CMD) $(PACKAGE) $(RSCHEME_DIR) $(INSTALL_DIR)
 
 # The FASL shell
 # N.B. Can only run these after installation is complete.

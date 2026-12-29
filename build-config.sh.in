@@ -1,6 +1,23 @@
 # This file contains various configure-time computed values needed for builds.
 # Source this file from shell scripts.
 
+RSCHEME_VERSION='@RSCHEME_VERSION@'
+RSCHEME_BUILD='@RSCHEME_BUILD@'
+
+# exec_prefix can reference prefix, and rscheme_dir can reference exec_prefix,
+# so we define all of these here.
+prefix='@prefix@'
+exec_prefix='@exec_prefix@'
+rs_prefix='@rs_prefix@'
+
+export prefix exec_prefix rs_prefix
+
+# Provide the absolute path so that this works for all subdirectories.
+abs_top_srcdir=@abs_top_srcdir@
+abs_top_builddir=@abs_top_builddir@
+
+export abs_top_srcdir abs_top_builddir
+
 CC='@CC@'
 CPPFLAGS='@CPPFLAGS@'
 CFLAGS='@CFLAGS@'

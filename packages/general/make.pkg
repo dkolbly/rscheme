@@ -10,7 +10,9 @@ MI_FILES=rs_lang.mif rs_glue.mif rs_lang_internal.mif \
 MI_STAMPS=$(MI_FILES:.mif=.stamp)
 M_BASES=$(MI_FILES:.mif=)
 
-.PHONY: all install clean
+.PHONY: config all install clean
+
+config: # Nothing to do
 
 all: $(MI_STAMPS)
 

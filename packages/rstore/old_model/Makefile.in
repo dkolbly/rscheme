@@ -1,13 +1,15 @@
 
+# Note: RSCHEME_DIR is also needed by preamble.mak.
+RSCHEME_DIR=@rs_prefix@
+
+include ../../../pkg-config.mak
+
 srcdir=@srcdir@
 # TODO: VPATH support?
 
-RSCHEME_DIR=@rs_prefix@
-INSTALL_DIR=@prefix@
+XCFLAGS = -I.. -I$(srcdir)/.. -I$(srcdir)/../../lss
 
 include $(RSCHEME_DIR)/resource/buildenv/preamble.mak
-
-XCFLAGS = -I.. -I$(srcdir)/.. -I$(srcdir)/../../lss
 
 CFILES=oload.c ostore.c
 OFILES=$(CFILES:.c=.o)

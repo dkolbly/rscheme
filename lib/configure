@@ -595,7 +595,6 @@ ac_subst_vars='LTLIBOBJS
 LIBOBJS
 subdirs
 MAINT
-with_rs
 OBJEXT
 EXEEXT
 ac_ct_CC
@@ -645,7 +644,6 @@ SHELL'
 ac_subst_files=''
 ac_user_opts='
 enable_option_checking
-with_rs
 enable_maintainer_mode
 '
       ac_precious_vars='build_alias
@@ -1274,11 +1272,6 @@ Optional Features:
   --enable-FEATURE[=ARG]  include FEATURE [ARG=yes]
   --enable-maintainer-mode=no|yes
                           enable make rules and dependencies for maintainers
-
-Optional Packages:
-  --with-PACKAGE[=ARG]    use PACKAGE [ARG=yes]
-  --without-PACKAGE       do not use PACKAGE (same as --with-PACKAGE=no)
-  --with-rs               specify the path to the `rs' program
 
 Some influential environment variables:
   CC          C compiler command
@@ -2234,6 +2227,10 @@ ac_compiler_gnu=$ac_cv_c_compiler_gnu
 
 
 
+
+# This overrides prefix,exec_prefix and provides rs_prefix, and provides
+# the values for this Rscheme build.
+source ../build-config.sh
 
 
 
@@ -3311,20 +3308,6 @@ ac_cpp='$CPP $CPPFLAGS'
 ac_compile='$CC -c $CFLAGS $CPPFLAGS conftest.$ac_ext >&5'
 ac_link='$CC -o conftest$ac_exeext $CFLAGS $CPPFLAGS $LDFLAGS conftest.$ac_ext $LIBS >&5'
 ac_compiler_gnu=$ac_cv_c_compiler_gnu
-
-
-
-# Check whether --with-rs was given.
-if test ${with_rs+y}
-then :
-  withval=$with_rs;
-else case e in #(
-  e) as_fn_error $? "--with-rs=/absolute/path/to/rs must be provided" "$LINENO" 5 ;;
-esac
-fi
-
-
-
 
 
 { printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking whether to enable maintainer-specific portions of Makefiles" >&5

@@ -3,8 +3,12 @@ include ../../pkg-config.mak
 
 srcdir = $(abs_top_srcdir)/packages/rstore
 
-all::
+.PHONY: config all install clean
+
+config:
 	$(srcdir)/configure --prefix=$(INSTALL_DIR) --with-rs=$(RSCHEME_DIR)/bin/rs
+
+all:
 	$(MAKE) all
 
 install:

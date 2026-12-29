@@ -3,16 +3,11 @@ dnl Process this file with autoconf to produce a configure script.
 AC_INIT
 AC_CONFIG_SRCDIR([README])
 
+# This overrides prefix,exec_prefix and provides rs_prefix, and provides
+# the values for this Rscheme build.
+source ../build-config.sh
+
 AC_PROG_CC()
-
-AC_ARG_WITH([rs],
-  [AS_HELP_STRING([--with-rs],
-    [specify the path to the `rs' program])],
-  [],
-  AC_MSG_ERROR([--with-rs=/absolute/path/to/rs must be provided]))
-
-AC_SUBST(with_rs)
-AC_SUBST(prefix)
 
 AC_MSG_CHECKING([whether to enable maintainer-specific portions of Makefiles])
 AC_ARG_ENABLE(maintainer-mode,
