@@ -351,76 +351,83 @@ config.stamp: config.h.in config.status
 Makefile: Makefile.in config.status
 	./config.status Makefile
 
+lib-bld: lib-bld.in config.status
+	./config.status lib-bld
+
+lib-config.mak: lib-config.mak.in config.status
+	./config.status lib-config.mak
+
 config.status: configure
 	./config.status --recheck
 
 ###############################################################################
 
-# Packages
+# Library modules
 #
-# Packages come in several varieties and we don't constrain them to one
-# particular way to build them. Thus there are multiple ways packages can
+# Library modules come in several varieties and we don't constrain them to one
+# particular way to build them. Thus there are multiple ways modules can
 # provide for their build:
 #
 # 1) Provide make.pkg
 # 2) Provide make.bld
-# 3) Only provide $pkg.mcf
+# 3) Only provide $module.mcf
 #
-# See pkg-bld.in for further details.
+# See lib-bld.in for further details.
 #
-# Note on nomenclature: Packages generally consist of modules, plus any
-# additional support they wish to provide.
-#
-# N.B. "make all rsc install" must be done prior to building packages,
+# N.B. "make all rsc install" must be done prior to building modules,
 # and then $(INSTALL_DIR)/bin must be added to $PATH.
 #
-# N.B. The packages are built one at a time as some packages have
-# dependencies on other packages.
+# N.B. The modules are built one at a time as some modules have
+# dependencies on other modules.
 
-PACKAGES = @default_pkgs@
+LIB_MODULES = @default_lib_modules@
 
-.PHONY: packages configure-packages all-packages install-packages
-.PHONY: clean-packages distclean-packages
+.PHONY: lib-modules configure-lib-modules all-lib-modules
+.PHONY: install-lib-modules do-lib-modules do-lib-modules-worker
+.PHONY: clean-lib-modules distclean-lib-modules
 
-# Packages does both configure+all.
-packages:
-	$(MAKE) configure-packages \
+# lib-modules does both configure+all.
+# Not all modules have a configure step, but some do.
+lib-modules:
+	$(MAKE) configure-lib-modules \
 	  RSCHEME_DIR=$(FINAL_INSTALL_DIR) INSTALL_DIR=$(FINAL_INSTALL_DIR)
-	$(MAKE) all-packages \
-	  RSCHEME_DIR=$(FINAL_INSTALL_DIR) INSTALL_DIR=$(FINAL_INSTALL_DIR)
-
-configure-packages:
-	$(MAKE) do-packages CMD=config \
+	$(MAKE) all-lib-modules \
 	  RSCHEME_DIR=$(FINAL_INSTALL_DIR) INSTALL_DIR=$(FINAL_INSTALL_DIR)
 
-all-packages:
-	$(MAKE) do-packages CMD=all \
+configure-lib-modules:
+	$(MAKE) do-lib-modules CMD=config \
 	  RSCHEME_DIR=$(FINAL_INSTALL_DIR) INSTALL_DIR=$(FINAL_INSTALL_DIR)
 
-install-packages:
-	$(MAKE) do-packages CMD=install \
+all-lib-modules:
+	$(MAKE) do-lib-modules CMD=all \
 	  RSCHEME_DIR=$(FINAL_INSTALL_DIR) INSTALL_DIR=$(FINAL_INSTALL_DIR)
 
-clean-packages:
-	$(MAKE) do-packages CMD=clean
+install-lib-modules:
+	$(MAKE) do-lib-modules CMD=install \
+	  RSCHEME_DIR=$(FINAL_INSTALL_DIR) INSTALL_DIR=$(FINAL_INSTALL_DIR)
 
-# Keep it simple and just remove the entire pkg tree.
-distclean-packages:
-	rm -rf pkg
+clean-lib-modules:
+	$(MAKE) do-lib-modules CMD=clean
 
-do-packages:
-	for p in $(PACKAGES) ; \
-	do if $(MAKE) do-package CMD=$(CMD) PACKAGE=$$p \
+# Keep it simple and just remove the entire lib tree.
+distclean-lib-modules:
+	rm -rf lib.build
+
+do-lib-modules:
+	for p in $(LIB_MODULES) ; \
+	do if $(MAKE) do-lib-modules-worker CMD=$(CMD) MODULE=$$p \
 	   RSCHEME_DIR=$(RSCHEME_DIR) INSTALL_DIR=$(INSTALL_DIR) ; \
 	   then : ; \
 	   else exit 1 ; \
 	   fi ; \
 	done
 
-# Utility rule to build one package.
-# Pass CMD=all|install|clean, and PACKAGE=package-subdir.
-do-package:
-	$(SHELL) ./pkg-bld $(CMD) $(PACKAGE) $(RSCHEME_DIR) $(INSTALL_DIR)
+# Utility rule to build one module.
+# Pass CMD=all|install|clean, and MODULE=module-subdir.
+do-lib-modules-worker:
+	$(SHELL) ./lib-bld $(CMD) $(MODULE) $(RSCHEME_DIR) $(INSTALL_DIR)
+
+###############################################################################
 
 # The FASL shell
 # N.B. Can only run these after installation is complete.
@@ -436,7 +443,7 @@ SHELL_MODULES=all
 fasl-shell:
 	@if test -z "$(SHELL_MODULES)" ; then echo SHELL_MODULES: not set ; \
 	 exit 1 ; fi
-	INSTALL_DIR=$(INSTALL_DIR) sh $(srcdir)/packages/fasl/mkfasl fshell $(SHELL_MODULES)
+	INSTALL_DIR=$(INSTALL_DIR) sh $(srcdir)/lib/fasl/mkfasl fshell $(SHELL_MODULES)
 	cd fshell && $(MAKE) INSTALL_DIR=$(INSTALL_DIR)
 
 install-fasl-shell:

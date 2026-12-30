@@ -60,7 +60,7 @@ RScheme has a lot of useful features:
      have to schedule threads "cooperatively" --- just use threads
      and specify nonblocking i/o.  RScheme does the rest.)  [note: by
      default, the system uses stdio for input and output.  You will require
-     the facilities of the syscalls package to have a useful threads system
+     the facilities of the syscalls module to have a useful threads system
      that does console or network I/O]
 
   4. Sockets, globbing, etc.  Rscheme has several important features
@@ -190,9 +190,11 @@ described below.
 	       operations and hooks for the bytecode compiler to make
 	       use of the low-level type system.
 
-  - `packages` This contains the standard, but optional, packages,
-	       such as the persistent store (rstore) and posix
-	       interface package (syscalls).
+  - `lib` This contains a collection of optional modules,
+	  such as the persistent store (rstore) and posix
+	  interface (syscalls). Many of these modules are
+	  work-in-progress. The configure.ac script is the
+	  authority on which modules are currently supported.
 
 ## Goals of the RScheme project
 

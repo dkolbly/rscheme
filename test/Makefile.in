@@ -12,11 +12,11 @@ TESTS = all
 BUILD_TESTS = \
 	build-with-installed-rs \
 	build-full-stage0-bootstrap \
-	build-packages \
+	build-lib-modules \
 	build-with-all-enables \
 	build-with-installed-rs~flat \
 	build-full-stage0-bootstrap~flat \
-	build-packages~flat \
+	build-lib-modules~flat \
 	build-with-all-enables~flat
 
 default:

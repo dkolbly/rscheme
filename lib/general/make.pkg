@@ -1,0 +1,37 @@
+
+include ../../lib-config.mak
+
+srcdir = $(abs_top_srcdir)/lib/general
+VPATH = $(srcdir)
+
+MI_FILES=rs_lang.mif rs_glue.mif rs_lang_internal.mif \
+	 rs_sys_linker.mif rs_sys_paths.mif rs_sys_tables.mif \
+	 rs_lang_eval.mif rs_sys_reflect.mif
+MI_STAMPS=$(MI_FILES:.mif=.stamp)
+M_BASES=$(MI_FILES:.mif=)
+
+.PHONY: config all install clean
+
+config: # Nothing to do
+
+all: $(MI_STAMPS)
+
+# Use stamp files to provide a portable way to deal with compiler output
+# going in LIB_STAGING_MODULES_DIR and not ".".
+%.stamp: %.scm
+	$(RSC) -v -p --target-image-dir=$(LIB_STAGING_MODULES_DIR) $^
+	touch $@
+
+install:
+	for i in $(M_BASES) ; \
+	do cp -pf \
+	  $(LIB_STAGING_MODULES_DIR)/$$i.mif \
+	  $(LIB_STAGING_MODULES_DIR)/$$i.mx \
+	  $(LIB_STAGING_MODULES_DIR)/$$i.doc \
+	  $(INSTALL_DIR)/resource/modules ; \
+	done
+
+clean:
+	rm -f *.stamp
+	cd $(LIB_STAGING_MODULES_DIR) \
+	  && rm -f $(MI_FILES) $(MI_FILES:.mif=.mx) $(MI_FILES:.mif=.doc)

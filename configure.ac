@@ -315,7 +315,7 @@ AC_C_BIGENDIAN
 
 # Platform configury
 
-default_pkgs=""
+default_lib_modules=""
 dl_default=no
 
 include_rstore=rstore
@@ -344,9 +344,8 @@ AC_MSG_RESULT(Found architecture: $ARCH)
 # configure PLATFORM and PLATCAP (used in various #defines and
 # for reading platform-specific config files)
 #
-# also, for some systems, augment the set of default packages
-# and whether dynamic linking is configured by default or
-# not
+# Also, for some systems, augment the set of default modules
+# and whether dynamic linking is configured by default or not.
 
 LDX_FLAGS="-lm"
 
@@ -357,36 +356,36 @@ case "${host}" in
                  ;;
   *-*-aix*)      PLATFORM=aix ; PLATCAP=AIX
                  dl_default=yes
-                 default_pkgs="fasl threads lss ${include_rstore}"
+                 default_lib_modules="fasl threads lss ${include_rstore}"
                  ;;
   *-*-bsdi*)     PLATFORM=bsdi ; PLATCAP=BSDI
                  ;;
   *-*-*bsd*)	 PLATFORM=bsd ; PLATCAP=BSD
                  dl_default=yes
-                 default_pkgs="fasl threads lss ${include_rstore}"
+                 default_lib_modules="fasl threads lss ${include_rstore}"
 		 ;;
   *-*-darwin*)   PLATFORM=darwin ; PLATCAP=DARWIN
                  dl_default=yes
-                 default_pkgs="fasl threads lss"
+                 default_lib_modules="fasl threads lss"
                  ;;
   *-*-irix6*)    PLATFORM=irix ; PLATCAP=IRIX
                  LD="ld -old_ld"
-                 default_pkgs=""
+                 default_lib_modules=""
                  dl_default=yes
                  ;;
   *-*-irix*)     PLATFORM=irix ; PLATCAP=IRIX
                  ;;
   *-*-linux*)    PLATFORM=linux ; PLATCAP=LINUX
                  dl_default=yes
-                 default_pkgs="fasl threads lss ${include_rstore}"
+                 default_lib_modules="fasl threads lss ${include_rstore}"
                  ;;
   *-*-rhapsody*) PLATFORM=rhapsody ; PLATCAP=RHAPSODY
-                 default_pkgs="fasl"
+                 default_lib_modules="fasl"
 	         LDX_FLAGS=""
                  ;;
   *-*-sunos* | *-*-solaris*) PLATFORM=sunos ; PLATCAP=SUNOS
                  dl_default=yes
-                 default_pkgs="fasl threads lss ${include_rstore}"
+                 default_lib_modules="fasl threads lss ${include_rstore}"
                  ;;
   *-*-*)         PLATFORM=com ; PLATCAP=ANSI
                  ;;
@@ -395,7 +394,7 @@ AC_MSG_RESULT(Found platform: $PLATFORM $PLATCAP)
 AC_DEFINE_UNQUOTED([PLATFORM_$PLATCAP], 1)
 AC_DEFINE_UNQUOTED([PLATFORM_TYPE], ["$PLATFORM"])
 
-default_pkgs="general syscalls unixm calendar sets $default_pkgs"
+default_lib_modules="general syscalls unixm calendar sets $default_lib_modules"
 
 if test "$PLATFORM" = "linux"
 then LDX_FLAGS="$LDX_FLAGS -ldl"
@@ -668,11 +667,11 @@ DBT k, v;
 fi
 
 if test "$rs_cv_db_works" = yes
-then default_pkgs="$default_pkgs db"
+then default_lib_modules="$default_lib_modules db"
 fi
 
-AC_MSG_RESULT(Default packages: ${default_pkgs})
-AC_SUBST(default_pkgs)
+AC_MSG_RESULT(Default modules: ${default_lib_modules})
+AC_SUBST(default_lib_modules)
 
 AC_CACHE_CHECK(if ntoh protos are ok, rs_cv_ntoh_proto_ok,
 AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[#include <sys/types.h>]], [[extern unsigned long int ntohl( unsigned long int );
@@ -874,13 +873,13 @@ AC_SUBST(LDX_FLAGS)
 AC_CONFIG_FILES([Makefile])
 AC_CONFIG_FILES([build-preamble.mak build-postamble.mak build-config.sh])
 
-# Module/package makefile fragments.
+# External module makefile fragments.
 AC_CONFIG_FILES([
   install/resource/buildenv/preamble.mak:resource/buildenv/preamble.mak.in
   install/resource/buildenv/postamble.mak:resource/buildenv/postamble.mak.in
 ])
 
-AC_CONFIG_FILES([pkg-bld pkg-config.mak])
+AC_CONFIG_FILES([lib-bld lib-config.mak])
 
 # This line is suggested by autoconf.info "Automatic Remaking"
 # so ‘config.status’ ensures that ‘config.h’ is considered up to date.

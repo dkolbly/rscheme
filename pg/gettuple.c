@@ -7,7 +7,7 @@
 #include "gettuple.h"
 
 /*
- *  These definitions are lifted from <packages/syscalls/scmtime.h>
+ *  These definitions are lifted from <lib/syscalls/scmtime.h>
  */
 
 struct scheme_time {
