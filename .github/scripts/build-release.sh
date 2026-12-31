@@ -59,6 +59,8 @@ else
   DASH_X=
 fi
 
+JOBS=10
+
 build_stage0_source() {
   case $HOST in
   i386-linux)
@@ -66,7 +68,7 @@ build_stage0_source() {
       --host=i386-linux --prefix=`pwd`/discard --disable-stage0-bootstrap
     # The contents of config.h helps debugging. KISS and always dump it.
     cat config.h
-    make -w stage0-source CC="gcc -m32" LD="ld -m elf_i386"
+    make -w -j$JOBS stage0-source CC="gcc -m32" LD="ld -m elf_i386"
     ;;
 
   amd64-linux | aarch64-linux | aarch64-darwin)
@@ -74,7 +76,7 @@ build_stage0_source() {
       --prefix=`pwd`/discard --disable-stage0-bootstrap
     # The contents of config.h helps debugging. KISS and always dump it.
     cat config.h
-    make -w stage0-source
+    make -w -j$JOBS stage0-source
     ;;
   esac
 
@@ -86,7 +88,7 @@ build_stage0_source() {
   fi
 
   # Install stage0 source into the source tree for later use during the build.
-  make -w install-stage0-source
+  make -w -j$JOBS install-stage0-source
 }
 
 build_release() {
@@ -116,14 +118,16 @@ EOF
     cat config.h
     if test "$KIND" = "with-stage0"
     then
-      make -w stage0 CC="gcc -m32" LD="ld -m elf_i386"
+      make -w -j$JOBS stage0 CC="gcc -m32" LD="ld -m elf_i386"
     fi
-    make -w all CC="gcc -m32" LD="ld -m elf_i386"
-    make -w rsc CC="gcc -m32" LD="ld -m elf_i386"
-    make -w install
-    PATH="$INSTALL_DIR/release/bin:$PATH" make -w lib-modules \
+    make -w -j$JOBS all CC="gcc -m32" LD="ld -m elf_i386"
+    make -w -j$JOBS rsc CC="gcc -m32" LD="ld -m elf_i386"
+    make -w -j$JOBS install
+    # Lib module builds don't support parallel makes yet, but -j isn't passed
+    # on by lib-bld yet.
+    PATH="$INSTALL_DIR/release/bin:$PATH" make -w -j$JOBS lib-modules \
       CC="gcc -m32" LD="ld -m elf_i386"
-    PATH="$INSTALL_DIR/release/bin:$PATH" make -w install-lib-modules
+    PATH="$INSTALL_DIR/release/bin:$PATH" make -w -j$JOBS install-lib-modules
     ;;
 
   amd64-linux | aarch64-linux | aarch64-darwin)
@@ -133,13 +137,15 @@ EOF
     cat config.h
     if test "$KIND" = "with-stage0"
     then
-      make -w stage0
+      make -w -j$JOBS stage0
     fi
-    make -w all
-    make -w rsc
-    make -w install
-    PATH="$INSTALL_DIR/release/bin:$PATH" make -w lib-modules
-    PATH="$INSTALL_DIR/release/bin:$PATH" make -w install-lib-modules
+    make -w -j$JOBS all
+    make -w -j$JOBS rsc
+    make -w -j$JOBS install
+    # Lib module builds don't support parallel makes yet, but -j isn't passed
+    # on by lib-bld yet.
+    PATH="$INSTALL_DIR/release/bin:$PATH" make -w -j$JOBS lib-modules
+    PATH="$INSTALL_DIR/release/bin:$PATH" make -w -j$JOBS install-lib-modules
     ;;
 
   *)

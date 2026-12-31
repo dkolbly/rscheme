@@ -275,7 +275,10 @@ install-stage0-source:
 # by the build, and we need those files for both stage0 and stage1.
 # In other words, we can't remove the configure invocation for building stage0.
 
-build-stage0: init-base-system subproj-headers base-lib shell
+build-stage0:
+	for rule in init-base-system subproj-headers base-lib shell ; do \
+	  $(MAKE) $$rule || exit 1; \
+	done
 
 # Convenience rule for building with stage0.
 stage0:
