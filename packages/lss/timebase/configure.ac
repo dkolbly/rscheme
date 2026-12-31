@@ -11,6 +11,17 @@ dnl -------------------------------------------------------------------------
 dnl  Configure options
 dnl -------------------------------------------------------------------------
 
+dnl Assume we're invoked by make.pkg, and therefore --with-rs and
+dnl --prefix are passed.
+
+AC_ARG_WITH(rs,
+  AS_HELP_STRING([--with-rs=/path/to/rs],
+    [specify the path to rs to use, which can come from PATH]),
+    [],
+    AC_MSG_ERROR([--with-rs=/path/to/rs must be provided]))
+rs_prefix="`$with_rs --install`"
+AC_SUBST(rs_prefix)
+
 AC_MSG_CHECKING([whether to enable maintainer-specific portions of Makefiles])
 AC_ARG_ENABLE(maintainer-mode,
   [AS_HELP_STRING([--enable-maintainer-mode=no|yes],
@@ -52,14 +63,6 @@ fi
 
 AC_SUBST(READ_C)
 AC_SUBST(READ_S)
-
-if test "$with_rs" = ""
-then with_rs=rs
-fi
-rs="$with_rs"
-
-rs_prefix="`$rs --install`"
-AC_SUBST(rs_prefix)
 
 AC_CONFIG_HEADERS([config.h])
 AC_CONFIG_FILES([Makefile])

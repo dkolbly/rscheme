@@ -9,25 +9,53 @@ AC_CONFIG_HEADERS([config.h])
 RSCHEME_VERSION=`cat $srcdir/BASE-VER`
 AC_SUBST(RSCHEME_VERSION)
 
+AC_ARG_WITH(build_id,
+  AS_HELP_STRING([--with-build_id=build-id],
+    [specify a build id to use, default is Dev Build, <date>]))
 if test x"${with_build_id}" != x
 then RSCHEME_BUILD="$with_build_id"
 else RSCHEME_BUILD="Dev Build, `date +'%Y-%m-%d %H:%M'`"
 fi
 AC_SUBST(RSCHEME_BUILD)
 
-# FIXME: Does this propagate to subdir configury?
-test "$prefix" = NONE && prefix=/usr/local/lib/rs/$RSCHEME_VERSION
-# FIXME: It's non-standard to put user binaries in lib. Plus, the default is
-# $prefix, suggesting it's not our responsibility to add the "/bin".
-test "$exec_prefix" = NONE && exec_prefix=$prefix/bin
-
 echo "Configuring: RScheme ($RSCHEME_VERSION $RSCHEME_BUILD)"
-
-INSTALL_DIR=${prefix}
 
 ###############################################################################
 
 # Configure arguments
+
+AC_MSG_CHECKING([for flat install tree])
+AC_ARG_ENABLE(flat_tree,
+  AS_HELP_STRING([--enable-flat-tree=no|yes],
+    [enable flat install tree]),
+  enable_flat_tree=$enableval,
+  enable_flat_tree=no)
+case "$enable_flat_tree" in
+no | yes) ;;
+*)
+  AC_MSG_ERROR([--enable-flat-tree argument must be yes or no])
+  ;;
+esac
+AC_MSG_RESULT([$enable_flat_tree])
+AC_SUBST(enable_flat_tree)
+
+# This value is used by the top level Makefile for RSCHEME_DIR.
+AC_MSG_CHECKING([for Rscheme installation directory])
+# We can't use $exec_prefix directly here as the configure script hasn't
+# processed defaults yet, the value could be NONE at this point.
+if test "$enable_flat_tree" = yes
+then rs_prefix='${exec_prefix}'
+else rs_prefix='${exec_prefix}/lib/rs/${RSCHEME_VERSION}'
+fi
+AC_MSG_RESULT([$rs_prefix])
+AC_SUBST(rs_prefix)
+
+# Set up the "install" rule for the specified tree layout.
+if test "$enable_flat_tree" = yes
+then install_rules=install-common
+else install_rules="install-common install-bin"
+fi
+AC_SUBST(install_rules)
 
 # Enable the tree for building with the stage0 source directory.
 # This is an internal parameter, not intended for general use.

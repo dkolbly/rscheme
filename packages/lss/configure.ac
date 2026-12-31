@@ -5,25 +5,24 @@ AC_CONFIG_SRCDIR([lsspriv.h])
 
 AC_PROG_CC
 AC_PROG_CPP
-
 AC_CANONICAL_HOST
 
 dnl -------------------------------------------------------------------------
 dnl  Configure options
 dnl -------------------------------------------------------------------------
 
-if test "$with_rs" = ""
-then with_rs=rs
-fi
-rs="$with_rs"
+dnl Assume we're invoked by make.pkg, and therefore --with-rs and
+dnl --prefix are passed.
 
-rs_prefix="`$rs --install`"
+AC_ARG_WITH(rs,
+  AS_HELP_STRING([--with-rs=/path/to/rs],
+    [specify the path to rs to use, which can come from PATH]),
+    [],
+    AC_MSG_ERROR([--with-rs=/path/to/rs must be provided]))
+rs_prefix="`$with_rs --install`"
+AC_SUBST(rs_prefix)
 
-if test "$prefix" = "NONE"
-then prefix="$rs_prefix"
-fi
-
-echo "RScheme `$rs --version` in $rs_prefix, --prefix=$prefix"
+echo "RScheme `$with_rs --version` in $rs_prefix, prefix=$prefix"
 
 AC_MSG_CHECKING([whether to enable maintainer-specific portions of Makefiles])
 AC_ARG_ENABLE(maintainer-mode,
@@ -104,9 +103,6 @@ cat >> ziplist.ci << EOF
 };
 EOF
 
-AC_SUBST(rs_prefix)
-AC_SUBST(prefix)
-AC_SUBST(rs)
 AC_SUBST(zipper_files)
 AC_SUBST(other_libs)
 

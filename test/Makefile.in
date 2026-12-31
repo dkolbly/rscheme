@@ -9,10 +9,15 @@ RS = ../install/bin/rs
 
 TESTS = all
 
-BUILD_TESTS = build-with-installed-rs \
+BUILD_TESTS = \
+	build-with-installed-rs \
 	build-full-stage0-bootstrap \
 	build-packages \
-	build-with-all-enables
+	build-with-all-enables \
+	build-with-installed-rs~flat \
+	build-full-stage0-bootstrap~flat \
+	build-packages~flat \
+	build-with-all-enables~flat
 
 default:
 	@echo "There is no default rule in this directory."
@@ -22,12 +27,13 @@ default:
 check: Makefile
 	$(RS) $(srcdir)/run-tests.scm -e "(run-tests '($(TESTS)))" -exit
 
-# build-check is a utility rule to verify all the different kinds of builds.
-.PHONY: build-check
-build-check: $(BUILD_TESTS)
+# check-build is a utility rule to verify all the different kinds of builds.
+.PHONY: check-build
+check-build: $(BUILD_TESTS)
 
 build-%: Makefile run-build-test.sh
-	if $(SHELL) $(srcdir)/run-build-test.sh $(abs_top_srcdir) $(@F) \
+	@echo "Running $(@F) ..."
+	@if $(SHELL) $(srcdir)/run-build-test.sh $(abs_top_srcdir) $(@F) \
 	  > $(@F).log 2>&1 ; \
 	then echo "$(@F): PASS" ; \
 	else echo "$(@F): FAIL" ; \

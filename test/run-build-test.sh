@@ -2,8 +2,20 @@
 # Perform the various build tests.
 # Usage: sh run-build-test.sh top-src-dir kind
 #
+# kind can have options appended to the base builds, separated by "~".
+# "~" is chosen to not interfere with make's rules: colon and | are out.
+#
+# The current supported options are:
+# flat: pass --enable-flat-tree to configure
+#
 # These tests are written here to keep all the shell complexity out of the
 # Makefile.
+#
+# N.B. The stage0 build test requires making a copy of the tree, and we use
+# "git clone" to do this. Therefore this test only tests what's checked in,
+# and not the tree with any uncommited changes.
+#
+# TODO: Run the testsuite on each build.
 
 # Strict error checking
 set -eu
@@ -21,6 +33,27 @@ source ../build-config.sh
 TOP_SRC_DIR=$1
 KIND=$2
 
+BASE_KIND=`echo $KIND | sed -e 's,~.*$,,'`
+OPTIONS=`echo $KIND | sed -e 's,^[^~]*~,,' | sed -e 's,~, ,g'`
+if test "$OPTIONS" = $KIND
+then
+  OPTIONS=""
+fi
+
+extra_configure_options=""
+for opt in $OPTIONS
+do
+  case $opt in
+  flat)
+    extra_configure_options="$extra_configure_options --enable-flat-tree"
+    ;;
+  *)
+    echo >&2 "Invalid option: $opt"
+    exit 1
+    ;;
+  esac
+done
+
 # Note that .gitignore will ignore this directory if the user happens to be
 # building in the source tree. However, doing so is not recommended.
 BUILD_DIR=`pwd`/${KIND}.build
@@ -32,13 +65,14 @@ prep_test_dir() {
   mkdir "$testdir"
 }
 
-case $KIND in
+case $BASE_KIND in
 build-with-installed-rs)
   prep_test_dir "$BUILD_DIR"
   cd "$BUILD_DIR"
   # Disable bootstrapping so that this tests with the installed rs even if
   # stage0 is in the source tree.
-  "$TOP_SRC_DIR/configure" --disable-stage0-bootstrap --prefix="$PREFIX_DIR"
+  "$TOP_SRC_DIR/configure" --disable-stage0-bootstrap --prefix="$PREFIX_DIR" \
+    $extra_configure_options
   make -w all
   make -w rsc
   make -w install
@@ -62,7 +96,8 @@ build-full-stage0-bootstrap)
     set -eu
     mkdir stage0.build
     cd stage0.build
-    ../configure --disable-stage0-bootstrap --prefix=`pwd`/discard
+    ../configure --disable-stage0-bootstrap --prefix=`pwd`/discard \
+      $extra_configure_options
     make -w stage0-source
     # We could test for more files, but this is good enough for now.
     if test ! -f stage0/system.bas
@@ -90,7 +125,8 @@ EOF
     PATH=`pwd`/bin:$PATH
     # Print which rs is found for assurance purposes.
     echo "\$PATH RS for bootstrap test is: `which rs`"
-    ../configure --enable-stage0-bootstrap --prefix="$PREFIX_DIR"
+    ../configure --enable-stage0-bootstrap --prefix="$PREFIX_DIR" \
+      $extra_configure_options
     make -w stage0
     make -w all
     make -w rsc
@@ -105,7 +141,8 @@ build-packages)
   cd "$BUILD_DIR"
   # Disable bootstrapping so that this tests with the installed rs even if
   # stage0 is in the source tree.
-  "$TOP_SRC_DIR/configure" --disable-stage0-bootstrap --prefix="$PREFIX_DIR"
+  "$TOP_SRC_DIR/configure" --disable-stage0-bootstrap --prefix="$PREFIX_DIR" \
+    $extra_configure_options
   make -w all
   make -w rsc
   make -w install
@@ -134,7 +171,7 @@ build-with-all-enables)
   ;;
 
 *)
-  echo >&2 "Error: invalid build test kind: $KIND"
+  echo >&2 "Error: invalid build test base kind: $BASE_KIND"
   exit 1
   ;;
 esac

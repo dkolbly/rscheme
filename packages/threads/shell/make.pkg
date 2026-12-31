@@ -8,7 +8,9 @@ P=rs_sys_threads_shell
 SCM_FILES=bg.scm module.scm pool.scm run.scm thread-list.scm
 PRODUCTS=$P.mif $P.mx $P.doc
 
-.PHONY: all install clean
+.PHONY: config all install clean
+
+config: # Nothing to do
 
 all: $(PRODUCTS)
 

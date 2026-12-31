@@ -1,10 +1,15 @@
 #!/bin/sh
 # Top level driver for building packages
 #
-# Usage: pkg-bld command package-subdir
+# Usage: pkg-bld command package-subdir rscheme-dir install-dir
 #
-# command: one of all, install, clean
+# command: one of config, all, install, clean
 # package-subdir: the subdirectory within the package tree
+# rscheme-dir: the directory where Rscheme is installed
+# install-dir: the directory where the package will be installed
+#
+# Normally install-dir == rscheme-dir, but we support installing in a
+# different directory from rscheme-dir.
 #
 # Packages come in several varieties and we don't constrain them to one
 # particular way to build them. Thus there are multiple ways packages can
@@ -26,20 +31,26 @@
 # This is a Bourne Shell script, not Bash, thus "-o pipefail" is absent.
 set -eu
 
-# Use an absolute path so that this works for all subdirectories.
-abs_top_srcdir=@abs_top_srcdir@
+if test $# -ne 4
+then
+  echo >&2 "Bad invocation, requires 4 arguments"
+  exit 1
+fi
+
 abs_top_builddir=@abs_top_builddir@
+. "${abs_top_builddir}/build-config.sh"
+
+CMD="$1"
+PKG="$2"
 
 # In the package tree we use both INSTALL_DIR and RSCHEME_DIR.
 # This is to be consistent with external package builds, see preamble.mak.in
 # where they are the same value, but their meaning is different.
 # INSTALL_DIR is where packages are installed.
 # RSCHEME_DIR is where Rscheme is installed.
-INSTALL_DIR=@prefix@
-RSCHEME_DIR=@prefix@
-
-CMD="$1"
-PKG="$2"
+# In builds of user's own packages they could be different.
+RSCHEME_DIR="$3"
+INSTALL_DIR="$4"
 
 echo "Running pkg-bld $*"
 
@@ -53,7 +64,7 @@ fi
 # We don't support distclean here. For distclean we just delete the entire
 # pkg build tree, and that is done in the top level Makefile.
 case "$CMD" in
-  all | install | clean) ;;
+  config | all | install | clean) ;;
   *) echo "Invalid command" ; exit 1 ;;
 esac
 
@@ -63,10 +74,6 @@ then
   echo "Package $PKG not found"
   exit 1
 fi
-
-# TODO: Add --with-package-rscheme-dir?
-# Would anyone want to install a package but not Rscheme (using an existing
-# installation)?
 
 RS="$RSCHEME_DIR/bin/rs"
 if test $CMD = all -a ! -x "$RS"
@@ -106,13 +113,15 @@ cd "$PKG_BUILD_DIR"
 
 if test -r "$PKG_SRC_DIR/make.pkg"
 then
-  make -f "$PKG_SRC_DIR/make.pkg" $CMD
+  make -f "$PKG_SRC_DIR/make.pkg" $CMD \
+    RSCHEME_DIR="${RSCHEME_DIR}" INSTALL_DIR="${INSTALL_DIR}"
   exit $?
 fi
 
 if test -r "$PKG_SRC_DIR/make.bld"
 then
-  make -f "$PKG_SRC_DIR/make.bld" $CMD
+  make -f "$PKG_SRC_DIR/make.bld" $CMD \
+    RSCHEME_DIR="${RSCHEME_DIR}" INSTALL_DIR="${INSTALL_DIR}"
 fi
 
 # If PKG is foo/bar, P is bar.
@@ -126,6 +135,10 @@ esac
 # to make.
 
 case $CMD in
+  config)
+    # Nothing to do. If the user wants to run configure it needs to have
+    # been handled above.
+    ;;
   all)
     "$RSC" -v \
       --target-dest-dir="$PKG_BUILD_DIR" \

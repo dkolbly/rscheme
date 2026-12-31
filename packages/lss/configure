@@ -596,9 +596,8 @@ LIBOBJS
 subdirs
 other_libs
 zipper_files
-rs
-rs_prefix
 MAINT
+rs_prefix
 host_os
 host_vendor
 host_cpu
@@ -657,6 +656,7 @@ SHELL'
 ac_subst_files=''
 ac_user_opts='
 enable_option_checking
+with_rs
 enable_maintainer_mode
 '
       ac_precious_vars='build_alias
@@ -1290,6 +1290,12 @@ Optional Features:
   --enable-FEATURE[=ARG]  include FEATURE [ARG=yes]
   --enable-maintainer-mode=no|yes
                           enable make rules and dependencies for maintainers
+
+Optional Packages:
+  --with-PACKAGE[=ARG]    use PACKAGE [ARG=yes]
+  --without-PACKAGE       do not use PACKAGE (same as --with-PACKAGE=no)
+  --with-rs=/path/to/rs   specify the path to rs to use, which can come from
+                          PATH
 
 Some influential environment variables:
   CC          C compiler command
@@ -3651,7 +3657,6 @@ ac_compiler_gnu=$ac_cv_c_compiler_gnu
 
 
 
-
   # Make sure we can run config.sub.
 $SHELL "${ac_aux_dir}config.sub" sun4 >/dev/null 2>&1 ||
   as_fn_error $? "cannot run $SHELL ${ac_aux_dir}config.sub" "$LINENO" 5
@@ -3729,18 +3734,21 @@ case $host_os in *\ *) host_os=`printf '%s\n' "$host_os" | sed 's/ /-/g'`;; esac
 
 
 
-if test "$with_rs" = ""
-then with_rs=rs
+
+
+# Check whether --with-rs was given.
+if test ${with_rs+y}
+then :
+  withval=$with_rs;
+else case e in #(
+  e) as_fn_error $? "--with-rs=/path/to/rs must be provided" "$LINENO" 5 ;;
+esac
 fi
-rs="$with_rs"
 
-rs_prefix="`$rs --install`"
+rs_prefix="`$with_rs --install`"
 
-if test "$prefix" = "NONE"
-then prefix="$rs_prefix"
-fi
 
-echo "RScheme `$rs --version` in $rs_prefix, --prefix=$prefix"
+echo "RScheme `$with_rs --version` in $rs_prefix, prefix=$prefix"
 
 { printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking whether to enable maintainer-specific portions of Makefiles" >&5
 printf %s "checking whether to enable maintainer-specific portions of Makefiles... " >&6; }
@@ -3863,9 +3871,6 @@ cat >> ziplist.ci << EOF
   NULL
 };
 EOF
-
-
-
 
 
 

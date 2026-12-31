@@ -1,4 +1,5 @@
 
+# Caller must define RSCHEME_DIR.
 include ../../pkg-config.mak
 
 srcdir = $(abs_top_srcdir)/packages/syscalls
@@ -8,7 +9,9 @@ M_BASE=syscalls
 
 DERIVED_FILES = sysio.bcx sysio.ci
 
-.PHONY: all install clean
+.PHONY: config all install clean
+
+config: # Nothing to do
 
 all: $(DERIVED_FILES)
 

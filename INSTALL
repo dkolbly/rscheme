@@ -28,12 +28,34 @@ The basic steps are:
 It is recommended to build in a directory outside of the source tree.
 
 `configure` is an autoconf-generated scripts and takes all the standard
-configure options.
+configure options. And in fact the tree is installed in --exec_prefix,
+not --prefix. However --exec-prefix defaults to --prefix.
 
 The executable "shell" program rs (i.e., the normal interactive
 RScheme program that comes up with a read-eval-print loop) is
-installed in ${PREFIX}/bin/rs.  You can either link this executable
-into a directory in your path, or add ${PREFIX}/bin to your path.
+installed in ${exec_prefix}/bin/rs.  You can either link this executable
+into a directory in your path, or add ${exec_prefix}/bin to your path.
+
+Installation Tree Structure
+---------------------------
+
+The default installation tree structure is:
+
+$exec_prefix/
+             bin
+             lib/rs/$version/
+                             bin
+                             include
+                             lib
+                             resource
+
+A flatter tree structure is obtained by passing --enable-flat-tree:
+
+$exec_prefix/
+             bin
+             include
+             lib
+             resource
 
 Debug/Optimized Builds
 ----------------------
