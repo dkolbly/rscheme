@@ -114,6 +114,7 @@ build-packages)
   ;;
 
 # Build with several features turned on.
+# TODO: --enable-full-numeric-tower builds but gets panic on startup
 build-with-all-enables)
   prep_test_dir "$BUILD_DIR"
   cd "$BUILD_DIR"
