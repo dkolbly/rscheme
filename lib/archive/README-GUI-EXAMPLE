@@ -1,0 +1,28 @@
+This file contains the portion of lib/README from 0.7.3.4 for running
+a sample gui app.
+
+Run a sample gui app
+
+(you'll need tiff utilities do build the composite tiff;
+you may need to add additional directories to your AFM path;
+the example shown is for a linux-alpha system, probably RedHat,
+but I'm not sure.
+
+% export RS_MODULE_PATH=`pwd`
+% cd gui/app/dv
+% make about.tiff
+% fshell -q +graphics.afm
+top[0]=>(push-afm-directory "/usr/share/ghostscript/fonts" "Fontmap")
+value := (...
+top[1]=>,(use gui.app.dv)
+                           <--- this takes a while; its loading the app
+... warning and info messages ...
+top[2]=>(start-dv *self*)
+701-100D opening display foo.bar.com:12.0
+611-101D X authorization for foo.bar.com:12: MIT-MAGIC-COOKIE-1
+701-102D initializing client #[<client> foo.bar.com:12.0]...
+...
+    <--- you should get a menu at this point
+
+(personally, I have ~/lib/rs/modules linked to `.../dev', so I
+don't need to set RS_MODULE_PATH)
