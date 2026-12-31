@@ -349,6 +349,7 @@ $(srcdir)/configure: @MAINT@ configure.ac
 	cd '$(srcdir)' && $(AUTOCONF)
 	@echo "Remember the autom4te.cache directories are deletable"
 
+# This avoids unnecessary recompilations if config.h doesn't actually change.
 config.h: config.stamp
 config.stamp: config.h.in config.status
 	./config.status config.h
