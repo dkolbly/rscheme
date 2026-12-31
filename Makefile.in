@@ -75,7 +75,7 @@ LIB_RS = $(STAGING_INSTALL_DIR)/lib/librs.a
 
 # Top level "all" and "install" rules, plus supporting cast.
 
-.PHONY: all base-system subproj-headers base-lib shell
+.PHONY: all base-system subproj-headers base-lib base-lib-aix shell
 .PHONY: init-base-system rsc-for-build modules base-image rsc
 .PHONY: install-common install-bin install
 
@@ -181,12 +181,15 @@ subproj-headers: $(SYSTEM_BAS) $(MODULES_SUBDIR)/subproj.mak
 
 # It's useful that this rule can be parallelized.
 # subproj-headers must be made first.
-base-lib $(LIB_RS): handc/subproj-ofiles.list $(MODULES_SUBDIR)/subproj-ofiles.list
+base-lib $(LIB_RS): handc/subproj-ofiles.list \
+	  $(MODULES_SUBDIR)/subproj-ofiles.list @platform_base_lib@
 	rm -f $(LIB_RS)
 	$(AR) q $(LIB_RS) $(addprefix handc/, $(shell cat handc/subproj-ofiles.list))
 	$(AR) q $(LIB_RS) $(addprefix $(MODULES_SUBDIR)/, $(shell cat $(MODULES_SUBDIR)/subproj-ofiles.list))
 	$(RANLIB) $(LIB_RS)
-	@# Can we conditionalize this?
+
+# Only AIX has this extra needed. KISS until we need something more.
+base-lib-aix:
 	cp -f $(srcdir)/handc/platform/aix/rs.exp $(STAGING_INSTALL_DIR)/lib/rs.exp
 
 handc/subproj-ofiles.list:
