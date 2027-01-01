@@ -5,7 +5,7 @@
 
 ;; The public header file can collide with other public header files.
 ;; Put it in a modules subdirectory to avoid collisions at #include time.
-;; When installed the file lives in $include/rscheme/pkgs.
+;; When installed the file lives in $include/rscheme/modules.
 ;; TODO: Rename "pkgs" to "modules".
 (define $public-interface-header-dir (string->dir "modules"))
 

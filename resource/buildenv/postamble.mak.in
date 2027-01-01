@@ -2,7 +2,7 @@
 #
 # The parent Makefile or make caller must define INSTALL_DIR and RSCHEME_DIR.
 # If installing into RSCHEME_DIR then they are the same, but users may wish
-# to install their packages elsewhere.
+# to install their modules elsewhere.
 #
 # The parent Makefile must define:
 # PRODUCT - the .o file containing the compiled form of the package
@@ -40,10 +40,10 @@ $(DEPDIR):
 
 install:: $(PRODUCT)
 	mkdir -p $(INSTALL_DIR)/lib
-	mkdir -p $(INSTALL_DIR)/include/rscheme/pkgs
+	mkdir -p $(INSTALL_DIR)/include/rscheme/modules
 	mkdir -p $(INSTALL_DIR)/resource/modules
 	$(INSTALL) $(PRODUCT) $(INSTALL_DIR)/lib
-	$(INSTALL) $(INCFILES) $(INSTALL_DIR)/include/rscheme/pkgs
+	$(INSTALL) $(INCFILES) $(INSTALL_DIR)/include/rscheme/modules
 	$(INSTALL) $(MIFBASEFILE).mif $(INSTALL_DIR)/resource/modules
 	$(INSTALL) $(MIFBASEFILE).mx $(INSTALL_DIR)/resource/modules
 
@@ -66,7 +66,7 @@ distclean:: clean
 @DL_C@
 @DL_C@install.so: $(SO_PRODUCT)
 @DL_C@	$(INSTALL) $(SO_PRODUCT) $(INSTALL_DIR)/resource/modules
-@DL_C@	$(INSTALL) $(INCFILES) $(INSTALL_DIR)/include/rscheme/pkgs
+@DL_C@	$(INSTALL) $(INCFILES) $(INSTALL_DIR)/include/rscheme/modules
 @DL_C@	$(INSTALL) $(MIFBASEFILE).mif $(INSTALL_DIR)/resource/modules
 @DL_C@	$(INSTALL) $(MIFBASEFILE).mx $(INSTALL_DIR)/resource/modules
 

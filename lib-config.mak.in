@@ -1,0 +1,26 @@
+# Configuration parameters for module builds.
+# The module installation directory is not provided here to allow users to
+# install them elsewhere if desired.
+# The caller must define RSCHEME_DIR.
+
+SHELL=/bin/sh
+
+RSCHEME_VERSION=@RSCHEME_VERSION@
+RSCHEME_BUILD=@RSCHEME_BUILD@
+
+# Use an absolute path so that this works for all subdirectories.
+abs_top_srcdir=@abs_top_srcdir@
+abs_top_builddir=@abs_top_builddir@
+
+RS=$(RSCHEME_DIR)/bin/rs
+RSC=$(RSCHEME_DIR)/bin/rsc
+
+# All lib build products go here.
+LIB_TOP_BUILD_DIR=$(abs_top_builddir)/lib.build
+
+# As modules are built they are staged here.
+# This is necessary as some modules depend on other modules.
+# The layout of this tree mirrors the final installation.
+LIB_STAGING_INSTALL_DIR=$(LIB_TOP_BUILD_DIR)/install
+LIB_STAGING_RESOURCE_DIR=$(LIB_STAGING_INSTALL_DIR)/resource
+LIB_STAGING_MODULES_DIR=$(LIB_STAGING_RESOURCE_DIR)/modules

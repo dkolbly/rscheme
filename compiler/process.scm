@@ -218,8 +218,8 @@ in the order presented under \"Usage\":
     (let ((dir (string->dir (car cdr-args))))
       (set-dest-root! dir)
       (set-image-root! (append-dirs dir (string->dir "modules")))
-      ;; Our modules/packages can get installed in the new
-      ;; $dest-root/modules, which other packages might reference.
+      ;; Our modules can get installed in the new
+      ;; $dest-root/modules, which other modules might reference.
       ;; `reinit-library-path' adds "/modules" to `$dest-root'.
       (set! *resource-path*
 	    (cons dir *resource-path*))

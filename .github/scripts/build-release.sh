@@ -121,9 +121,9 @@ EOF
     make -w all CC="gcc -m32" LD="ld -m elf_i386"
     make -w rsc CC="gcc -m32" LD="ld -m elf_i386"
     make -w install
-    PATH="$INSTALL_DIR/release/bin:$PATH" make -w packages \
+    PATH="$INSTALL_DIR/release/bin:$PATH" make -w lib-modules \
       CC="gcc -m32" LD="ld -m elf_i386"
-    PATH="$INSTALL_DIR/release/bin:$PATH" make -w install-packages
+    PATH="$INSTALL_DIR/release/bin:$PATH" make -w install-lib-modules
     ;;
 
   amd64-linux | aarch64-linux | aarch64-darwin)
@@ -138,8 +138,8 @@ EOF
     make -w all
     make -w rsc
     make -w install
-    PATH="$INSTALL_DIR/release/bin:$PATH" make -w packages
-    PATH="$INSTALL_DIR/release/bin:$PATH" make -w install-packages
+    PATH="$INSTALL_DIR/release/bin:$PATH" make -w lib-modules
+    PATH="$INSTALL_DIR/release/bin:$PATH" make -w install-lib-modules
     ;;
 
   *)

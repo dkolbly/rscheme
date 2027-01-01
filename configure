@@ -631,7 +631,7 @@ RS_CFLAGS
 USE_INLINES
 C
 DL_C
-default_pkgs
+default_lib_modules
 RANLIB
 AR
 host_os
@@ -5642,7 +5642,7 @@ printf '%s\n' "#define AC_APPLE_UNIVERSAL_BUILD 1" >>confdefs.h
 
 # Platform configury
 
-default_pkgs=""
+default_lib_modules=""
 dl_default=no
 
 include_rstore=rstore
@@ -5683,9 +5683,8 @@ printf '%s\n' "Found architecture: $ARCH" >&6; }
 # configure PLATFORM and PLATCAP (used in various #defines and
 # for reading platform-specific config files)
 #
-# also, for some systems, augment the set of default packages
-# and whether dynamic linking is configured by default or
-# not
+# Also, for some systems, augment the set of default modules
+# and whether dynamic linking is configured by default or not.
 
 LDX_FLAGS="-lm"
 
@@ -5696,36 +5695,36 @@ case "${host}" in
                  ;;
   *-*-aix*)      PLATFORM=aix ; PLATCAP=AIX
                  dl_default=yes
-                 default_pkgs="fasl threads lss ${include_rstore}"
+                 default_lib_modules="fasl threads lss ${include_rstore}"
                  ;;
   *-*-bsdi*)     PLATFORM=bsdi ; PLATCAP=BSDI
                  ;;
   *-*-*bsd*)	 PLATFORM=bsd ; PLATCAP=BSD
                  dl_default=yes
-                 default_pkgs="fasl threads lss ${include_rstore}"
+                 default_lib_modules="fasl threads lss ${include_rstore}"
 		 ;;
   *-*-darwin*)   PLATFORM=darwin ; PLATCAP=DARWIN
                  dl_default=yes
-                 default_pkgs="fasl threads lss"
+                 default_lib_modules="fasl threads lss"
                  ;;
   *-*-irix6*)    PLATFORM=irix ; PLATCAP=IRIX
                  LD="ld -old_ld"
-                 default_pkgs=""
+                 default_lib_modules=""
                  dl_default=yes
                  ;;
   *-*-irix*)     PLATFORM=irix ; PLATCAP=IRIX
                  ;;
   *-*-linux*)    PLATFORM=linux ; PLATCAP=LINUX
                  dl_default=yes
-                 default_pkgs="fasl threads lss ${include_rstore}"
+                 default_lib_modules="fasl threads lss ${include_rstore}"
                  ;;
   *-*-rhapsody*) PLATFORM=rhapsody ; PLATCAP=RHAPSODY
-                 default_pkgs="fasl"
+                 default_lib_modules="fasl"
 	         LDX_FLAGS=""
                  ;;
   *-*-sunos* | *-*-solaris*) PLATFORM=sunos ; PLATCAP=SUNOS
                  dl_default=yes
-                 default_pkgs="fasl threads lss ${include_rstore}"
+                 default_lib_modules="fasl threads lss ${include_rstore}"
                  ;;
   *-*-*)         PLATFORM=com ; PLATCAP=ANSI
                  ;;
@@ -5737,7 +5736,7 @@ printf '%s\n' "#define PLATFORM_$PLATCAP 1" >>confdefs.h
 printf '%s\n' "#define PLATFORM_TYPE \"$PLATFORM\"" >>confdefs.h
 
 
-default_pkgs="general syscalls unixm calendar sets $default_pkgs"
+default_lib_modules="general syscalls unixm calendar sets $default_lib_modules"
 
 if test "$PLATFORM" = "linux"
 then LDX_FLAGS="$LDX_FLAGS -ldl"
@@ -6888,11 +6887,11 @@ printf '%s\n' "$rs_cv_db_works" >&6; }
 fi
 
 if test "$rs_cv_db_works" = yes
-then default_pkgs="$default_pkgs db"
+then default_lib_modules="$default_lib_modules db"
 fi
 
-{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: Default packages: ${default_pkgs}" >&5
-printf '%s\n' "Default packages: ${default_pkgs}" >&6; }
+{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: Default modules: ${default_lib_modules}" >&5
+printf '%s\n' "Default modules: ${default_lib_modules}" >&6; }
 
 
 { printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking if ntoh protos are ok" >&5
@@ -7218,11 +7217,11 @@ ac_config_files="$ac_config_files Makefile"
 ac_config_files="$ac_config_files build-preamble.mak build-postamble.mak build-config.sh"
 
 
-# Module/package makefile fragments.
+# External module makefile fragments.
 ac_config_files="$ac_config_files install/resource/buildenv/preamble.mak:resource/buildenv/preamble.mak.in install/resource/buildenv/postamble.mak:resource/buildenv/postamble.mak.in"
 
 
-ac_config_files="$ac_config_files pkg-bld pkg-config.mak"
+ac_config_files="$ac_config_files lib-bld lib-config.mak"
 
 
 # This line is suggested by autoconf.info "Automatic Remaking"
@@ -7942,8 +7941,8 @@ do
     "build-config.sh") CONFIG_FILES="$CONFIG_FILES build-config.sh" ;;
     "install/resource/buildenv/preamble.mak") CONFIG_FILES="$CONFIG_FILES install/resource/buildenv/preamble.mak:resource/buildenv/preamble.mak.in" ;;
     "install/resource/buildenv/postamble.mak") CONFIG_FILES="$CONFIG_FILES install/resource/buildenv/postamble.mak:resource/buildenv/postamble.mak.in" ;;
-    "pkg-bld") CONFIG_FILES="$CONFIG_FILES pkg-bld" ;;
-    "pkg-config.mak") CONFIG_FILES="$CONFIG_FILES pkg-config.mak" ;;
+    "lib-bld") CONFIG_FILES="$CONFIG_FILES lib-bld" ;;
+    "lib-config.mak") CONFIG_FILES="$CONFIG_FILES lib-config.mak" ;;
     "config.stamp") CONFIG_FILES="$CONFIG_FILES config.stamp" ;;
     "handc/Makefile") CONFIG_FILES="$CONFIG_FILES handc/Makefile" ;;
     "stage0/Makefile") CONFIG_FILES="$CONFIG_FILES stage0/Makefile:modules/Makefile.in" ;;

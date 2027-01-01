@@ -136,7 +136,7 @@ EOF
   if test $? -ne 0 ; then exit 1 ; fi
   ;;
 
-build-packages)
+build-lib-modules)
   prep_test_dir "$BUILD_DIR"
   cd "$BUILD_DIR"
   # Disable bootstrapping so that this tests with the installed rs even if
@@ -146,8 +146,8 @@ build-packages)
   make -w all
   make -w rsc
   make -w install
-  PATH="$PREFIX_DIR/bin:$PATH" make -w packages
-  PATH="$PREFIX_DIR/bin:$PATH" make -w install-packages
+  PATH="$PREFIX_DIR/bin:$PATH" make -w lib-modules
+  PATH="$PREFIX_DIR/bin:$PATH" make -w install-lib-modules
   ;;
 
 # Build with several features turned on.

@@ -87,7 +87,7 @@ Building the Off-line Module Compiler
 -------------------------------------
 
 If you are doing module development (which includes building the optional
-packages as mentioned in the next section), you should also build the 
+modules as mentioned in the next section), you should also build the 
 off-line module compiler, `rsc':
 
     build$ make rsc
@@ -99,40 +99,43 @@ Install Rscheme Into ${PREFIX}
 
 Finally, run "make install" to install the system in ${PREFIX}.
 
-Building Optional Packages
---------------------------
+Building Optional Modules
+-------------------------
 
 After having installed the base system and basic interactive shell,
-you can build and install the optional packages that you wish to use.
+you can build and install the optional modules that you wish to use.
 
 The configuration script automatically chooses a default set of
-packages to be built.  Usually, this default set is as many packages
+modules to be built.  Usually, this default set is as many modules
 as it expects to work.  In this case, you can use:
 
     build$ PATH=${PREFIX}/bin:$PATH
-    build$ make packages
+    build$ make lib-modules
 
-Alternatively, if you want to build fewer packages, or think one
+Alternatively, if you want to build fewer modules, or think one
 might work that the configuration script did not include in the
-default set, you may override the PACKAGES make variable to supply
-the set of packages to build:
+default set, you may override the LIB_MODULES make variable to
+supply the set of modules to build:
 
-    build$ make packages PACKAGES="fasl syscalls unixm rstore x11"
+    build$ make lib-modules LIB_MODULES="fasl syscalls unixm rstore x11"
 
-After having compiled all the packages of interest, you should
+Note that the order is important as they are built in order and
+some modules depend on others.
+
+After having compiled all the modules of interest, you should
 construct an executable which has all the corresponding code
 linked in.  If you build the fasl package, this is as simple as:
 
     build$ make fasl_shell
 
-which implicitly includes all the optional packages that have
+which implicitly includes all the optional modules that have
 been built and installed.
 
 This creates and installs an executable called "fshell" which is a
 fast-loading shell (REPL) with the given modules linked into the image
 with their corresponding C code.
 
-These are the packages you might find useful:
+These are the modules you might find useful:
 
 	syscalls (basic system call interfaces)
 	unixm    (unix-specific system call interfaces)
@@ -145,20 +148,20 @@ These are the packages you might find useful:
 	fasl	 (fasl-loading images)
 	threads  (advanced thread support)
 
-The `fasl' and `rstore' packages have some fairly intense system
+The `fasl' and `rstore' modules have some fairly intense system
 dependencies, so they may not work on your system.
 
 Additional modules (that are part of the base system and are not
-packages) that you might want to link into your shell are:
+modules) that you might want to link into your shell are:
 
 	debugger (procedure-level tracepoints and breakpoints)
 
-Install The Packages
---------------------
+Install The Modules
+-------------------
 
-After building the desired packages, install them with:
+After building the desired modules, install them with:
 
-    build$ make install-packages
+    build$ make install-lib-modules
 
 Building Without An Existing Rscheme Installation
 -------------------------------------------------

@@ -1,0 +1,19 @@
+
+include ../../lib-config.mak
+
+srcdir = $(abs_top_srcdir)/lib/lss
+
+.PHONY: config all install clean
+
+config:
+	$(srcdir)/configure --prefix=$(INSTALL_DIR) --with-rs=$(RSCHEME_DIR)/bin/rs
+
+all:
+	$(MAKE) all
+
+install:
+	$(MAKE) install
+
+clean:
+	if test -f Makefile ; then $(MAKE) clean ; fi
+	if test -f timebase/Makefile ; then cd timebase ; $(MAKE) clean ; fi

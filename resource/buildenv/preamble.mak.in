@@ -1,4 +1,4 @@
-# This is the preamble.mak used when building packages and other addons.
+# This is the preamble.mak used when building modules and other addons.
 #
 # The parent Makefile or make caller must define:
 # srcdir, RSCHEME_DIR, USR_IFLAGS, SYS_IFLAGS.

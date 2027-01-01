@@ -1,0 +1,187 @@
+#!/bin/sh
+# Top level driver for building lib modules
+#
+# Usage: lib-bld command package-subdir rscheme-dir install-dir
+#
+# command: one of config, all, install, clean
+# package-subdir: the subdirectory within the package tree
+# rscheme-dir: the directory where Rscheme is installed
+# install-dir: the directory where the module will be installed
+#
+# Normally install-dir == rscheme-dir, but we support installing in a
+# different directory from rscheme-dir.
+#
+# Modules come in several varieties and we don't constrain them to one
+# particular way to build them. Thus there are multiple ways modules can
+# provide for their build:
+#
+# 1) Provide make.pkg
+#    This is for modules that provide their own complete build support.
+#    The .pkg suffix is historical. These "packages" often involve more
+#    than just a module, and we use the term "package" for these.
+#
+# 2) Provide make.bld
+#    This is for modules that want us to manage the build but want
+#    to do some extra stuff.
+#
+# 3) Only provide $module.mcf
+#    This is for simple modules that can be built from just the mcf file.
+#
+# RS and RSC must exist in $RSCHEME_DIR/bin.
+
+# Strict error checking
+# This is a Bourne Shell script, not Bash, thus "-o pipefail" is absent.
+set -eu
+
+if test $# -ne 4
+then
+  echo >&2 "Error: Bad invocation, requires 4 arguments"
+  exit 1
+fi
+
+abs_top_builddir=@abs_top_builddir@
+. "${abs_top_builddir}/build-config.sh"
+
+CMD="$1"
+MODULE="$2"
+
+# In the package tree we use both INSTALL_DIR and RSCHEME_DIR.
+# This is to be consistent with external package builds, see preamble.mak.in
+# where they are the same value, but their meaning is different.
+# INSTALL_DIR is where modules are installed.
+# RSCHEME_DIR is where Rscheme is installed.
+# In builds of user's own modules they could be different.
+RSCHEME_DIR="$3"
+INSTALL_DIR="$4"
+
+echo "Running lib-bld $*"
+
+if test ! -f lib-bld
+then
+  echo "Not in top build directory."
+  echo "Run this script from the top build directory."
+  exit 1
+fi
+
+# We don't support distclean here. For distclean we just delete the entire
+# lib.build tree, and that is done in the top level Makefile.
+case "$CMD" in
+  config | all | install | clean) ;;
+  *) echo "Invalid command" ; exit 1 ;;
+esac
+
+MOD_SRC_DIR="$abs_top_srcdir/lib/$MODULE"
+if test ! -d "$MOD_SRC_DIR"
+then
+  echo "Module $MODULE not found"
+  exit 1
+fi
+
+RS="$RSCHEME_DIR/bin/rs"
+if test $CMD = all -a ! -x "$RS"
+then
+  echo "rs: not found"
+  exit 1
+fi
+
+RSC="$RSCHEME_DIR/bin/rsc"
+if test $CMD = all -a ! -x "$RSC"
+then
+  echo "rsc: off-line module compiler not found"
+  exit 1
+fi
+
+# Now that error checking is done turn on tracing, it helps debugging builds.
+set -x
+
+# All package build products go here.
+LIB_TOP_BUILD_DIR="$abs_top_builddir/lib.build"
+
+# As mdoules are built they are staged here.
+# This is necessary as some modules depend on other modules, so we populate
+# this as we build modules.
+# The layout of this tree mirrors the final installation.
+LIB_STAGING_INSTALL_DIR="$LIB_TOP_BUILD_DIR/install"
+
+# The package itself is built here, eg, compiler generated files go here.
+MOD_BUILD_DIR="$LIB_TOP_BUILD_DIR/$MODULE"
+
+# The resource and modules directories.
+LIB_STAGING_RESOURCE_DIR="$LIB_STAGING_INSTALL_DIR/resource"
+LIB_STAGING_IMAGE_DIR="$LIB_STAGING_RESOURCE_DIR/modules"
+
+mkdir -p "$MOD_BUILD_DIR" "$LIB_STAGING_IMAGE_DIR"
+cd "$MOD_BUILD_DIR"
+
+if test -r "$MOD_SRC_DIR/make.pkg"
+then
+  make -f "$MOD_SRC_DIR/make.pkg" $CMD \
+    RSCHEME_DIR="${RSCHEME_DIR}" INSTALL_DIR="${INSTALL_DIR}"
+  exit $?
+fi
+
+if test -r "$MOD_SRC_DIR/make.bld"
+then
+  make -f "$MOD_SRC_DIR/make.bld" $CMD \
+    RSCHEME_DIR="${RSCHEME_DIR}" INSTALL_DIR="${INSTALL_DIR}"
+fi
+
+# If MODULE is foo/bar, MOD is bar.
+case "$MODULE" in
+  */*) MOD=`echo $MODULE | sed 's/^.*\///'` ;;
+  *)   MOD="$MODULE" ;;
+esac
+
+# N.B. We may be recursively invoked by make.pkg, eg, to build in a
+# subdirectory. Remember that MAKEFLAGS carries forward arguments passed
+# to make.
+
+case $CMD in
+  config)
+    # Nothing to do. If the user wants to run configure it needs to have
+    # been handled above.
+    ;;
+
+  all)
+    if test -f "$MOD_SRC_DIR/$MOD.mcf"
+    then
+      "$RSC" -v \
+        --target-dest-dir="$MOD_BUILD_DIR" \
+        --target-image-dir="$LIB_STAGING_IMAGE_DIR" \
+        -rsrc "$LIB_STAGING_RESOURCE_DIR" "$MOD_SRC_DIR/$MOD.mcf"
+    elif test -f "$MOD_SRC_DIR/module.scm"
+    then
+      "$RSC" -v \
+        --target-dest-dir="$MOD_BUILD_DIR" \
+        --target-image-dir="$LIB_STAGING_IMAGE_DIR" \
+        -rsrc "$LIB_STAGING_RESOURCE_DIR" "$MOD_SRC_DIR/module.scm"
+    else
+      echo >&2 "Error: Module $MODULE missing module spec file"
+      exit 1
+    fi
+    if test -f "$MOD_BUILD_DIR/Makefile"
+    then
+      make all
+    fi
+    ;;
+
+  install)
+    if test -f "$MOD_BUILD_DIR/Makefile"
+    then
+      make install srcdir="$MOD_SRC_DIR" INSTALL_DIR="$INSTALL_DIR"
+    else
+      cp -pf "$LIB_STAGING_IMAGE_DIR/$MOD.mif" "$INSTALL_DIR/resource/modules"
+      cp -pf "$LIB_STAGING_IMAGE_DIR/$MOD.mx" "$INSTALL_DIR/resource/modules"
+      cp -pf "$LIB_STAGING_IMAGE_DIR/$MOD.doc" "$INSTALL_DIR/resource/modules"
+    fi
+    ;;
+
+  clean)
+    if test -f "$MOD_BUILD_DIR/Makefile"
+    then
+      make clean
+    else
+      rm -f "$LIB_STAGING_IMAGE_DIR"/$MOD.*
+    fi
+    ;;
+esac

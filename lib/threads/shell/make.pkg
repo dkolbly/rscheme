@@ -1,0 +1,32 @@
+
+include ../../../lib-config.mak
+
+srcdir = $(abs_top_srcdir)/lib/threads/shell
+VPATH = $(srcdir)
+
+P=rs_sys_threads_shell
+SCM_FILES=bg.scm module.scm pool.scm run.scm thread-list.scm
+PRODUCTS=$P.mif $P.mx $P.doc
+
+.PHONY: config all install clean
+
+config: # Nothing to do
+
+all: $(PRODUCTS)
+
+$(PRODUCTS): $(SCM_FILES)
+	$(RSC) -v -p -rsrc "$(LIB_STAGING_RESOURCE_DIR)" \
+	  --target-dest-dir="." \
+	  --target-image-dir="$(LIB_STAGING_MODULES_DIR)" \
+	  $(srcdir)/module.scm
+
+install: $(PRODUCTS)
+	cp -pf \
+	  $(LIB_STAGING_MODULES_DIR)/$P.mx \
+	  $(LIB_STAGING_MODULES_DIR)/$P.mif \
+	  $(LIB_STAGING_MODULES_DIR)/$P.doc \
+	  $(INSTALL_DIR)/resource/modules
+
+clean:
+	rm -f $(PRODUCTS)
+	rm -f $(LIB_STAGING_MODULES_DIR)/$(P).*

@@ -1,0 +1,29 @@
+
+# Caller must define RSCHEME_DIR.
+include ../../lib-config.mak
+
+srcdir = $(abs_top_srcdir)/lib/rdyl
+VPATH = $(srcdir)
+
+DERIVED_FILES=lex.c rdyltab.c rdyltab.h
+
+.PHONY: config all install clean
+
+config: # Nothing to do
+
+all: $(DERIVED_FILES)
+
+lex.c: lex.l
+	flex $(srcdir)/lex.l
+	mv lex.yy.c lex.c
+
+rdyltab.c rdyltab.h: rdyl.y
+	bison -vd $(srcdir)/rdyl.y
+	mv rdyl.tab.c rdyltab.c
+	mv rdyl.tab.h rdyltab.h
+
+install:
+	@# Nothing to do. See lib-bld.
+
+clean:
+	rm -f $(DERIVED_FILES)
