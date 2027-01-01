@@ -208,12 +208,13 @@
 	(and b (value b))))
     ;;
     ;;  create a value for *version* which is the value of *program*
-    ;;  followed by build name
+    ;;  followed by version and build name
     ;;
     (set-created-value bootm
 		       '*version*
-		       (format #f "~a (~a)" 
+		       (format #f "~a ~a (~a)" 
 			       (exported-value '*program*)
+			       *rscheme-version*
 			       *rscheme-build*))
     ;;
     ;;  create a value for *rscheme-version-list* which is a more structured
