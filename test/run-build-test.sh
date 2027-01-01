@@ -59,6 +59,8 @@ done
 BUILD_DIR=`pwd`/${KIND}.build
 PREFIX_DIR="$BUILD_DIR/release"
 
+JOBS=10
+
 prep_test_dir() {
   testdir=$1
   rm -rf "$testdir"
@@ -73,9 +75,9 @@ build-with-installed-rs)
   # stage0 is in the source tree.
   "$TOP_SRC_DIR/configure" --disable-stage0-bootstrap --prefix="$PREFIX_DIR" \
     $extra_configure_options
-  make -w all
-  make -w rsc
-  make -w install
+  make -w -j$JOBS all
+  make -w -j$JOBS rsc
+  make -w -j$JOBS install
   $PREFIX_DIR/bin/rs -e '(display "hello\n")' -exit
   ;;
 
@@ -98,14 +100,14 @@ build-full-stage0-bootstrap)
     cd stage0.build
     ../configure --disable-stage0-bootstrap --prefix=`pwd`/discard \
       $extra_configure_options
-    make -w stage0-source
+    make -w -j$JOBS stage0-source
     # We could test for more files, but this is good enough for now.
     if test ! -f stage0/system.bas
     then
       echo >&2 "make stage0-source failed, system.bas not present"
       exit 1
     fi
-    make -w install-stage0-source
+    make -w -j$JOBS install-stage0-source
   )
   if test $? -ne 0 ; then exit 1 ; fi
 
@@ -127,10 +129,10 @@ EOF
     echo "\$PATH RS for bootstrap test is: `which rs`"
     ../configure --enable-stage0-bootstrap --prefix="$PREFIX_DIR" \
       $extra_configure_options
-    make -w stage0
-    make -w all
-    make -w rsc
-    make -w install
+    make -w -j$JOBS stage0
+    make -w -j$JOBS all
+    make -w -j$JOBS rsc
+    make -w -j$JOBS install
     $PREFIX_DIR/bin/rs -e '(display "hello\n")' -exit
   )
   if test $? -ne 0 ; then exit 1 ; fi
@@ -143,11 +145,13 @@ build-lib-modules)
   # stage0 is in the source tree.
   "$TOP_SRC_DIR/configure" --disable-stage0-bootstrap --prefix="$PREFIX_DIR" \
     $extra_configure_options
-  make -w all
-  make -w rsc
-  make -w install
-  PATH="$PREFIX_DIR/bin:$PATH" make -w lib-modules
-  PATH="$PREFIX_DIR/bin:$PATH" make -w install-lib-modules
+  make -w -j$JOBS all
+  make -w -j$JOBS rsc
+  make -w -j$JOBS install
+  # Lib module builds don't support parallel makes yet, but -j isn't passed
+  # on by lib-bld yet.
+  PATH="$PREFIX_DIR/bin:$PATH" make -w -j$JOBS lib-modules
+  PATH="$PREFIX_DIR/bin:$PATH" make -w -j$JOBS install-lib-modules
   ;;
 
 # Build with several features turned on.
@@ -164,9 +168,9 @@ build-with-all-enables)
     --enable-read-barrier \
     --enable-pstore-unmapper \
     --enable-utf-process-code
-  make -w all
-  make -w rsc
-  make -w install
+  make -w -j$JOBS all
+  make -w -j$JOBS rsc
+  make -w -j$JOBS install
   $PREFIX_DIR/bin/rs -e '(display "hello\n")' -exit
   ;;
 
