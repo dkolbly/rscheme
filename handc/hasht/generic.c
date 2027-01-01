@@ -18,7 +18,7 @@
 
 #include "generic.ci"
 
-static struct function_descr *(fn_tab[]) = {
+static const struct function_descr * const (fn_tab[]) = {
     &generic_lookup_descr,
     &generic_remove_descr,
     &generic_insert_descr,
@@ -29,4 +29,6 @@ struct part_descr rscheme_hasht_part = {
     9502, 
     &module_rscheme, 
     fn_tab,
-    "rscheme-hasht" };
+    "rscheme-hasht",
+    0,
+    NULL };

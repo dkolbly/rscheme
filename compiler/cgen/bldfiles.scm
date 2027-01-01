@@ -224,7 +224,7 @@
 	     (link-name a-part)))
    (parts bcx))
   (newline port)
-  (format port "static struct part_descr *(parts_table[]) = {\n")
+  (format port "static struct part_descr * const (parts_table[]) = {\n")
   (for-each
    (lambda (a-part)
      (format port "    &~a_part_~a,\n" (link-name m) (link-name a-part)))
@@ -257,8 +257,8 @@
   (format port "    };\n\n")
   ;;
   (let ((n (link-name m)))
-    (format port "struct module_descr *RS_module_~a = &module_~a;\n" n n)
-    (format port "struct module_descr *RS_fm_~a( void )\n" n)
+    (format port "const struct module_descr *RS_module_~a = &module_~a;\n" n n)
+    (format port "const struct module_descr *RS_fm_~a( void )\n" n)
     (format port "{ return &module_~a; }\n" n))))
 
 

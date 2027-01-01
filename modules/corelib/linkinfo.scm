@@ -25,8 +25,9 @@
   
 (define-glue (get-c-module-descr c_module)
 {
-  struct module_descr *m = (struct module_descr *)OBJ_TO_RAW_PTR(c_module);
-  struct part_descr **p;
+  const struct module_descr *m =
+    (struct module_descr *)OBJ_TO_RAW_PTR(c_module);
+  struct part_descr * const *p;
   obj lst = NIL_OBJ;
 
   for (p=m->parts; *p; p++)
@@ -42,7 +43,8 @@
 
 (define-glue (c-module-root-ref c_module ko)
 {
-  struct module_descr *m = (struct module_descr *)OBJ_TO_RAW_PTR(c_module);
+  const struct module_descr *m =
+    (const struct module_descr *)OBJ_TO_RAW_PTR(c_module);
   int k = fx2rawint(ko);
 
   if ((k < 0) || (k >= m->num_roots)) {
@@ -54,7 +56,8 @@
 
 (define-glue (c-module-root-set! c_module ko item)
 {
-  struct module_descr *m = (struct module_descr *)OBJ_TO_RAW_PTR(c_module);
+  const struct module_descr *m =
+    (const struct module_descr *)OBJ_TO_RAW_PTR(c_module);
   int k = fx2rawint(ko);
   obj old;
 
@@ -69,8 +72,9 @@
 
 (define-glue (get-c-part-descr part_ptr)
 {
-  struct part_descr *p = (struct part_descr *)OBJ_TO_RAW_PTR(part_ptr);
-  struct function_descr **f;
+  const struct part_descr *p =
+    (const struct part_descr *)OBJ_TO_RAW_PTR(part_ptr);
+  const struct function_descr * const *f;
   obj lst = NIL_OBJ;
 
   for (f=p->functions; *f; f++)
@@ -87,7 +91,8 @@
 
 (define-glue (get-c-function-descr fn_d)
 {
-  struct function_descr *f = (struct function_descr *)OBJ_TO_RAW_PTR(fn_d);
+  const struct function_descr *f =
+    (const struct function_descr *)OBJ_TO_RAW_PTR(fn_d);
   jump_addr *m;
   obj prev, lst;
 
@@ -112,7 +117,7 @@
 
 (define-glue (find-linked-module name)
 {
-  struct module_descr *m;
+  const struct module_descr *m;
 
   m = find_module( string_text(name) );
   REG0 = m ? RAW_PTR_TO_OBJ(m) : FALSE_OBJ;
@@ -121,17 +126,18 @@
 
 (define-glue (find-part-in-linked-module module part)
 {
-  struct part_descr *p;
+  const struct part_descr *p;
 
-  p = find_part( (struct module_descr *)OBJ_TO_RAW_PTR(module), fx2rawint(part) );
+  p = find_part( (const struct module_descr *)OBJ_TO_RAW_PTR(module),
+                 fx2rawint(part) );
   REG0 = p ? RAW_PTR_TO_OBJ(p) : FALSE_OBJ;
   RETURN1();
 })
 
 (define-glue (find-code-ptr-in-part part fn_num)
 {
-  struct function_descr *f;
-  struct part_descr *p = (struct part_descr *)OBJ_TO_RAW_PTR(part);
+  const struct function_descr *f;
+  const struct part_descr *p = (const struct part_descr *)OBJ_TO_RAW_PTR(part);
 
   f = p->functions[ fx2rawint(fn_num) ];
   REG0 = RAW_PTR_TO_OBJ( f->monotones[0] );

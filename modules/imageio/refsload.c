@@ -126,8 +126,8 @@ obj parse_refs( obj class_table,
 static UINT_8 *intern_module_refs( UINT_8 *src, obj **dstp )
 {
 UINT_8 flag, k, len;
-struct module_descr *m;
-struct part_descr **expect_part, *part;
+const struct module_descr *m;
+struct part_descr * const *expect_part, *part;
 UINT_16 num_parts, i;
 UINT_WORD part_tag;
 obj *dst = *dstp;

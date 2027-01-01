@@ -343,10 +343,10 @@ UINT_WORD i, len = SIZEOF_PTR(item);
 
 static void swizzle_template( obj item )
 {
-struct part_descr *part_ptr;
+const struct part_descr *part_ptr;
 UINT_WORD ix;
 jump_addr entry_point;
-struct function_descr *fn;
+const struct function_descr *fn;
 obj in_part;
 
     assert( OBJ_ISA_PTR(item) );
@@ -370,7 +370,7 @@ obj in_part;
 
     if (!OBJ_ISA_PTR(in_part) && !EQ(in_part,NO_PART_TOKEN))
       {
-	part_ptr = (struct part_descr *) OBJ_TO_RAW_PTR(in_part);
+	part_ptr = (const struct part_descr *) OBJ_TO_RAW_PTR(in_part);
 	
 	if (!part_ptr)
 	  {
@@ -876,9 +876,9 @@ UINT_WORD *d32, *s32, *limit32;
 
 static void *find_a_part( const char *module, int tag )
 {
-  struct module_descr *m;
+  const struct module_descr *m;
 
-  m  = find_module( module ); /* handles "foo|/lib/libfoo.so" notation */
+  m = find_module( module ); /* handles "foo|/lib/libfoo.so" notation */
 
   if (tag)
     {

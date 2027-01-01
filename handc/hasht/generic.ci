@@ -121,7 +121,7 @@ BEGIN_BACK(generic_lookup )
   BACK_MONOTONE(generic_lookup_3  )
 END_BACK(generic_lookup )
 
-static struct function_descr generic_lookup_descr = {
+static const struct function_descr generic_lookup_descr = {
 	&rscheme_hasht_part,
 	JUMP_TABLE(generic_lookup ),
 	"generic-hash-table-lookup"  };
@@ -251,7 +251,7 @@ BEGIN_BACK(generic_probe )
   BACK_MONOTONE(generic_probe_3  )
 END_BACK(generic_probe )
 
-static struct function_descr generic_probe_descr = {
+static const struct function_descr generic_probe_descr = {
 	&rscheme_hasht_part,
 	JUMP_TABLE(generic_probe ),
 	"generic-hash-table-probe"  };
@@ -390,7 +390,7 @@ BEGIN_BACK(generic_remove )
   BACK_MONOTONE(generic_remove_3  )
 END_BACK(generic_remove )
 
-static struct function_descr generic_remove_descr = {
+static const struct function_descr generic_remove_descr = {
 	&rscheme_hasht_part,
 	JUMP_TABLE(generic_remove ),
 	"generic-hash-table-remove"  };
@@ -626,7 +626,7 @@ BEGIN_BACK(generic_insert )
   BACK_MONOTONE(generic_insert_3  )
 END_BACK(generic_insert )
 
-static struct function_descr generic_insert_descr = {
+static const struct function_descr generic_insert_descr = {
 	&rscheme_hasht_part,
 	JUMP_TABLE(generic_insert ),
 	"generic-hash-table-insert"  };

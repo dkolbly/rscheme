@@ -99,7 +99,7 @@ obj
 init_scheme(int argc, const char *argv[],
 	    const char *boot_image_path,
 	    rs_bool verbose, 
-	    struct module_descr **module_tab)
+	    struct module_descr * const *module_tab)
 {
   /* load registers from safe place */
   switch_hw_regs_into_scheme();

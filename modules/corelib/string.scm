@@ -442,7 +442,7 @@ obj i, new_str, str;
 {
   int i = 0;
   int j = string_length( str );
-  UINT_8 *s = string_text( str );
+  char *s = string_text( str );
   obj so = str;
 
   while ((i < j) && isspace( s[i] ))

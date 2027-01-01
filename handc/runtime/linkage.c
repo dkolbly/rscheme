@@ -51,9 +51,9 @@ void install_module( struct module_descr *new_module )
     new_module->root_vector[i] = FALSE_OBJ;
 }
 
-static struct module_descr *find_module1( const char *module )
+static const struct module_descr *find_module1( const char *module )
 {
-  struct module_descr *m;
+  const struct module_descr *m;
   unsigned x;
   obj h = raw_bytes_hash( module, strlen(module) );
 
@@ -74,7 +74,7 @@ obj get_c_units( void )
 {
   obj v;
   unsigned i, j;
-  struct module_descr *m;
+  const struct module_descr *m;
 
   v = alloc( SLOT(num_units), vector_class );
 
@@ -162,16 +162,16 @@ obj flush_link_data( void )
 
 /**********************************************************************/
 
-void init_linkage( struct module_descr **initial_table )
+void init_linkage( struct module_descr * const *initial_table )
 {
-  struct module_descr **m;
+  struct module_descr * const *m;
 
   for (m=initial_table; *m; m++)
     install_module( *m );
 }
 
-struct module_descr *dynamic_link_c_unit( const char *path,
-					  const char *unit_name )
+const struct module_descr *dynamic_link_c_unit( const char *path,
+					        const char *unit_name )
 {
   void *handle;
   struct module_descr *ent, *(*entfn)( void );
@@ -200,9 +200,9 @@ struct module_descr *dynamic_link_c_unit( const char *path,
   return ent;
 }
 
-struct part_descr *find_part( struct module_descr *m, unsigned tag )
+const struct part_descr *find_part( const struct module_descr *m, unsigned tag )
 {
-struct part_descr **p;
+struct part_descr * const *p;
 
     for (p=m->parts; *p; p++)
     {
@@ -217,7 +217,7 @@ struct part_descr **p;
 
 function_descr_resolver *resolve_function_descr_fn = NULL;
 
-struct function_descr *resolve_function_descr( struct function_descr *f )
+const struct function_descr *resolve_function_descr( const struct function_descr *f )
 {
   if (resolve_function_descr_fn) {
     return resolve_function_descr_fn( f );
@@ -233,13 +233,13 @@ struct function_descr *resolve_function_descr( struct function_descr *f )
  *  (in case it's not loaded already, we can link it in)
  */
 
-struct module_descr *find_module( const char *m_name )
+const struct module_descr *find_module( const char *m_name )
 {
   const char *b = strchr( m_name, '|' );
   if (b)
     {
       char *temp = (char *)malloc( b - m_name + 1 );
-      struct module_descr *m;
+      const struct module_descr *m;
 
       memcpy( temp, m_name, b-m_name );
       temp[b-m_name] = 0;
@@ -259,7 +259,7 @@ struct module_descr *find_module( const char *m_name )
 
 int process_module_roots( process_root_fn *fn, void *info )
 {
-  struct module_descr *p;
+  const struct module_descr *p;
   unsigned i, n;
   obj *r;
   

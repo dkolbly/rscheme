@@ -64,7 +64,7 @@ BEGIN_BACK(GENERIC_SCAN_FN)
   BACK_MONOTONE(GENERIC_SCAN_LABEL(3))
 END_BACK(GENERIC_SCAN_FN)
 
-static struct function_descr generic_lookup_descr = {
+static const struct function_descr generic_lookup_descr = {
 	&rscheme_hasht_part,
 	JUMP_TABLE(GENERIC_SCAN_FN),
 	FUNCTION };
@@ -135,7 +135,7 @@ BEGIN_BACK(GENERIC_SCAN_FN)
   BACK_MONOTONE(GENERIC_SCAN_LABEL(3))
 END_BACK(GENERIC_SCAN_FN)
 
-static struct function_descr generic_probe_descr = {
+static const struct function_descr generic_probe_descr = {
 	&rscheme_hasht_part,
 	JUMP_TABLE(GENERIC_SCAN_FN),
 	FUNCTION };
@@ -217,7 +217,7 @@ BEGIN_BACK(GENERIC_SCAN_FN)
   BACK_MONOTONE(GENERIC_SCAN_LABEL(3))
 END_BACK(GENERIC_SCAN_FN)
 
-static struct function_descr generic_remove_descr = {
+static const struct function_descr generic_remove_descr = {
 	&rscheme_hasht_part,
 	JUMP_TABLE(GENERIC_SCAN_FN),
 	FUNCTION };
@@ -302,7 +302,7 @@ BEGIN_BACK(GENERIC_SCAN_FN)
   BACK_MONOTONE(GENERIC_SCAN_LABEL(3))
 END_BACK(GENERIC_SCAN_FN)
 
-static struct function_descr generic_insert_descr = {
+static const struct function_descr generic_insert_descr = {
 	&rscheme_hasht_part,
 	JUMP_TABLE(GENERIC_SCAN_FN),
 	FUNCTION };

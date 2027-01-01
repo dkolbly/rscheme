@@ -26,15 +26,15 @@ struct function_descr;
 
 struct part_descr {
     UINT_WORD		  tag;             /* must be 1st, to work w/FASL */
-    struct module_descr   *in_module;
-    struct function_descr **functions;
+    const struct module_descr   *in_module;
+    const struct function_descr * const *functions;
     const char 		  *name;
     UINT_WORD		  unswizzled_as;	/* for use during saving */
     const char            *sccsid;
 };
 
 struct function_descr {
-    struct part_descr   *in_part;    /* must be first, to work with FASL */
+    struct part_descr   *in_part; /* must be first, to work with FASL */
     jump_addr 		*monotones;
     const char 		*name;
 };
@@ -47,13 +47,13 @@ struct root_info {
 struct bcx_descr {
   UINT_8               extn_code;
   RS_bc_extension_fn  *handler;
-  char                *name;
-  struct module_descr *owner;
+  const char          *name;
+  const struct module_descr *owner;
 };
 
 struct module_descr {
   const char            *name;
-  struct part_descr    **parts;
+  struct part_descr * const *parts;
   unsigned	         num_roots;
   obj		        *root_vector;
   struct root_info      *roots;
@@ -63,15 +63,15 @@ struct module_descr {
 
   /* filled in by install_module() */
   obj                    name_hash;
-  struct module_descr   *next;
+  const struct module_descr   *next;
 };
 
-void init_linkage( struct module_descr **initial_table );
+void init_linkage( struct module_descr * const *initial_table );
 
 void install_module( struct module_descr *m );
 
 struct unit_linkage_data {
-  char    *name;
+  const char *name;
   UINT_8  *link_meta_data;
   UINT_WORD  link_meta_data_cnt;
   UINT_8  *link_unit_data;
@@ -85,7 +85,7 @@ obj flush_link_data( void ); /* returns a <vector> of link data info */
 obj get_c_units( void );  /* returns a <vector> of raw module_descr ptrs */
 
 struct unit_root_iterator {
-  struct module_descr  *mod;
+  const struct module_descr *mod;
   int	                root_num;
   int	                dir_index;
 };
@@ -93,8 +93,8 @@ struct unit_root_iterator {
 void init_unit_root_iterator( struct unit_root_iterator *iter );
 obj *unit_root_iterator_next( struct unit_root_iterator *iter );
 
-struct module_descr *find_module( const char *module );
-struct part_descr *find_part( struct module_descr *m, unsigned tag );
+const struct module_descr *find_module( const char *module );
+const struct part_descr *find_part( const struct module_descr *m, unsigned tag );
 
 #ifdef PLATFORM_AIX
 struct export_table {
@@ -129,12 +129,12 @@ void *dynamic_link_file( const char *path );
 void done_resolving( void *info );
 void init_dynamic_link( const char *argv0 );
 
-struct module_descr *dynamic_link_c_unit( const char *path, 
-					  const char *unit_name );
+const struct module_descr *dynamic_link_c_unit( const char *path, 
+					        const char *unit_name );
 
-typedef struct function_descr *function_descr_resolver( struct function_descr *f );
+typedef const struct function_descr *function_descr_resolver( const struct function_descr *f );
 
 extern function_descr_resolver *resolve_function_descr_fn;
-struct function_descr *resolve_function_descr( struct function_descr *f );
+const struct function_descr *resolve_function_descr( const struct function_descr *f );
 
 #endif /* _H_RSCHEME_LINKTYPE */

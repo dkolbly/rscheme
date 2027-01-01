@@ -8,7 +8,7 @@
 
 /****************************************************/
 
-static struct part_descr *(tab[]) = {
+static struct part_descr * const (tab[]) = {
     &rscheme_hasht_part,
     &rscheme_runtime_part,
     (struct part_descr *)0 };
