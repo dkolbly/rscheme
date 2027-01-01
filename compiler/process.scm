@@ -181,10 +181,6 @@ in the order presented under \"Usage\":
    ((string=? sw "-I")
     (set! *source-path* (cons (string->dir (car cdr-args)) *source-path*))
     (process-cmd-line (cdr cdr-args)))
-   ;; TODO: Can we get rid of make-copy-mode? Kept undocumented for now.
-   ((string=? sw "-make-recopies")
-    (set! *make-copy-mode* #t)
-    (process-cmd-line cdr-args))
    ((and (> (string-length sw) 11)
 	 (string=? (substring sw 0 11) "--makefile="))
     (set! *makefile-name* (substring sw 11))

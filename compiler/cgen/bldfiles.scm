@@ -153,22 +153,7 @@
   ;; *module-makefile-name* winds up in
   ;; $install/resource/buildenv/postamble.mak, although for Rscheme builds
   ;; it is $top_build_dir/build-postamble.mak.
-  (format port "include ~a\n" *module-makefile-name*)
-  (if *make-copy-mode*
-      (for-each (lambda (copied-file)
-		  (format port "~a: ~a\n\tcp -p ~a .\n\n"
-			  (cadr copied-file)
-			  (car copied-file)
-			  (car copied-file)))
-		(copied-files bcx)))))
-
-;; 
-;; by default, don't emit Makefile instructions to copy
-;; the source files.  Can be enabled with the "-make-recopies" flag
-;; 
-
-;; TODO: Can we get rid of make-copy-mode?
-(define *make-copy-mode* #f)
+  (format port "include ~a\n" *module-makefile-name*)))
 
 (define (write-public-interface (bcx <build-context>) port)
   (let ((m (building bcx)))
