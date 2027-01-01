@@ -634,6 +634,7 @@ DL_C
 default_lib_modules
 RANLIB
 AR
+platform_base_lib
 host_os
 host_vendor
 host_cpu
@@ -5688,6 +5689,9 @@ printf '%s\n' "Found architecture: $ARCH" >&6; }
 
 LDX_FLAGS="-lm"
 
+# Some targets require extra base-lib support.
+platform_base_lib=""
+
 # The cases here are sorted. Keep it that way.
 
 case "${host}" in
@@ -5696,6 +5700,7 @@ case "${host}" in
   *-*-aix*)      PLATFORM=aix ; PLATCAP=AIX
                  dl_default=yes
                  default_lib_modules="fasl threads lss ${include_rstore}"
+                 platform_base_lib=base-lib-aix
                  ;;
   *-*-bsdi*)     PLATFORM=bsdi ; PLATCAP=BSDI
                  ;;
@@ -5734,6 +5739,8 @@ printf '%s\n' "Found platform: $PLATFORM $PLATCAP" >&6; }
 printf '%s\n' "#define PLATFORM_$PLATCAP 1" >>confdefs.h
 
 printf '%s\n' "#define PLATFORM_TYPE \"$PLATFORM\"" >>confdefs.h
+
+
 
 
 default_lib_modules="general syscalls unixm calendar sets $default_lib_modules"

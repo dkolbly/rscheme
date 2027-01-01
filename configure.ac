@@ -349,6 +349,9 @@ AC_MSG_RESULT(Found architecture: $ARCH)
 
 LDX_FLAGS="-lm"
 
+# Some targets require extra base-lib support.
+platform_base_lib=""
+
 # The cases here are sorted. Keep it that way.
 
 case "${host}" in
@@ -357,6 +360,7 @@ case "${host}" in
   *-*-aix*)      PLATFORM=aix ; PLATCAP=AIX
                  dl_default=yes
                  default_lib_modules="fasl threads lss ${include_rstore}"
+                 platform_base_lib=base-lib-aix
                  ;;
   *-*-bsdi*)     PLATFORM=bsdi ; PLATCAP=BSDI
                  ;;
@@ -393,6 +397,8 @@ esac
 AC_MSG_RESULT(Found platform: $PLATFORM $PLATCAP)
 AC_DEFINE_UNQUOTED([PLATFORM_$PLATCAP], 1)
 AC_DEFINE_UNQUOTED([PLATFORM_TYPE], ["$PLATFORM"])
+
+AC_SUBST(platform_base_lib)
 
 default_lib_modules="general syscalls unixm calendar sets $default_lib_modules"
 
