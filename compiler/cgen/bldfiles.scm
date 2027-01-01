@@ -204,7 +204,7 @@
   ;;
   (if (pair? (module-bytecode-extensions m))
       (begin
-	(format port "static struct bcx_descr bcx_tab[] = {\n")
+	(format port "static const struct bcx_descr bcx_tab[] = {\n")
 	(for-each 
 	 (lambda (x)
 	   (format port "  { ~d, bc_~a_extension, ~s, &module_~a },\n" 
