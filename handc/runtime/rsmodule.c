@@ -18,6 +18,5 @@ struct module_descr module_rscheme = {
               /* parts */  tab,
           /* num_roots */  NUM_RSCHEME_GLOBALS,
         /* root_vector */  rscheme_global,
-       /* roots (info) */  NULL,
       /* bc_extensions */  NULL,
   /* num_bc_extensions */  0 };

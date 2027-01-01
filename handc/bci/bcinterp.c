@@ -641,6 +641,5 @@ struct module_descr module_bci = {
               /* parts */  tab,
           /* num_roots */  0,
         /* root_vector */  NULL,
-       /* roots (info) */  NULL,
       /* bc_extensions */  NULL,
   /* num_bc_extensions */  0 };
