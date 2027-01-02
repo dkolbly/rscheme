@@ -44,7 +44,7 @@ struct FASL_UnswizzledFnDescr {
 
   struct FASL_PartHdr *container;
   jump_addr real_code_ptr;
-  struct function_descr *real_fn_d;
+  const struct function_descr *real_fn_d;
 };
 
 struct FASL_ModuleHdr {

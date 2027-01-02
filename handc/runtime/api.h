@@ -26,7 +26,7 @@
  */
 
 int rscheme_std_main( int argc, const char **argv, 
-		      struct module_descr **modules,
+		      struct module_descr * const *modules,
 		      const char *default_image );
 
 /*
@@ -67,7 +67,7 @@ int rscheme_std_main( int argc, const char **argv,
 obj init_scheme( int argc, const char **argv,
 		 const char *boot_image_path,
 		 rs_bool verbose,
-		 struct module_descr **modules );
+		 struct module_descr * const *modules );
 
 /*
  *   call_scheme()

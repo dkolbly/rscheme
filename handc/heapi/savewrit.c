@@ -238,11 +238,11 @@ static void write_alloc_area( obj item, obj orig_class )
 void write_template( obj tmpl, obj orig_class )
 {
 obj link2;
-struct function_descr *fn;
+const struct function_descr *fn;
 obj *s, *limit;
 xobj *d;
 UINT_WORD len;
-struct function_descr **pfns;
+const struct function_descr * const *pfns;
 unsigned i;
 
     link2 = gvec_read(tmpl,TEMPLATE_LINKAGE);
@@ -261,7 +261,7 @@ unsigned i;
 	printf( "template %#x is being unswizzled\n", VAL(tmpl) );
 #endif /* DEBUG_0 */
 
-	fn = (struct function_descr *)OBJ_TO_RAW_PTR(link2);
+	fn = (const struct function_descr *)OBJ_TO_RAW_PTR(link2);
 	assert( fn );
 
 	/* it can't be a stub; it was unstubbed during traversal */

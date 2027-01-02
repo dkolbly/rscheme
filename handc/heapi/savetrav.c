@@ -226,9 +226,9 @@ static void scan_1_template( obj item, obj orig_class )
     }
   else
     {
-      struct function_descr *fn;
+      const struct function_descr *fn;
 
-      fn = (struct function_descr *)OBJ_TO_RAW_PTR(lnk2);
+      fn = (const struct function_descr *)OBJ_TO_RAW_PTR(lnk2);
 
       /* make sure it's not a stub */
 
@@ -236,7 +236,7 @@ static void scan_1_template( obj item, obj orig_class )
 	{
 	  template_unstub( item );
 	  lnk2 = gvec_read( item, TEMPLATE_LINKAGE );
-	  fn = (struct function_descr *)OBJ_TO_RAW_PTR(lnk2);
+	  fn = (const struct function_descr *)OBJ_TO_RAW_PTR(lnk2);
 	}
       
       if (!fn->in_part->unswizzled_as)

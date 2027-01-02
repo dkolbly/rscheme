@@ -343,9 +343,9 @@ static void do_enq_src_obj( gc_obj_addr item )
   if (im == 4) { /* image mode = 4 iff (instance? x <template>) */
     /* make sure its been unstubbed */
 
-    struct function_descr *fn;
+    const struct function_descr *fn;
 
-    fn = (struct function_descr *)OBJ_TO_RAW_PTR(gvec_ref(x,SLOT(1)));
+    fn = (const struct function_descr *)OBJ_TO_RAW_PTR(gvec_ref(x,SLOT(1)));
     if (fn->in_part->tag >= STUB_PART_TAG) {
       template_unstub( x );
     }

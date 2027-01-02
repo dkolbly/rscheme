@@ -157,7 +157,7 @@
 	      (link-name *current-module*)
 	      (link-name p))
       ;; provide sccs id string
-      (format port "static char sccsid[] = ~s;\n"
+      (format port "static const char sccsid[] = ~s;\n"
 	      (format #f "@(#)~a ~a [~d] (RS ~a)"
 		      (name *build-context*)
 		      src-file
@@ -174,7 +174,7 @@
     	  (part-link-name (link-name part))
 	  (module-link-name (link-name *current-module*)))
 	(center-* port "Part Link Table")
-	(display "\n\nstatic struct function_descr " port)
+	(display "\n\nstatic const struct function_descr " port)
 	(format port "*(part_~a_tab[]) = {\n" (link-name part))
 	(for-each 
 	    (lambda (cd)

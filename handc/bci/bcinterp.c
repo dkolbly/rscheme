@@ -617,12 +617,12 @@ BEGIN_BACK(bci)
    BACK_MONOTONE(bci_2)
 END_BACK(bci)
 
-static struct function_descr bci_descr = {
+static const struct function_descr bci_descr = {
 	&bcinterp_part,
 	JUMP_TABLE( bci ),
 	"bci" };
 
-static struct function_descr *(fn_tab[]) = {
+static const struct function_descr * const (fn_tab[]) = {
     &bci_descr,
     NULL };
 
@@ -633,7 +633,7 @@ struct part_descr bcinterp_part = {
     "bcinterp",
     0 };
 
-static struct part_descr *(tab[]) = {
+static struct part_descr * const (tab[]) = {
     &bcinterp_part, NULL };
 
 struct module_descr module_bci = { 

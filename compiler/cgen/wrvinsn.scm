@@ -86,7 +86,7 @@
 	monotones)
     (format #t "END_BACK(~a)\n\n" c-name)
 
-    (format #t "static struct function_descr ~a_descr = {\n" 
+    (format #t "static const struct function_descr ~a_descr = {\n" 
 		    c-name)
     ;;
     ;; function_descr.in_part

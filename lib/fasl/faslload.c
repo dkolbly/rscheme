@@ -78,7 +78,7 @@ static void fixup_fnd( struct FASL_UnswizzledFnDescr *xd )
 }
 
 
-struct function_descr *fasl_function_descr_resolver( struct function_descr *f )
+const struct function_descr *fasl_function_descr_resolver( const struct function_descr *f )
 {
   if (f->in_part->tag == STUB_PART_TAG) {
     struct FASL_UnswizzledFnDescr *xd;

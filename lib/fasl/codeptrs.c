@@ -10,7 +10,7 @@
 
 struct fnd_record {
   struct fnd_record *next;
-  struct function_descr *fn;
+  const struct function_descr *fn;
   unsigned monotone_num;
   struct FASL_UnswizzledFnDescr *stored_fnd;
 };
@@ -24,7 +24,7 @@ struct part_accum {
 
 struct module_accum {
   struct module_accum *next;
-  struct module_descr *descr;
+  const struct module_descr *descr;
   struct part_accum *first_part;
   struct FASL_ModuleHdr *stored_module;
 };
@@ -72,7 +72,7 @@ static void write_out_code_index( struct FASL_Header *hdr )
 
   for (i=0, ma=first_module; i<n; i++, ma=ma->next)
     {
-      struct module_descr *m = ma->descr;
+      const struct module_descr *m = ma->descr;
       struct FASL_PartHdr **part_ix;
       struct part_accum *pa;
       unsigned num_parts;
@@ -152,7 +152,7 @@ void write_part_info( struct part_accum *pa,
  *  generate code pointer index
  */
 
-static struct module_accum *get_module_accum( struct module_descr *module )
+static struct module_accum *get_module_accum( const struct module_descr *module )
 {
   struct module_accum *m;
 
@@ -189,7 +189,7 @@ static struct part_accum *get_part_accum( struct module_accum *ma,
   return p;
 }
 
-static struct fnd_record *get_fnd_record( struct function_descr *fn,
+static struct fnd_record *get_fnd_record( const struct function_descr *fn,
 					  unsigned monotone,
 					  int update_q )
 {
@@ -230,7 +230,7 @@ static struct fnd_record *get_fnd_record( struct function_descr *fn,
 }
 
 static void update_code_ptr( struct FASL_Header *hdr,
-			     struct function_descr *fn,
+			     const struct function_descr *fn,
 			     unsigned monotone,
 			     obj *where )
 {
@@ -241,7 +241,7 @@ static void update_code_ptr( struct FASL_Header *hdr,
   where[1] = RAW_PTR_TO_OBJ(fr->stored_fnd);
 }
 
-static void record_code_ptr( struct function_descr *fn,
+static void record_code_ptr( const struct function_descr *fn,
 			     unsigned monotone )
 {
   get_fnd_record( fn, monotone, 1 );
@@ -267,7 +267,7 @@ void gen_code_ptrs( struct FASL_Header *hdr, obj templates_queue )
     }
 
     fnd = gvec_read( thing, SLOT(1) );
-    record_code_ptr( (struct function_descr *)OBJ_TO_RAW_PTR(fnd),
+    record_code_ptr( (const struct function_descr *)OBJ_TO_RAW_PTR(fnd),
                      0 );
   }
 
@@ -282,7 +282,7 @@ void gen_code_ptrs( struct FASL_Header *hdr, obj templates_queue )
 
     fnd = gvec_read( thing, SLOT(1) );
     update_code_ptr( hdr,
-                     (struct function_descr *)OBJ_TO_RAW_PTR(fnd),
+                     (const struct function_descr *)OBJ_TO_RAW_PTR(fnd),
                      0,
                      (obj *)PTR_TO_DATAPTR(thing) );
   }

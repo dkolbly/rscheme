@@ -139,7 +139,7 @@ static void rs_vmd_envts( FILE *f, int pass, obj envt )
     rs_vmd_prn( f, pass, tmp, gvec_ref( envt, SLOT(0) ) );
     
     for (k=SLOT(1); k<SIZEOF_PTR( envt ); k+=SLOT(1)) {
-      sprintf( tmp, "%u.%u", i, k / SLOT(1) );
+      sprintf( tmp, "%u.%u", i, (unsigned) (k / SLOT(1)) );
       rs_vmd_prn( f, pass, tmp, gvec_ref( envt, k ) );
     }
     envt = gvec_ref( envt, SLOT(0) );
@@ -489,12 +489,12 @@ BEGIN_BACK(full_call)
   BACK_MONOTONE(full_call_done)
 END_BACK(full_call)
 
-static struct function_descr full_call_descr = {
+static const struct function_descr full_call_descr = {
   &rscheme_runtime_part,
   JUMP_TABLE(full_call),
   "full-call"  };
 
-static struct function_descr *(fn_tab[]) = {
+static const struct function_descr * const (fn_tab[]) = {
     &full_call_descr,
     NULL
 };
@@ -503,4 +503,6 @@ struct part_descr rscheme_runtime_part = {
     9501, 
     &module_rscheme,
     fn_tab,
-    "rscheme-hasht" };
+    "rscheme-hasht",
+    0,
+    NULL };

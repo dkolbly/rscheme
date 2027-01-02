@@ -16,7 +16,7 @@
 #include <sioux.h>
 #endif
 
-static struct module_descr *(std_modules[]) = { STD_MODULES_DECL };
+static struct module_descr * const (std_modules[]) = { STD_MODULES_DECL };
 
 // Return the value to use for rs_install_dir.
 // Space for the result may or may not be malloc'd, this is ok because the
