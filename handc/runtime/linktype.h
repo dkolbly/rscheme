@@ -39,11 +39,6 @@ struct function_descr {
     const char 		*name;
 };
 
-struct root_info {
-    int			slot;
-    const char		*name;
-};
-
 struct bcx_descr {
   UINT_8               extn_code;
   RS_bc_extension_fn  *handler;
@@ -56,7 +51,6 @@ struct module_descr {
   struct part_descr * const *parts;
   unsigned	         num_roots;
   obj		        *root_vector;
-  struct root_info      *roots;
   struct bcx_descr      *bc_extensions;
   unsigned               num_bc_extensions;
   char                  *loaded_from;      /* NULL for statically loaded */

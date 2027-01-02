@@ -238,12 +238,10 @@
   (if (root-variable-info bcx)
       (begin
 	(format port "\t~a,\n" (car (root-variable-info bcx)))
-	(format port "\t~a,\n" (cadr (root-variable-info bcx)))
-	(format port "\t(struct root_info *)0,\n\n"))
+	(format port "\t~a,\n" (cadr (root-variable-info bcx))))
       (begin
 	(format port "\t0 /* num roots */,\n")
-	(format port "\t(obj *)0,\n")
-	(format port "\t(struct root_info *)0,")))
+	(format port "\t(obj *)0,\n")))
   ;;
   (if (null? (module-bytecode-extensions m))
       (begin
