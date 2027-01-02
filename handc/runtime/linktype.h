@@ -51,7 +51,7 @@ struct module_descr {
   struct part_descr * const *parts;
   unsigned	         num_roots;
   obj		        *root_vector;
-  struct bcx_descr      *bc_extensions;
+  const struct bcx_descr *bc_extensions;
   unsigned               num_bc_extensions;
   char                  *loaded_from;      /* NULL for statically loaded */
 
